@@ -48,6 +48,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.windowhyun.health.core.designsystem.theme.healthColors
 import com.windowhyun.health.domain.model.RunGoalType
+import com.windowhyun.health.ui.components.WordText
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.MetricValue
@@ -138,7 +139,7 @@ fun RunSetupScreen(
 
             when (state.goalType) {
                 RunGoalType.FREE -> item {
-                    Text(
+                    WordText(
                         text = "거리와 시간 제한 없이 기록합니다.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -173,7 +174,7 @@ fun RunSetupScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
+                    WordText(
                         text = when {
                             !state.stepSensorAvailable -> "걸음 수: 이 기기에는 걸음 센서가 없습니다"
                             !state.stepPermissionGranted ->
@@ -203,7 +204,8 @@ fun RunSetupScreen(
                 Text(
                     text = "화면이 꺼져도 기록은 계속됩니다.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    // 글자는 4.5:1 이 필요하다. 아이콘·테두리용 outline(3.3:1)은 글자색으로 쓰지 않는다.
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -247,7 +249,7 @@ private fun GpsStatusCard(
         }
 
         if (!hasPermission) {
-            Text(
+            WordText(
                 text = "러닝 경로를 기록하려면 위치 권한을 허용해 주세요.",
                 style = MaterialTheme.typography.bodySmall,
                 color = content,
@@ -259,7 +261,7 @@ private fun GpsStatusCard(
                 modifier = Modifier.padding(top = 12.dp),
             ) { Text("권한 허용하기", color = content) }
         } else if (!gpsEnabled) {
-            Text(
+            WordText(
                 text = "설정에서 위치를 켜 주세요.",
                 style = MaterialTheme.typography.bodySmall,
                 color = content,

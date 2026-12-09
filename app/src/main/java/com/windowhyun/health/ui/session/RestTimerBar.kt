@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.windowhyun.health.core.designsystem.theme.LargeMetricTextStyle
 import com.windowhyun.health.core.designsystem.theme.healthColors
@@ -78,36 +79,66 @@ fun RestTimerBar(
             )
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val outline = BorderStroke(1.dp, colors.onPanel.copy(alpha = 0.45f))
+        val outline = BorderStroke(1.dp, colors.onPanel.copy(alpha = 0.45f))
+        val minus: @Composable (Modifier) -> Unit = { buttonModifier ->
             HealthButton(
                 onClick = { onAdjust(-10) },
-                modifier = Modifier.weight(1f),
+                modifier = buttonModifier,
                 container = Color.Transparent,
                 content = colors.onPanel,
                 border = outline,
                 compact = true,
             ) { Text("-10초") }
+        }
+        val plus: @Composable (Modifier) -> Unit = { buttonModifier ->
             HealthButton(
                 onClick = { onAdjust(10) },
-                modifier = Modifier.weight(1f),
+                modifier = buttonModifier,
                 container = Color.Transparent,
                 content = colors.onPanel,
                 border = outline,
                 compact = true,
             ) { Text("+10초") }
+        }
+        val pause: @Composable (Modifier) -> Unit = { buttonModifier ->
             HealthButton(
                 onClick = onTogglePause,
-                modifier = Modifier.weight(1f),
+                modifier = buttonModifier,
                 container = Color.Transparent,
                 content = colors.onPanel,
                 border = outline,
                 compact = true,
             ) { Text(if (state.paused) "계속" else "일시정지") }
-            HealthButton(onClick = onSkip, modifier = Modifier.weight(1f), compact = true) { Text("건너뛰기") }
+        }
+        val skip: @Composable (Modifier) -> Unit = { buttonModifier ->
+            HealthButton(onClick = onSkip, modifier = buttonModifier, compact = true) { Text("건너뛰기") }
+        }
+
+        if (LocalDensity.current.fontScale > StackButtonsFontScale) {
+            // 글자를 키워 두면 네 칸이 모자라 "일시정/지" 처럼 단어가 갈라진다. 두 줄로 나눠 칸을 넓힌다.
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    minus(Modifier.weight(1f))
+                    plus(Modifier.weight(1f))
+                }
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pause(Modifier.weight(1f))
+                    skip(Modifier.weight(1f))
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                minus(Modifier.weight(1f))
+                plus(Modifier.weight(1f))
+                pause(Modifier.weight(1f))
+                skip(Modifier.weight(1f))
+            }
         }
     }
 }
+
+/** 이 배율을 넘게 글자를 키워 두면 휴식 버튼 네 개를 한 줄에 못 담아 2×2 로 배치한다. */
+private const val StackButtonsFontScale = 1.15f

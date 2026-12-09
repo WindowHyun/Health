@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.windowhyun.health.ui.components.WordText
 import com.windowhyun.health.ui.components.Hairline
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -138,7 +139,7 @@ fun ExerciseDetailScreen(
                 val metric = state.metric
                 val points = state.points
                 if (metric == null || points.size < 2) {
-                    Text(
+                    WordText(
                         text = "기록이 두 번 이상 쌓이면 그래프가 그려집니다.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -156,7 +157,7 @@ fun ExerciseDetailScreen(
                             "처음 ${metric.format(first, unit)}, 최근 ${metric.format(last, unit)}, " +
                             "최고 ${metric.format(best, unit)}",
                     )
-                    Text(
+                    WordText(
                         text = "점을 누르면 그날 값이 보입니다.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

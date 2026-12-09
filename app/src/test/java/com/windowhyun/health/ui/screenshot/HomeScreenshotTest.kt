@@ -78,7 +78,7 @@ class HomeScreenshotTest {
         compose.saveScreenshot(name)
     }
 
-    /** 운동 · 러닝이 진행 중인 홈. 이어하기 띠가 보이고 오늘 루틴의 시작은 막힌다. */
+    /** 운동 · 러닝이 진행 중인 홈. 이어하기 띠가 보이고, 오늘의 루틴 카드는 숨고, 시작 칸은 "진행 중"으로 바뀐다. */
     private fun startInProgress() = runBlocking {
         fixture.workouts.startWorkout(fixture.todayRoutineId)
         fixture.tracker.start(RunGoal(RunGoalType.FREE, 0.0))

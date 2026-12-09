@@ -17,8 +17,9 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
+        // 제목 · 본문 모두 단어 중간에서 줄이 바뀌지 않게 한다(좁은 대화상자라 거의 항상 여러 줄이 된다).
+        title = { WordText(title) },
+        text = { WordText(message) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel) }
         },

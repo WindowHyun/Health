@@ -44,6 +44,7 @@ fun HealthNavHost(
                     navController.navigate(Routes.workoutSession(workoutId)) { launchSingleTop = true }
                 },
                 onOpenGym = { navController.navigate(Routes.GYM) },
+                onCreateRoutine = { navController.navigate(Routes.routineEdit()) },
                 onOpenRunning = { navController.navigate(Routes.RUNNING) },
                 onOpenRunResult = { navController.navigate(Routes.RUN_SUMMARY) { launchSingleTop = true } },
                 onOpenWorkout = { workoutId -> navController.navigate(Routes.workoutDetail(workoutId)) },
@@ -98,6 +99,8 @@ fun HealthNavHost(
                 onOpenWorkout = { workoutId -> navController.navigate(Routes.workoutDetail(workoutId)) },
                 onOpenRun = { runId -> navController.navigate(Routes.runDetail(runId)) },
                 onOpenExercise = { exerciseId -> navController.navigate(Routes.exerciseDetail(exerciseId)) },
+                // 기록이 하나도 없을 때의 "첫 운동 시작하기": 루틴을 고르는 짐 화면으로 보낸다.
+                onStartFirstWorkout = { navController.navigate(Routes.GYM) },
             )
         }
 

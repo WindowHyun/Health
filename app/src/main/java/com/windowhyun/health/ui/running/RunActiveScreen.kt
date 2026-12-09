@@ -1,6 +1,7 @@
 package com.windowhyun.health.ui.running
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,8 +38,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -51,7 +55,12 @@ import com.windowhyun.health.core.util.formatDistance
 import com.windowhyun.health.core.util.formatDistanceValue
 import com.windowhyun.health.core.util.formatDuration
 import com.windowhyun.health.core.util.formatPace
+import com.windowhyun.health.core.model.DistanceUnit
+import com.windowhyun.health.domain.model.RunGoal
+import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunStatus
+import com.windowhyun.health.ui.components.WordText
+import com.windowhyun.health.ui.components.ConfirmDialog
 import com.windowhyun.health.ui.components.Hairline
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
@@ -74,6 +83,9 @@ fun RunActiveScreen(
 
     // 기본은 큰 숫자 화면. 지도는 필요할 때만 한 번 눌러서 본다.
     var showMap by rememberSaveable { mutableStateOf(false) }
+
+    // 종료는 이어서 기록할 수 없어서, 달리다 손이 흔들려 눌러도 바로 끝나지 않게 한 번 묻는다.
+    var confirmFinish by rememberSaveable { mutableStateOf(false) }
 
     // 달리는 동안에는 화면이 꺼지지 않도록 한다.
     val view = LocalView.current
@@ -117,7 +129,7 @@ fun RunActiveScreen(
             }
 
             if (tracking.autoPaused) {
-                Text(
+                WordText(
                     text = "멈춰서 자동 일시정지했어요 · 움직이면 이어집니다",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -128,6 +140,10 @@ fun RunActiveScreen(
             tracking.goal.progress(tracking.distanceMeters, tracking.durationSeconds)?.let { progress ->
                 GoalProgress(
                     progress = progress,
+                    goal = tracking.goal,
+                    distanceMeters = tracking.distanceMeters,
+                    durationSeconds = tracking.durationSeconds,
+                    unit = state.settings.distanceUnit,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
@@ -166,24 +182,28 @@ fun RunActiveScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // 자주 누르는 쪽(계속)을 넓게, 되돌릴 수 없는 쪽(종료)은 좁고 윤곽선만 둔다.
                     HealthButton(
                         onClick = viewModel::resume,
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(3f)
                             .height(88.dp),
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(32.dp))
                         Text("계속", style = MaterialTheme.typography.titleLarge)
                     }
+                    val error = MaterialTheme.colorScheme.error
                     HealthButton(
-                        onClick = viewModel::finish,
-                        container = MaterialTheme.colorScheme.error,
-                        content = MaterialTheme.colorScheme.onError,
+                        onClick = { confirmFinish = true },
+                        container = Color.Transparent,
+                        content = error,
+                        border = BorderStroke(2.dp, error),
+                        compact = true,
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(2f)
                             .height(88.dp),
                     ) {
-                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(32.dp))
+                        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(24.dp))
                         Text("종료", style = MaterialTheme.typography.titleLarge)
                     }
                 }
@@ -194,24 +214,97 @@ fun RunActiveScreen(
             Spacer(Modifier.height(16.dp))
         }
     }
-}
 
-/** 목표 대비 진행. 가는 구분선 위에 라임 선을 굵게 얹는다. */
-@Composable
-private fun GoalProgress(progress: Float, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .height(6.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
-                .height(6.dp)
-                .background(MaterialTheme.healthColors.accent),
+    if (confirmFinish) {
+        val unit = state.settings.distanceUnit
+        ConfirmDialog(
+            title = "러닝을 끝낼까요?",
+            message = "끝내면 이어서 기록할 수 없습니다. 지금까지 " +
+                "${formatDistance(tracking.distanceMeters, unit)} · ${formatDuration(tracking.durationSeconds)} 기록은 " +
+                "다음 화면에서 저장하거나 지울 수 있습니다.",
+            confirmLabel = "러닝 종료",
+            onConfirm = {
+                confirmFinish = false
+                viewModel.finish()
+            },
+            onDismiss = { confirmFinish = false },
         )
     }
 }
+
+/**
+ * 목표 대비 진행. 가는 구분선 위에 라임 선을 굵게 얹는다.
+ *
+ * 라임과 회색 바탕은 밝기가 거의 같아서(1.01:1) 색을 구분하지 못하면 어디까지 찼는지 알 수 없다.
+ * 그래서 채운 끝에 검정 눈금을 하나 세우고, 막대 위에 "12.40 / 15.00km" 처럼 숫자도 적는다.
+ */
+@Composable
+private fun GoalProgress(
+    progress: Float,
+    goal: RunGoal,
+    distanceMeters: Double,
+    durationSeconds: Long,
+    unit: DistanceUnit,
+    modifier: Modifier = Modifier,
+) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    val filled = progress.coerceIn(0f, 1f)
+    Column(modifier = modifier.semantics(mergeDescendants = true) {}) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = goal.type.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = goalProgressText(goal, distanceMeters, durationSeconds, unit),
+                style = MaterialTheme.typography.labelLarge,
+                color = ink,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .height(6.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(filled)
+                    .height(6.dp)
+                    .background(MaterialTheme.healthColors.accent),
+            )
+            if (filled in 0.01f..0.99f) {
+                // 채운 끝 눈금. 색 없이도 진행 위치가 보인다.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(filled)
+                        .height(6.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .height(6.dp)
+                            .background(ink),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 목표 진행 글자. 거리 목표는 "12.40 / 15.00km", 시간 목표는 "38:20 / 45:00". */
+internal fun goalProgressText(goal: RunGoal, distanceMeters: Double, durationSeconds: Long, unit: DistanceUnit): String =
+    when (goal.type) {
+        RunGoalType.DISTANCE -> "${formatDistanceValue(distanceMeters, unit)} / ${formatDistance(goal.value, unit)}"
+        RunGoalType.DURATION -> "${formatDuration(durationSeconds)} / ${formatDuration(goal.value.toLong())}"
+        RunGoalType.FREE -> ""
+    }
 
 /**
  * 큰 숫자 화면. 달리면서 흘깃 보는 용도라 거리를 가장 크게, 그다음 현재 페이스를 크게 둔다.
@@ -383,7 +476,7 @@ private fun MetricColumn(label: String, value: String, modifier: Modifier = Modi
 private fun GpsIndicator(accuracyMeters: Float?, signalLost: Boolean) {
     if (signalLost) {
         // 거리가 쌓이지 않는 것을 모르고 계속 달리지 않도록 눈에 띄게 알린다.
-        Text(
+        WordText(
             text = "위치를 받지 못하고 있어요\n거리가 기록되지 않습니다",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.error,

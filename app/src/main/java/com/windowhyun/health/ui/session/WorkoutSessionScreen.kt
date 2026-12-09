@@ -387,6 +387,14 @@ private fun ExerciseBlock(
 
         Spacer(Modifier.height(12.dp))
 
+        // 칸 안에는 숫자만 있다. 단위(kg · 회)는 첫 줄 위에 한 번만 적는다.
+        if (record.sets.isNotEmpty()) {
+            SetColumnHeader(
+                trackingType = record.exercise.trackingType,
+                weightUnit = weightUnit,
+            )
+        }
+
         record.sets.forEach { set ->
             SetRow(
                 set = set,

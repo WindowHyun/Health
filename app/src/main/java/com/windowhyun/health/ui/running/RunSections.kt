@@ -1,6 +1,7 @@
 package com.windowhyun.health.ui.running
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -216,7 +217,12 @@ private fun LapRow(
     }
 }
 
-/** 가장 빠른 구간은 라임, 나머지는 회색. 막대 길이가 곧 상대 속도라 색을 못 봐도 읽힌다. */
+/**
+ * 가장 빠른 구간은 라임, 나머지는 회색. 막대 길이가 곧 상대 속도다.
+ *
+ * 라임은 바탕의 옅은 회색과 밝기가 거의 같아(1.01:1) 흑백으로 보면 가장 빠른 구간의 막대만 길이가 사라진다.
+ * 그래서 라임 막대에는 잉크색 테두리를 둘러 색을 못 봐도 길이가 읽히게 한다.
+ */
 @Composable
 private fun PaceBar(ratio: Float, highlight: Boolean, modifier: Modifier = Modifier) {
     Box(
@@ -230,6 +236,9 @@ private fun PaceBar(ratio: Float, highlight: Boolean, modifier: Modifier = Modif
                 .height(8.dp)
                 .background(
                     if (highlight) MaterialTheme.healthColors.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                .then(
+                    if (highlight) Modifier.border(1.dp, MaterialTheme.colorScheme.onSurface) else Modifier,
                 ),
         )
     }

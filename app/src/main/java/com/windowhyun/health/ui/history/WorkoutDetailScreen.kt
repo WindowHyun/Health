@@ -43,6 +43,7 @@ import com.windowhyun.health.core.util.formatKoreanFull
 import com.windowhyun.health.core.util.formatVolume
 import com.windowhyun.health.core.util.formatWeight
 import com.windowhyun.health.ui.components.ConfirmDialog
+import com.windowhyun.health.ui.session.SetColumnHeader
 import com.windowhyun.health.ui.session.SetRow
 import com.windowhyun.health.ui.share.ShareCardDialog
 import com.windowhyun.health.ui.share.WorkoutCardData
@@ -159,6 +160,15 @@ fun WorkoutDetailScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (record.sets.isNotEmpty()) {
+                            SetColumnHeader(
+                                trackingType = record.exercise.trackingType,
+                                weightUnit = state.settings.weightUnit,
+                                modifier = Modifier.padding(top = 8.dp),
+                                // 이미 끝난 기록이라 완료 버튼 자리가 없다.
+                                showComplete = false,
+                            )
+                        }
                         record.sets.forEach { set ->
                             SetRow(
                                 set = set,

@@ -10,14 +10,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.windowhyun.health.ui.components.ConfirmDialog
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.components.WordText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -36,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -386,7 +390,8 @@ private fun ActionRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                // 글자를 키운 폰에서는 제목도 두 줄이 된다. 단어 중간("시/작")에서 끊기지 않게 한다.
+                WordText(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = if (enabled) {
@@ -395,7 +400,7 @@ private fun ActionRow(
                         MaterialTheme.colorScheme.outline
                     },
                 )
-                Text(
+                WordText(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -433,9 +438,9 @@ private fun StepperRow(
     ) {
         // 설명이 길어도 스위치에 붙지 않도록 오른쪽을 비워 둔다.
         Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            WordText(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) {
-                Text(
+                WordText(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -448,8 +453,9 @@ private fun StepperRow(
     }
 }
 
+/** 켜고 끄는 설정 한 줄. 테스트에서 직접 그려 보려고 internal 로 둔다. */
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -458,21 +464,26 @@ private fun SwitchRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            // 줄 어디를 눌러도 바뀐다. 스위치는 상태만 보여 주고(onCheckedChange = null) 누르는 일은 줄이 맡는다.
+            // 이렇게 해야 화면 읽기 도구가 "제목, 스위치, 켜짐" 으로 한 번에 읽는다.
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .heightIn(min = 48.dp)
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+        // 설명이 길어도 스위치에 붙지 않도록 오른쪽을 비워 둔다(StepperRow 와 같다).
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+            WordText(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) {
-                Text(
+                WordText(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -484,7 +495,7 @@ private fun <T> ChipRow(
     onSelect: (T) -> Unit,
 ) {
     Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
+        WordText(title, style = MaterialTheme.typography.bodyLarge)
         Row(
             modifier = Modifier.padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

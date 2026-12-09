@@ -51,12 +51,19 @@ fun StatCard(
     }
 }
 
-/** 목록이 비어 있을 때 보여 주는 안내. 아이콘 없이 글자만, 왼쪽 정렬로 조용하게. */
+/**
+ * 목록이 비어 있을 때 보여 주는 안내. 아이콘 없이 글자만, 왼쪽 정렬로 조용하게.
+ *
+ * 비어 있다는 말만으로는 "그래서 뭘 하라는 건지"가 남는다. 다음에 할 일이 분명하면
+ * [actionLabel] 과 [onAction] 으로 테두리 버튼 하나를 아래에 둔다.
+ */
 @Composable
 fun EmptyMessage(
     title: String,
     modifier: Modifier = Modifier,
     description: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -64,15 +71,24 @@ fun EmptyMessage(
             .padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
+        WordText(
             text = title,
             style = MaterialTheme.typography.titleMedium,
         )
         if (description != null) {
-            Text(
+            WordText(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (actionLabel != null && onAction != null) {
+            OutlineBlockButton(
+                text = actionLabel,
+                onClick = onAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
             )
         }
     }

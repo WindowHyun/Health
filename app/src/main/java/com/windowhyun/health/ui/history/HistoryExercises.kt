@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.windowhyun.health.ui.components.WordText
 import com.windowhyun.health.ui.components.Hairline
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +52,7 @@ internal fun HistoryExerciseList(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
-                        Text(
+                        WordText(
                             text = "${exercise.bodyPart.label} · 기록 ${exercise.sessionCount}회 · " +
                                 "최근 ${exercise.lastDate.formatKorean()}",
                             style = MaterialTheme.typography.bodySmall,

@@ -49,6 +49,7 @@ import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Run
 import com.windowhyun.health.domain.model.Workout
 import com.windowhyun.health.ui.components.EmptyMessage
+import com.windowhyun.health.ui.components.WordText
 
 /**
  * 기록 탭. 목록 · 캘린더 · 종목 세 가지로 본다.
@@ -63,6 +64,8 @@ fun HistoryScreen(
     onOpenWorkout: (Long) -> Unit,
     onOpenRun: (Long) -> Unit,
     onOpenExercise: (Long) -> Unit,
+    /** 기록이 하나도 없을 때 "첫 운동 시작하기"가 향하는 곳(헬스 탭). */
+    onStartFirstWorkout: () -> Unit = {},
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -101,6 +104,7 @@ fun HistoryScreen(
                     onLoadOlder = viewModel::loadOlder,
                     onOpenWorkout = onOpenWorkout,
                     onOpenRun = onOpenRun,
+                    onStartFirstWorkout = onStartFirstWorkout,
                 )
 
                 HistoryMode.CALENDAR -> {
@@ -138,6 +142,7 @@ private fun HistoryList(
     onLoadOlder: () -> Unit,
     onOpenWorkout: (Long) -> Unit,
     onOpenRun: (Long) -> Unit,
+    onStartFirstWorkout: () -> Unit,
 ) {
     val entries = state.visibleEntries
     LazyColumn(
@@ -167,6 +172,9 @@ private fun HistoryList(
                         "이 종류의 기록이 없습니다"
                     },
                     description = "운동을 완료하면 여기에 날짜별로 쌓입니다.",
+                    // 기록이 하나도 없을 때만. 종류 필터로 비어 보이는 경우에는 할 일이 없다.
+                    actionLabel = if (state.totalCount == 0) "첫 운동 시작하기" else null,
+                    onAction = if (state.totalCount == 0) onStartFirstWorkout else null,
                 )
             }
         }
@@ -326,7 +334,7 @@ private fun EntryRow(
                     )
                 }
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(
+                WordText(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -37,7 +37,9 @@ val md_light_surface = Color(0xFFFFFFFF)
 val md_light_onSurface = Color(0xFF0A0A0A)
 val md_light_surfaceVariant = Color(0xFFF3F3F0)
 val md_light_onSurfaceVariant = Color(0xFF666662) // 흰 바탕 대비 5.7:1
-val md_light_outline = Color(0xFF9A9A95)
+// 입력칸 테두리 · 아이콘처럼 "보여야 하는" 선과 글자 없는 표시. 흰 바탕 대비 3.3:1(WCAG 비텍스트 3:1 이상).
+// 연한 구분선(outlineVariant)은 장식용이라 1.27:1 이고, 칸의 경계를 알리는 용도로는 쓰지 않는다.
+val md_light_outline = Color(0xFF8E8E89)
 val md_light_outlineVariant = Color(0xFFE4E4E0) // 구분선
 val md_light_surfaceDim = Color(0xFFE9E9E5)
 val md_light_surfaceBright = Color(0xFFFFFFFF)

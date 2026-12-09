@@ -139,6 +139,23 @@ class ColorSchemeTest {
         }
     }
 
+    /**
+     * 입력칸 테두리 · 아이콘 · 삭제(✕) 같은 "글자가 아닌 것"은 배경 위에서 3:1(WCAG 1.4.11)이 필요하다.
+     * 그 역할을 하는 색이 outline 이다. 예전 값(#9A9A95)은 흰 바탕에서 2.8:1 이라 세트 입력칸 테두리가 흐렸다.
+     * 구분선용 outlineVariant 는 일부러 옅게 두므로 여기서 검사하지 않는다(장식이고, 정보는 글자가 전한다).
+     */
+    @Test
+    fun `outline meets non-text contrast on the background`() {
+        for ((schemeName, scheme) in listOf("light" to LightColors, "dark" to DarkColors)) {
+            assertWithMessage("$schemeName outline on background")
+                .that(contrast(scheme.outline, scheme.background))
+                .isAtLeast(3.0)
+            assertWithMessage("$schemeName outline on surface")
+                .that(contrast(scheme.outline, scheme.surface))
+                .isAtLeast(3.0)
+        }
+    }
+
     /** 카드와 화면 배경은 서로 구분되어야 한다(경계선이 없으므로). */
     @Test
     fun `card is distinguishable from the background`() {
