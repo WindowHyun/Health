@@ -303,7 +303,7 @@ fun WorkoutShareCard(data: WorkoutCardData, modifier: Modifier = Modifier) {
         Row(modifier = Modifier.fillMaxWidth()) {
             CardStat("총 볼륨", data.volumeText, Modifier.weight(1.4f))
             CardStat("세트", "${data.totalSets}", Modifier.weight(1f))
-            CardStat("운동", "${data.exerciseCount}개", Modifier.weight(1f))
+            CardStat("종목", "${data.exerciseCount}개", Modifier.weight(1f))
         }
         Spacer(Modifier.height(16.dp))
         HorizontalDivider(color = CardLine)
@@ -330,7 +330,7 @@ fun WorkoutShareCard(data: WorkoutCardData, modifier: Modifier = Modifier) {
         }
         if (data.hiddenExerciseCount > 0) {
             Text(
-                text = "외 ${data.hiddenExerciseCount}개 운동",
+                text = "외 ${data.hiddenExerciseCount}개 종목",
                 style = MaterialTheme.typography.labelMedium,
                 color = CardMuted,
                 modifier = Modifier.padding(top = 2.dp),
