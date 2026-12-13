@@ -2,6 +2,7 @@ package com.windowhyun.health.ui.session
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,11 +11,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +38,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -49,10 +58,13 @@ import com.windowhyun.health.domain.model.WorkoutSet
 import com.windowhyun.health.domain.usecase.SupersetGroups
 import com.windowhyun.health.ui.components.AskNotificationPermissionOnce
 import com.windowhyun.health.ui.components.ConfirmDialog
+import com.windowhyun.health.ui.components.EmptyMessage
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.MetricValue
 import com.windowhyun.health.ui.components.imeAboveNavigationBar
+import com.windowhyun.health.ui.components.rememberImeVisible
 import com.windowhyun.health.ui.gym.ExercisePickerSheet
 import kotlinx.coroutines.flow.collectLatest
 
@@ -63,26 +75,37 @@ import kotlinx.coroutines.flow.collectLatest
  * - 지난 기록을 기본값으로 이미 채워 둔다
  * - 세트 완료는 큰 버튼 한 번
  * - 완료하면 휴식 타이머가 알아서 뜬다
+ *
+ * 뒤로 가기는 운동을 끝내는 것이 아니다. "계속하기 · 나중에 이어하기 · 운동 종료" 중에 고르게 하고,
+ * [onLeave] 로 나가도 기록은 그대로 남아 홈이나 헬스 탭에서 이어서 할 수 있다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkoutSessionScreen(
     onFinished: (Long) -> Unit,
     onDiscarded: () -> Unit,
+    onLeave: () -> Unit = {},
     viewModel: WorkoutSessionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val restTimer by viewModel.restTimer.collectAsStateWithLifecycle()
     val exercises by viewModel.exercises.collectAsStateWithLifecycle()
 
+    var showLeaveDialog by remember { mutableStateOf(false) }
     var showFinishDialog by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     var showPicker by remember { mutableStateOf(false) }
-    // 완료한 세트가 있는 운동을 빼려 할 때만 묻는다(빈 운동은 바로 뺀다).
+    // 완료한 세트가 있는 종목을 빼려 할 때만 묻는다(빈 종목은 바로 뺀다).
     var exerciseToRemove by remember { mutableStateOf<WorkoutExerciseRecord?>(null) }
 
-    // 휴식 타이머 알림을 받으려면 알림 권한이 필요하다. 처음 한 번만 묻는다.
-    AskNotificationPermissionOnce()
+    // 휴식 타이머 알림을 받으려면 알림 권한이 필요하다. 타이머가 처음 시작될 때 이유를 알리고 한 번만 묻는다.
+    AskNotificationPermissionOnce(trigger = restTimer.visible)
+
+    // 키보드가 올라오면 아래쪽 타이머 바는 키보드 뒤로 숨어 버리고, 바 높이만큼 목록도 밀려 올라간다.
+    // 그동안에는 바를 접고 남은 시간을 위쪽에 작게 보여 준다.
+    val imeVisible = rememberImeVisible()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     // 세트 사이에 쉬는 동안 화면이 꺼지지 않게 한다. 설정에서 끌 수 있다.
     val view = LocalView.current
@@ -101,8 +124,8 @@ fun WorkoutSessionScreen(
         }
     }
 
-    // 뒤로가기로 실수로 나가지 않도록 확인을 받는다.
-    BackHandler { showFinishDialog = true }
+    // 뒤로가기를 "운동 끝"으로 읽지 않는다. 나중에 이어서 하려고 잠깐 나가는 경우가 더 많다.
+    BackHandler { showLeaveDialog = true }
 
     val workout = state.workout
 
@@ -115,6 +138,8 @@ fun WorkoutSessionScreen(
                             text = workout?.displayName ?: "운동",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         // 경과 시간이 이 화면의 제목이다. 숫자 폭을 맞춰 초가 바뀌어도 흔들리지 않는다.
                         Text(
@@ -124,6 +149,16 @@ fun WorkoutSessionScreen(
                     }
                 },
                 actions = {
+                    if (restTimer.visible && imeVisible) {
+                        RestTimerChip(
+                            state = restTimer,
+                            onClick = {
+                                focusManager.clearFocus()
+                                keyboard?.hide()
+                            },
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
                     HealthOutlinedButton(
                         onClick = { showFinishDialog = true },
                         compact = true,
@@ -133,7 +168,7 @@ fun WorkoutSessionScreen(
             )
         },
         bottomBar = {
-            if (restTimer.visible) {
+            if (restTimer.visible && !imeVisible) {
                 RestTimerBar(
                     state = restTimer,
                     onAdjust = viewModel::adjustRestTimer,
@@ -190,15 +225,36 @@ fun WorkoutSessionScreen(
                 Hairline()
             }
 
+            if (records.isEmpty() && !state.loading) {
+                item {
+                    // 루틴 없이 시작하면 이 화면이 비어 있다. 무엇을 해야 하는지 말하고 길을 하나만 보여 준다.
+                    EmptyMessage(
+                        title = "아직 담은 종목이 없습니다",
+                        description = "종목을 추가하면 세트를 기록할 수 있습니다.",
+                    )
+                }
+            }
+
             item {
-                HealthOutlinedButton(
-                    onClick = { showPicker = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 20.dp),
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
-                    Text("운동 추가")
+                // 비어 있을 때는 이 화면에서 할 일이 이것 하나라 라임으로, 종목이 있으면 세트 기록이 주인공이라 테두리만.
+                if (records.isEmpty()) {
+                    HealthButton(
+                        onClick = { showPicker = true },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text("종목 추가")
+                    }
+                } else {
+                    HealthOutlinedButton(
+                        onClick = { showPicker = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 20.dp),
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = null)
+                        Text("종목 추가")
+                    }
                 }
             }
 
@@ -228,6 +284,22 @@ fun WorkoutSessionScreen(
         )
     }
 
+    if (showLeaveDialog) {
+        LeaveWorkoutDialog(
+            onContinue = { showLeaveDialog = false },
+            onLeaveLater = {
+                showLeaveDialog = false
+                // 화면을 떠나면 이 화면의 타이머도 사라진다. 알림만 남아 울리지 않게 함께 멈춘다.
+                viewModel.stopRestTimer()
+                onLeave()
+            },
+            onFinish = {
+                showLeaveDialog = false
+                showFinishDialog = true
+            },
+        )
+    }
+
     if (showFinishDialog) {
         ConfirmDialog(
             title = "운동을 종료할까요?",
@@ -243,7 +315,7 @@ fun WorkoutSessionScreen(
 
     exerciseToRemove?.let { record ->
         ConfirmDialog(
-            title = "운동을 뺄까요?",
+            title = "종목을 뺄까요?",
             message = "'${record.exercise.name}'에 완료한 세트 ${record.completedSets.size}개가 있습니다. " +
                 "빼면 이 기록도 함께 사라지고 되돌릴 수 없습니다.",
             confirmLabel = "빼기",
@@ -267,6 +339,32 @@ fun WorkoutSessionScreen(
             onDismiss = { showDiscardDialog = false },
         )
     }
+}
+
+/**
+ * 뒤로 가기를 눌렀을 때의 선택창. 버튼 이름이 길어("나중에 이어하기") 가로로 놓으면 줄이 바뀌므로 세로로 쌓는다.
+ * 기록을 지우는 선택지는 없다. 위에서부터 덜 되돌릴 수 없는 순서로 둔다.
+ */
+@Composable
+private fun LeaveWorkoutDialog(
+    onContinue: () -> Unit,
+    onLeaveLater: () -> Unit,
+    onFinish: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onContinue,
+        title = { Text("운동에서 나갈까요?") },
+        text = {
+            Text("'나중에 이어하기'로 나가면 지금까지의 기록이 그대로 남고, 홈이나 헬스 탭에서 이어서 할 수 있습니다.")
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onContinue) { Text("계속하기") }
+                TextButton(onClick = onLeaveLater) { Text("나중에 이어하기") }
+                TextButton(onClick = onFinish) { Text("운동 종료") }
+            }
+        },
+    )
 }
 
 /**
@@ -358,7 +456,7 @@ private fun ExerciseBlock(
                 val restText = if (restsAfter) {
                     "휴식 ${record.restSeconds ?: defaultRestSeconds}초"
                 } else {
-                    "쉬지 않고 다음 운동으로"
+                    "쉬지 않고 다음 종목으로"
                 }
                 Text(
                     text = "${record.exercise.bodyPart.label} · $restText",
@@ -369,15 +467,14 @@ private fun ExerciseBlock(
             TextButton(onClick = { onStartRest(record.restSeconds ?: defaultRestSeconds) }) {
                 Text("휴식 시작")
             }
-            IconButton(onClick = onRemoveExercise) {
-                Icon(Icons.Filled.Delete, contentDescription = "운동 빼기", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-
-        if (canLinkWithPrevious) {
-            TextButton(onClick = onLinkSuperset) { Text("앞 운동과 슈퍼셋으로 묶기") }
-        } else if (supersetLabel != null) {
-            TextButton(onClick = onUnlinkSuperset) { Text("슈퍼셋에서 빼기") }
+            ExerciseMenu(
+                exerciseName = record.exercise.name,
+                canLinkWithPrevious = canLinkWithPrevious,
+                inSuperset = supersetLabel != null,
+                onLinkSuperset = onLinkSuperset,
+                onUnlinkSuperset = onUnlinkSuperset,
+                onRemoveExercise = onRemoveExercise,
+            )
         }
 
         LastPerformanceBlock(
@@ -416,6 +513,61 @@ private fun ExerciseBlock(
         ) {
             Icon(Icons.Filled.Add, contentDescription = null)
             Text("세트 추가")
+        }
+    }
+}
+
+/**
+ * 종목 머리의 더보기 메뉴. 슈퍼셋 묶기와 종목 빼기를 한곳에 모았다.
+ *
+ * 슈퍼셋 버튼이 모든 종목 아래에 늘 보이면 대부분의 사람이 쓰지 않는 기능이 화면을 차지하고,
+ * 휴지통 아이콘은 세트 입력칸 가까이에서 잘못 누르기 쉬웠다.
+ */
+@Composable
+private fun ExerciseMenu(
+    exerciseName: String,
+    canLinkWithPrevious: Boolean,
+    inSuperset: Boolean,
+    onLinkSuperset: () -> Unit,
+    onUnlinkSuperset: () -> Unit,
+    onRemoveExercise: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(
+                imageVector = Icons.Filled.MoreVert,
+                contentDescription = "$exerciseName 메뉴",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (canLinkWithPrevious) {
+                DropdownMenuItem(
+                    text = { Text("앞 종목과 슈퍼셋으로 묶기") },
+                    onClick = {
+                        open = false
+                        onLinkSuperset()
+                    },
+                )
+            } else if (inSuperset) {
+                DropdownMenuItem(
+                    text = { Text("슈퍼셋에서 빼기") },
+                    onClick = {
+                        open = false
+                        onUnlinkSuperset()
+                    },
+                )
+            }
+            val danger = MaterialTheme.colorScheme.error
+            DropdownMenuItem(
+                text = { Text("종목 빼기", color = danger) },
+                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = danger) },
+                onClick = {
+                    open = false
+                    onRemoveExercise()
+                },
+            )
         }
     }
 }
