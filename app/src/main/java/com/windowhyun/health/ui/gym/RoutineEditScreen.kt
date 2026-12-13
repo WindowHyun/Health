@@ -38,7 +38,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.ConfirmDialog
 import com.windowhyun.health.ui.components.SectionLabel
-import com.windowhyun.health.ui.components.imeAboveNavigationBar
+import com.windowhyun.health.ui.components.contentAboveKeyboard
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.Hairline
@@ -119,8 +119,7 @@ fun RoutineEditScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imeAboveNavigationBar(),
+                .contentAboveKeyboard(padding),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         ) {
             item {

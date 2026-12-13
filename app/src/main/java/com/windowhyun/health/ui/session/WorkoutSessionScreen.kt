@@ -63,7 +63,7 @@ import com.windowhyun.health.ui.components.Hairline
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.MetricValue
-import com.windowhyun.health.ui.components.imeAboveNavigationBar
+import com.windowhyun.health.ui.components.contentAboveKeyboard
 import com.windowhyun.health.ui.components.rememberImeVisible
 import com.windowhyun.health.ui.gym.ExercisePickerSheet
 import kotlinx.coroutines.flow.collectLatest
@@ -181,8 +181,7 @@ fun WorkoutSessionScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imeAboveNavigationBar(),
+                .contentAboveKeyboard(padding),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
         ) {
             item {

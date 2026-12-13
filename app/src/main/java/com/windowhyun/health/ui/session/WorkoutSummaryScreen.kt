@@ -21,7 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.Hairline
-import com.windowhyun.health.ui.components.imeAboveNavigationBar
+import com.windowhyun.health.ui.components.contentAboveKeyboard
 import com.windowhyun.health.ui.components.PersonalRecordsPanel
 import com.windowhyun.health.ui.components.rememberImeVisible
 import com.windowhyun.health.ui.share.ShareCardSection
@@ -80,8 +80,7 @@ fun WorkoutSummaryScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imeAboveNavigationBar(),
+                .contentAboveKeyboard(padding),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {

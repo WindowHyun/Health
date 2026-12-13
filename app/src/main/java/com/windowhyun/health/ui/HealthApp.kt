@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.windowhyun.health.core.designsystem.theme.healthColors
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.components.LocalFrameBottomPadding
 import com.windowhyun.health.ui.navigation.HealthNavHost
 import com.windowhyun.health.ui.navigation.TopLevelDestination
 
@@ -49,8 +51,7 @@ fun HealthApp() {
     val topLevelRoutes = remember { TopLevelDestination.entries.map { it.route }.toSet() }
     val showBottomBar = currentDestination?.route in topLevelRoutes
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
+    AppFrame(
         bottomBar = {
             if (showBottomBar) {
                 HealthBottomBar(
@@ -67,9 +68,30 @@ fun HealthApp() {
                 )
             }
         },
+    ) {
+        HealthNavHost(navController = navController)
+    }
+}
+
+/**
+ * 앱 틀. 화면은 하단 탭(있으면)과 시스템 내비게이션 막대를 피한 자리 안에 놓인다.
+ * 하단 탭이 없는 전체 화면 아래에는 시스템 내비게이션 막대만큼이 비어 있다. 이 높이를 [LocalFrameBottomPadding] 으로
+ * 알려 주어, 화면이 키보드 위 간격을 계산할 때 이미 비워 둔 자리를 다시 세지 않게 한다.
+ * 내비게이션과 떼어 두어, 테스트가 실제와 같은 틀 안에서 화면을 그릴 수 있다.
+ */
+@Composable
+internal fun AppFrame(
+    bottomBar: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = bottomBar,
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding)) {
-            HealthNavHost(navController = navController)
+        CompositionLocalProvider(LocalFrameBottomPadding provides innerPadding.calculateBottomPadding()) {
+            Column(modifier = Modifier.padding(innerPadding)) {
+                content()
+            }
         }
     }
 }
