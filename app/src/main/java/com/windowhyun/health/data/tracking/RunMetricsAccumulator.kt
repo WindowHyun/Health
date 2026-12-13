@@ -24,6 +24,9 @@ class RunMetricsAccumulator(
     private var lastAccepted: LocationSample? = null
     private var segmentBreakPending = true
 
+    /** 구간 첫 위치로 쓰기에 너무 부정확해서 건너뛴 샘플 수. 너무 오래 기다리지 않게 센다. */
+    private var skippedFirstFixes = 0
+
     /** 현재 구간 페이스 계산용 (경과초, 누적거리) 표본. */
     private val paceWindow = ArrayDeque<Pair<Long, Double>>()
 
@@ -84,6 +87,7 @@ class RunMetricsAccumulator(
      */
     fun breakSegment() {
         lastAccepted = null
+        skippedFirstFixes = 0
         smoother?.reset()
         segmentBreakPending = true
         paceWindow.clear()
@@ -162,7 +166,13 @@ class RunMetricsAccumulator(
         val accuracy = sample.accuracyMeters ?: return false
         if (accuracy > MAX_ACCURACY_METERS) return false
         val previous = lastAccepted
-        if (previous == null) return accuracy <= MAX_FIRST_FIX_ACCURACY_METERS
+        if (previous == null) {
+            // 위성을 막 잡은 첫 위치는 오차가 커서, 둘째 점과의 거리가 그대로 거리에 쌓인다.
+            // 좋은 위치가 올 때까지 잠깐 기다리되, 신호가 계속 나쁜 곳(도심)에서는 기록을 포기하지 않는다.
+            if (accuracy <= MAX_FIRST_FIX_ACCURACY_METERS || skippedFirstFixes >= FIRST_FIX_PATIENCE) return true
+            skippedFirstFixes++
+            return false
+        }
         if (sample.timestamp <= previous.timestamp) return false
 
         val meters = haversineMeters(
@@ -301,6 +311,9 @@ class RunMetricsAccumulator(
 
         /** 첫 위치는 위성을 막 잡은 때라 오차가 크다. 이만큼 정확해진 뒤부터 기록을 시작한다. */
         const val MAX_FIRST_FIX_ACCURACY_METERS = 20f
+
+        /** 첫 위치가 계속 부정확할 때, 이 횟수만큼만 기다리고 그다음 위치는 그대로 시작점으로 쓴다. */
+        const val FIRST_FIX_PATIENCE = 3
 
         /** 기기가 잰 속도의 오차가 이보다 작을 때만 그 속도를 믿고 튄 값을 가려낸다(m/s). */
         const val MAX_TRUSTED_SPEED_ERROR_MPS = 2f

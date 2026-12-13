@@ -217,7 +217,9 @@ class RunAssistTest {
         }
 
         assertThat(tracker.state.value.status).isEqualTo(RunStatus.TRACKING)
-        assertThat(tracker.state.value.distanceMeters).isGreaterThan(80.0)
+        // 첫 위치가 부정확하면 처음 몇 개는 시작점으로 쓰지 않고 기다린다. 그래도 신호가 계속 나쁘면
+        // 기록을 포기하지 않고 쌓는다.
+        assertThat(tracker.state.value.distanceMeters).isGreaterThan(40.0)
         tracker.discard()
     }
 

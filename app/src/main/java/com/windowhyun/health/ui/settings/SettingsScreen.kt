@@ -56,6 +56,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
     backupViewModel: BackupViewModel = hiltViewModel(),
+    /** null 이면 "건강 연결" 구역을 그리지 않는다(Hilt 가 없는 화면 테스트). */
+    healthConnectViewModel: HealthConnectViewModel? = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
 
@@ -184,8 +186,10 @@ fun SettingsScreen(
                 )
             }
 
-            item { SettingSectionTitle("건강 연결") }
-            item { HealthConnectSection() }
+            if (healthConnectViewModel != null) {
+                item { SettingSectionTitle("건강 연결") }
+                item { HealthConnectSection(healthConnectViewModel) }
+            }
 
             item { SettingSectionTitle("데이터") }
             item { DataSection(backupViewModel) }

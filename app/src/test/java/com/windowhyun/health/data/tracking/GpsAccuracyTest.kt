@@ -171,6 +171,19 @@ class GpsAccuracyTest {
     }
 
     @Test
+    fun `a persistently poor signal does not block recording forever`() {
+        val acc = RunMetricsAccumulator(smoothing = false)
+        // 도심처럼 계속 25m 짜리만 오는 곳. 처음 몇 개만 기다리고 그다음부터는 쌓는다.
+        repeat(RunMetricsAccumulator.FIRST_FIX_PATIENCE) { i ->
+            acc.onLocation(fix(i * 5.0, second = i.toLong(), accuracy = 25f))
+        }
+        assertThat(acc.routePoints).isEmpty()
+
+        acc.onLocation(fix(20.0, second = 4, accuracy = 25f))
+        assertThat(acc.routePoints).hasSize(1)
+    }
+
+    @Test
     fun `break segment forgets the filter state`() {
         val acc = RunMetricsAccumulator(smoothing = true)
         acc.onLocation(fix(0.0, second = 0))
