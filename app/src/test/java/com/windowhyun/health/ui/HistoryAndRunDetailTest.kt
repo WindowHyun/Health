@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.windowhyun.health.domain.model.RunLap
 import com.windowhyun.health.domain.model.RunPoint
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.joinAll
 import androidx.room.Room
@@ -72,6 +73,7 @@ class HistoryAndRunDetailTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         workouts = WorkoutRepositoryImpl(
             workoutDao = db.workoutDao(),
             routineDao = db.routineDao(),

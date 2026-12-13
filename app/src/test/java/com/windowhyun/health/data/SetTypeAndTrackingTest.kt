@@ -13,6 +13,7 @@ import com.windowhyun.health.data.local.HealthDatabase
 import com.windowhyun.health.data.repository.ExerciseRepositoryImpl
 import com.windowhyun.health.data.repository.WorkoutRepositoryImpl
 import com.windowhyun.health.domain.model.Exercise
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -39,6 +40,7 @@ class SetTypeAndTrackingTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
         workouts = WorkoutRepositoryImpl(
             workoutDao = db.workoutDao(),

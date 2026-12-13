@@ -9,6 +9,7 @@ import com.windowhyun.health.data.local.HealthDatabase
 import com.windowhyun.health.data.repository.ExerciseRepositoryImpl
 import com.windowhyun.health.data.repository.RoutineRepositoryImpl
 import com.windowhyun.health.data.seed.ExerciseSeedCallback
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -48,6 +49,7 @@ class RoutineTemplateTest {
             .addCallback(ExerciseSeedCallback)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         routines = RoutineRepositoryImpl(db.routineDao())
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
         viewModel = RoutineTemplateViewModel(routines, exercises)

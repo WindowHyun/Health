@@ -17,6 +17,7 @@ import com.windowhyun.health.data.repository.WorkoutRepositoryImpl
 import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -46,6 +47,7 @@ class CodeReviewFixesTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
         routines = RoutineRepositoryImpl(db.routineDao())
         workouts = WorkoutRepositoryImpl(

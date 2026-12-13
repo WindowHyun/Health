@@ -24,6 +24,7 @@ import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunPoint
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +41,7 @@ class ScreenshotFixture(context: Context) {
     val db: HealthDatabase = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
         .allowMainThreadQueries()
         .build()
+        .openEagerly()
     val workouts = WorkoutRepositoryImpl(db.workoutDao(), db.routineDao(), db.exerciseDao(), db.personalRecordDao())
     val routines = RoutineRepositoryImpl(db.routineDao())
     val exercises = ExerciseRepositoryImpl(db.exerciseDao())

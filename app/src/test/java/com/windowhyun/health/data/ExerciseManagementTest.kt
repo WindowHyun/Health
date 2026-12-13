@@ -19,6 +19,7 @@ import com.windowhyun.health.domain.model.ExerciseEditResult
 import com.windowhyun.health.domain.model.ExerciseUsage
 import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.gym.RoutineEditViewModel
 import com.windowhyun.health.ui.gym.deleteConfirmText
 import com.windowhyun.health.ui.gym.editErrorMessage
@@ -46,7 +47,10 @@ class ExerciseManagementTest {
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java).allowMainThreadQueries().build()
+        db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+            .openEagerly()
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
         routines = RoutineRepositoryImpl(db.routineDao())
         workouts = WorkoutRepositoryImpl(db.workoutDao(), db.routineDao(), db.exerciseDao(), db.personalRecordDao())

@@ -23,6 +23,7 @@ import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.Workout
 import com.windowhyun.health.domain.model.WorkoutExerciseRecord
 import com.windowhyun.health.domain.model.WorkoutSet
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.gym.RoutineEditViewModel
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.session.SetRow
@@ -65,6 +66,7 @@ class DataLossGuardsTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         routines = RoutineRepositoryImpl(db.routineDao())
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
     }

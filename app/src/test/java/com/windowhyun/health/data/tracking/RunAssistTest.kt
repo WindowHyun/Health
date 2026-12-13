@@ -14,6 +14,7 @@ import com.windowhyun.health.domain.model.RunGoal
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunStatus
 import com.windowhyun.health.domain.repository.StepCounter
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.service.RunNotificationAction
 import com.windowhyun.health.service.runNotificationActions
 import com.windowhyun.health.service.vibrationPattern
@@ -55,7 +56,10 @@ class RunAssistTest {
     @Before
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java).allowMainThreadQueries().build()
+        db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+            .openEagerly()
         runs = RunRepositoryImpl(db.runDao())
         settings = SettingsRepositoryImpl(
             PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO)) {

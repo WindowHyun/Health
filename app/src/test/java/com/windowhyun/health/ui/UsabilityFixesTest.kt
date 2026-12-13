@@ -23,6 +23,7 @@ import com.windowhyun.health.data.repository.RoutineRepositoryImpl
 import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.WorkoutSet
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.session.SetRow
 import com.windowhyun.health.ui.components.shouldAskNotificationPermission
 import com.windowhyun.health.ui.gym.ExercisePickerSheet
@@ -67,6 +68,7 @@ class UsabilityFixesTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
     }
 
     @After

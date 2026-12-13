@@ -23,6 +23,7 @@ import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.RunGoal
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunPoint
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.history.WorkoutDetailViewModel
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.running.RunSummaryViewModel
@@ -71,6 +72,7 @@ class ReviewFixesTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         workouts = WorkoutRepositoryImpl(
             workoutDao = db.workoutDao(),
             routineDao = db.routineDao(),

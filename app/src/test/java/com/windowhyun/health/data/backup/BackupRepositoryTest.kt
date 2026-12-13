@@ -26,6 +26,7 @@ import com.windowhyun.health.domain.model.RunLap
 import com.windowhyun.health.domain.model.RunPoint
 import com.windowhyun.health.domain.repository.BackupFormatException
 import com.windowhyun.health.domain.repository.SettingsRepository
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -68,6 +69,7 @@ class BackupRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         workouts = WorkoutRepositoryImpl(
             workoutDao = db.workoutDao(),
             routineDao = db.routineDao(),
