@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
 import com.windowhyun.health.domain.model.ThemeMode
+import com.windowhyun.health.ui.isCutOffOrWrapped
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,7 +83,7 @@ class StatCardTest {
         values.forEach { value ->
             val layout = layoutOf(value)
             assertThat(layout.lineCount).isEqualTo(1)
-            assertThat(layout.hasVisualOverflow).isFalse()
+            assertThat(layout.isCutOffOrWrapped).isFalse()
         }
         // 가장 긴 값만 눈에 띄게 줄고, 그래도 읽을 수 있는 크기(14sp)보다 작아지지는 않는다.
         val longest = layoutOf("1,234,567kg").layoutInput.style.fontSize.value
@@ -98,7 +99,7 @@ class StatCardTest {
         values.forEach { value ->
             val layout = layoutOf(value)
             assertThat(layout.lineCount).isEqualTo(1)
-            assertThat(layout.hasVisualOverflow).isFalse()
+            assertThat(layout.isCutOffOrWrapped).isFalse()
         }
     }
 }

@@ -18,9 +18,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
-/** 종목 선택 시트: "종목"이라는 말, 검색어 지우기, 직접 만든 뒤에도 시트가 열려 있는지. */
+/**
+ * 종목 선택 시트: "종목"이라는 말, 검색어 지우기, 직접 만든 뒤에도 시트가 열려 있는지.
+ *
+ * 하단 시트는 Robolectric 기본(LEGACY) 그래픽 모드에서는 눌러도 반응이 안 가므로(터치가 시트 안으로 전달되지 않는다)
+ * 실제 그리기 모드(NATIVE)로 돌린다.
+ */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h1000dp-xxhdpi")
 class ExercisePickerSheetTest {
 

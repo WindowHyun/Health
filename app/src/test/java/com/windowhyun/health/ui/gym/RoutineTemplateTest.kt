@@ -138,8 +138,8 @@ class RoutineTemplateTest {
         val result = viewModel.applied.first()
         assertThat(routines.observeRoutines().first()).hasSize(3)
 
-        viewModel.undo(result)
-        dispatcher.scheduler.advanceUntilIdle()
+        // 지우는 일은 DB 스레드에서 끝나므로, 끝날 때까지 기다린 뒤에 확인한다.
+        viewModel.undo(result).join()
 
         assertThat(routines.observeRoutines().first()).isEmpty()
     }
@@ -158,8 +158,7 @@ class RoutineTemplateTest {
         viewModel.applyTemplate(template)
         val result = viewModel.applied.first()
 
-        viewModel.undo(result)
-        dispatcher.scheduler.advanceUntilIdle()
+        viewModel.undo(result).join()
 
         assertThat(routines.observeRoutines().first().map { it.id }).containsExactly(mine)
     }

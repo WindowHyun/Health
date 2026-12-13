@@ -7,6 +7,7 @@ import com.windowhyun.health.domain.model.RoutineItem
 import com.windowhyun.health.domain.repository.ExerciseRepository
 import com.windowhyun.health.domain.repository.RoutineRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
@@ -96,9 +97,7 @@ class RoutineTemplateViewModel @Inject constructor(
      * 방금 템플릿으로 만든 루틴을 지운다. 템플릿은 한 번 누르면 루틴이 여러 개(PPL 은 3개) 생기므로,
      * 잘못 눌렀을 때 하나씩 찾아 지우지 않게 한 번에 되돌린다.
      */
-    fun undo(result: TemplateApplyResult) {
-        viewModelScope.launch {
-            result.createdRoutineIds.forEach { routineRepository.deleteRoutine(it) }
-        }
+    fun undo(result: TemplateApplyResult): Job = viewModelScope.launch {
+        result.createdRoutineIds.forEach { routineRepository.deleteRoutine(it) }
     }
 }

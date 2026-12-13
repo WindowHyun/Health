@@ -7,6 +7,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -24,6 +25,7 @@ import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.ThemeMode
 import com.windowhyun.health.domain.repository.StepCounter
 import com.windowhyun.health.service.RunServiceController
+import com.windowhyun.health.ui.isCutOffOrWrapped
 import com.windowhyun.health.ui.screenshot.ScreenshotFixture
 import com.windowhyun.health.ui.screenshot.waitFor
 import kotlinx.coroutines.flow.emptyFlow
@@ -99,11 +101,16 @@ class RunMapPaneTest {
         return viewModel
     }
 
+    /** [text] 가 들어 있는 글자 중 하나라도 잘렸거나 줄이 바뀌었는지. 그런 글자가 하나도 없으면 테스트가 잘못된 것이다. */
     private fun overflows(text: String): Boolean {
-        val results = mutableListOf<TextLayoutResult>()
-        compose.onNode(hasText(text, substring = true)).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult]
-            .action?.invoke(results)
-        return results.first().hasVisualOverflow
+        val nodes = compose.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes()
+        val layouts = nodes.mapNotNull { node ->
+            val results = mutableListOf<TextLayoutResult>()
+            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+            results.firstOrNull()
+        }
+        assertThat(layouts).isNotEmpty()
+        return layouts.any { it.isCutOffOrWrapped }
     }
 
     @Test
@@ -114,6 +121,7 @@ class RunMapPaneTest {
         compose.onNodeWithText("지도").performClick()
         compose.waitForIdle()
 
+        assertThat(overflows("10.5")).isFalse()
         assertThat(overflows("km")).isFalse()
         assertThat(overflows(":")).isFalse()
     }
@@ -126,6 +134,7 @@ class RunMapPaneTest {
         compose.onNodeWithText("지도").performClick()
         compose.waitForIdle()
 
+        assertThat(overflows("10.5")).isFalse()
         assertThat(overflows("km")).isFalse()
         assertThat(overflows(":")).isFalse()
     }

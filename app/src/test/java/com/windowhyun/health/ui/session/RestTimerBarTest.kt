@@ -12,6 +12,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
+import com.windowhyun.health.ui.isCutOffOrWrapped
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,7 +92,7 @@ class RestTimerBarTest {
             compose.onNodeWithText(label, useUnmergedTree = true).assertIsDisplayed()
             val layout = layoutOf(label)
             assertThat(layout.lineCount).isEqualTo(1)
-            assertThat(layout.hasVisualOverflow).isFalse()
+            assertThat(layout.isCutOffOrWrapped).isFalse()
         }
     }
 

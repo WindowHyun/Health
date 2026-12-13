@@ -29,6 +29,7 @@ import com.windowhyun.health.ui.session.SetRow
 import com.windowhyun.health.ui.session.finishDialogMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -222,7 +223,8 @@ class DataLossGuardsTest {
         )
 
         val viewModel = editor(saved)
-        advanceUntilIdle()
+        // 루틴은 DB 스레드에서 읽어 오므로, 불러올 때까지 기다린다.
+        viewModel.uiState.first { it.name.isNotEmpty() }
         assertThat(viewModel.uiState.value.name).isEqualTo("하체")
         assertThat(viewModel.hasUnsavedChanges()).isFalse()
 

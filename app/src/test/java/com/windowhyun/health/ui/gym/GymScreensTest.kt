@@ -20,9 +20,9 @@ import androidx.compose.ui.unit.width
 import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
 import com.windowhyun.health.data.FakeSettingsRepository
+import com.windowhyun.health.ui.awaitUntil
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.screenshot.ScreenshotFixture
-import com.windowhyun.health.ui.screenshot.waitFor
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -41,6 +41,14 @@ import java.time.DayOfWeek
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h1400dp-xxhdpi")
 class GymScreensTest {
+
+    private companion object {
+        /**
+         * 비동기로 끝나는 일(DB 저장 · 화면 이동)을 기다리는 시간. Compose 테스트 시계로 기다려야 메인 루퍼가 계속 돌아
+         * 코루틴 이어가기가 실행된다(Thread.sleep 으로만 기다리면 그 일이 영영 실행되지 않는다).
+         */
+        const val WAIT_MS = 5_000L
+    }
 
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -74,7 +82,7 @@ class GymScreensTest {
                 )
             }
         }
-        waitFor { !vm.uiState.value.loading }
+        compose.awaitUntil(WAIT_MS) { !vm.uiState.value.loading }
         compose.waitForIdle()
         return vm
     }
@@ -108,7 +116,7 @@ class GymScreensTest {
         showGymTab(onStartWorkout = { opened += it })
 
         compose.onNodeWithText("이어하기").performClick()
-        waitFor { opened.isNotEmpty() }
+        compose.awaitUntil(WAIT_MS) { opened.isNotEmpty() }
         compose.waitForIdle()
 
         assertThat(opened).containsExactly(activeId)
@@ -120,7 +128,7 @@ class GymScreensTest {
         showGymTab(onStartWorkout = { opened += it })
 
         compose.onNodeWithText("루틴 없이 시작").performClick()
-        waitFor { opened.isNotEmpty() }
+        compose.awaitUntil(WAIT_MS) { opened.isNotEmpty() }
         compose.waitForIdle()
 
         assertThat(opened).hasSize(1)
@@ -189,7 +197,7 @@ class GymScreensTest {
         compose.waitForIdle()
 
         compose.onNodeWithText("저장").performClick()
-        waitFor { vm.uiState.value.saved }
+        compose.awaitUntil(WAIT_MS) { vm.uiState.value.saved }
 
         assertThat(vm.uiState.value.saved).isTrue()
         assertThat(runBlocking { fixture.routines.observeRoutines().first().map { it.name } }).contains("상체")

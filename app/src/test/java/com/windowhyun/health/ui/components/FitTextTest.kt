@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
@@ -17,12 +19,14 @@ import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
 import com.windowhyun.health.core.designsystem.theme.LargeMetricTextStyle
 import com.windowhyun.health.domain.model.ThemeMode
+import com.windowhyun.health.ui.isCutOffOrWrapped
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.ceil
 
 /**
  * 러닝 중에 보는 큰 숫자가 칸에 안 들어갈 때 잘리지 않고 줄어드는지.
@@ -38,12 +42,17 @@ class FitTextTest {
 
     private val style = LargeMetricTextStyle.copy(fontSize = 28.sp, lineHeight = 32.sp)
 
-    private fun show(width: Int, text: String, fontScale: Float = 1f, minFontSize: Float = 12f) {
+    /** 테스트 도중에 바꿀 수 있는 글자 크기 설정과 칸의 폭. setContent 는 테스트마다 한 번만 부를 수 있다. */
+    private val fontScale = mutableFloatStateOf(1f)
+    private val boxWidth = mutableIntStateOf(0)
+
+    private fun show(width: Int, text: String, minFontSize: Float = 12f, fontSize: Float = 28f) {
+        boxWidth.intValue = width
         compose.setContent {
             val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale.floatValue)) {
                 HealthTheme(themeMode = ThemeMode.LIGHT) {
-                    Box(Modifier.width(width.dp)) { FitText(text = text, style = style, minFontSize = minFontSize.sp) }
+                    Box(Modifier.width(boxWidth.intValue.dp)) { FitText(text = text, style = style.copy(fontSize = fontSize.sp, lineHeight = (fontSize + 4).sp), minFontSize = minFontSize.sp) }
                 }
             }
         }
@@ -69,23 +78,39 @@ class FitTextTest {
         show(width = 107, text = "10.52km")
         val layout = layoutOf("10.52km")
         assertThat(layout.layoutInput.style.fontSize.value).isLessThan(28f)
-        assertThat(layout.hasVisualOverflow).isFalse()
+        assertThat(layout.isCutOffOrWrapped).isFalse()
         assertThat(layout.lineCount).isEqualTo(1)
     }
 
+    /**
+     * 안드로이드 14 이후의 글자 크기 설정은 큰 글자일수록 덜 커진다(28sp 는 1.5배 설정에서 4% 정도, 14sp 는 55%).
+     * 그래서 글자 크기 설정이 효과를 내는 14sp 로 확인한다.
+     */
     @Test
     fun `a larger system font size shrinks it further`() {
-        show(width = 160, text = "1:05:23", fontScale = 1f)
+        // 글자 폭은 글꼴에 따라 달라서 숫자로 짐작하지 않고 재서 쓴다. 먼저 넉넉한 칸에서 글자의 폭을 잰 뒤,
+        // 기본 설정에서는 들어가고(1.2배 여유) 1.5배 설정에서는 안 들어가는 폭으로 칸을 줄인다.
+        show(width = 400, text = "1:05:23", fontSize = 14f, minFontSize = 8f)
+        val naturalDp = layoutOf("1:05:23").size.width / compose.density.density
+        boxWidth.intValue = ceil(naturalDp * 1.2f).toInt()
+        compose.waitForIdle()
         val normal = layoutOf("1:05:23").layoutInput.style.fontSize.value
-        show(width = 160, text = "1:05:23", fontScale = 1.5f)
+        assertThat(normal).isEqualTo(14f)
+
+        fontScale.floatValue = 1.5f
+        compose.waitForIdle()
         val large = layoutOf("1:05:23").layoutInput.style.fontSize.value
+
         assertThat(large).isLessThan(normal)
-        assertThat(layoutOf("1:05:23").hasVisualOverflow).isFalse()
+        assertThat(layoutOf("1:05:23").isCutOffOrWrapped).isFalse()
     }
 
     @Test
     fun `it stops at the minimum size`() {
         show(width = 20, text = "10.52km", minFontSize = 16f)
-        assertThat(layoutOf("10.52km").layoutInput.style.fontSize.value).isAtLeast(16f)
+        val layout = layoutOf("10.52km")
+        assertThat(layout.layoutInput.style.fontSize.value).isAtLeast(16f)
+        // 더는 줄일 수 없을 때 잘린다는 것을 확인하는 대조군이다. 이게 false 면 위의 "안 잘린다" 검사들이 아무것도 못 잡는다.
+        assertThat(layout.isCutOffOrWrapped).isTrue()
     }
 }
