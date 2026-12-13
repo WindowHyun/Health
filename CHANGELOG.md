@@ -35,10 +35,17 @@
 
 ### 확인
 
-* 이 단계에서 Android SDK 를 설치해 빌드하고 단위 테스트를 돌렸습니다. 결과는 아래 "테스트" 에 적었습니다.
-* **실기기 확인이 필요합니다**(자동 테스트로는 못 합니다): 실제 GPS 로 달렸을 때 거리가 기존 대비 어떻게 달라지는지(필터 강도 `GpsSmoother.DEFAULT_ACCELERATION_NOISE`
-  로 조절), Health Connect 권한 창 · 운동 · 경로가 다른 앱(예: Google Fit, 삼성 헬스)에 보이는지, 워치 심박이 기록 상세에 뜨는지,
-  1초 위치 수신의 배터리 영향.
+* `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` 모두 통과. 단위 테스트 **529개 모두 성공**(실패 0, 건너뜀 0),
+  lint 는 기존 경고뿐입니다. 합친 매니페스트에 Health Connect 권한 7개 · 데이터 사용 안내 화면 · `queries` 가 들어갔고, Hilt 연결도 빌드가 확인했습니다.
+* 새 테스트: GPS 필터(`GpsSmootherTest` · `GpsAccuracyTest`: 일정 속도로 달리는 모의 신호에서 필터 없이는 거리가 58% 부풀고
+  필터를 거치면 3~4%, 서 있는 2분 동안 쌓이는 거리가 450m → 50m, 튄 값 · 오래된 값 · 첫 위치 · 일시정지 경계),
+  Health Connect 변환 · 보내기 정책(`HealthConnectMapperTest` · `HealthConnectSyncTest`), 영상 검색 주소(`ExerciseGuideTest`).
+* 기존 테스트는 두 곳을 바꿨습니다. `RunAssistTest` 의 "신호가 계속 나쁠 때"는 첫 위치를 최대 3번 기다리는 규칙 때문에 기대 거리를 80m → 40m 로
+  낮췄고, 설정 화면 캡처 테스트는 Hilt 가 없어 "건강 연결" 구역을 건너뛰도록 했습니다.
+* **실기기 확인이 필요합니다**(자동 테스트로는 못 합니다): 실제 GPS 로 달렸을 때 거리가 기존 대비 어떻게 달라지는지(필터 강도
+  `GpsSmoother.DEFAULT_ACCELERATION_NOISE` 로 조절), Health Connect 권한 창 · 운동 · 경로가 다른 앱에 보이는지, 워치 심박이 기록 상세에 뜨는지,
+  1초 위치 수신의 배터리 영향. 위 필터 수치는 가상 신호로 맞춘 값이라 실제 달리기와 다를 수 있습니다.
+* 설정의 "건강 연결" 구역 화면은 캡처로 보지 못했습니다(화면 캡처 테스트에는 Hilt 가 없어 그 구역을 넣지 않았습니다).
 
 ---
 
