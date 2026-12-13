@@ -20,6 +20,8 @@ import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.core.designsystem.theme.HealthLime
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
 import com.windowhyun.health.domain.model.ThemeMode
+import com.windowhyun.health.ui.AppFrame
+import com.windowhyun.health.ui.dispatchSystemInsets
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.screenshot.ScreenshotFixture
 import com.windowhyun.health.ui.screenshot.waitFor
@@ -64,12 +66,19 @@ class WorkoutSummaryScreenTest {
     @After
     fun tearDown() = fixture.close()
 
-    private fun show(onClose: () -> Unit = {}): WorkoutSummaryViewModel {
+    /** [inAppFrame] 이면 실제 앱처럼 앱 틀 안에 놓는다(시스템 막대 자리를 틀이 먼저 비운다). */
+    private fun show(onClose: () -> Unit = {}, inAppFrame: Boolean = false): WorkoutSummaryViewModel {
         val viewModel = WorkoutSummaryViewModel(
             fixture.workouts, fixture.settings, SavedStateHandle(mapOf(Routes.ARG_WORKOUT_ID to 1L)), appScope,
         )
         compose.setContent {
-            HealthTheme(themeMode = ThemeMode.LIGHT) { WorkoutSummaryScreen(onClose = onClose, viewModel = viewModel) }
+            HealthTheme(themeMode = ThemeMode.LIGHT) {
+                if (inAppFrame) {
+                    AppFrame(bottomBar = {}) { WorkoutSummaryScreen(onClose = onClose, viewModel = viewModel) }
+                } else {
+                    WorkoutSummaryScreen(onClose = onClose, viewModel = viewModel)
+                }
+            }
         }
         waitFor { viewModel.uiState.value.workout != null }
         compose.waitForIdle()
@@ -123,6 +132,26 @@ class WorkoutSummaryScreenTest {
         // 저장은 화면이 닫혀도 끝까지 가도록 앱 범위에서 하므로 잠시 기다린다.
         waitFor { runBlocking { fixture.workouts.getWorkout(1L)?.memo } == "스쿼트 가벼웠음" }
         assertThat(runBlocking { fixture.workouts.getWorkout(1L)?.memo }).isEqualTo("스쿼트 가벼웠음")
+    }
+
+    /**
+     * 키보드가 올라오면 아래 고정 "완료" 막대는 접히고, 목록은 키보드 윗변까지 찬다(메모 입력이 가려지지 않는다).
+     * 화면은 360x640dp(밀도 3)라 1080x1920px 이고, 키보드는 288dp = 864px 이다. 키보드를 닫으면 "완료" 가 돌아온다.
+     */
+    @Test
+    fun `with the keyboard up done folds away and the list reaches the keyboard`() {
+        show(inAppFrame = true)
+        val screenHeight = 1920
+        val keyboard = 864
+
+        compose.dispatchSystemInsets(statusBarPx = 108, navigationBarPx = 72, keyboardPx = keyboard)
+
+        compose.onNodeWithText("완료").assertDoesNotExist()
+        val listBottom = compose.onNode(hasScrollAction()).fetchSemanticsNode().boundsInRoot.bottom
+        assertThat(listBottom).isWithin(1f).of((screenHeight - keyboard).toFloat())
+
+        compose.dispatchSystemInsets(statusBarPx = 108, navigationBarPx = 72, keyboardPx = 0)
+        compose.onNodeWithText("완료").assertIsDisplayed()
     }
 
     @Test
