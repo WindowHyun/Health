@@ -2,6 +2,7 @@ package com.windowhyun.health.data.healthconnect
 
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import com.google.common.truth.Truth.assertThat
@@ -109,15 +110,17 @@ class HealthConnectMapperTest {
         )
         val withRoute = HealthConnectMapper.runRecords(run(route = points), withRoute = true, zone = zone)
         val session = withRoute.filterIsInstance<ExerciseSessionRecord>().single()
-        val route = session.exerciseRoute!!.route
+        val route = (session.exerciseRouteResult as ExerciseRouteResult.Data).exerciseRoute.route
         assertThat(route).hasSize(3)
         assertThat(route.map { it.time.toEpochMilli() }).isInOrder()
 
         val without = HealthConnectMapper.runRecords(run(route = points), withRoute = false, zone = zone)
-        assertThat(without.filterIsInstance<ExerciseSessionRecord>().single().exerciseRoute).isNull()
+        assertThat(without.filterIsInstance<ExerciseSessionRecord>().single().exerciseRouteResult)
+            .isEqualTo(ExerciseRouteResult.NoData())
 
         val single = HealthConnectMapper.runRecords(run(route = listOf(point(5))), withRoute = true, zone = zone)
-        assertThat(single.filterIsInstance<ExerciseSessionRecord>().single().exerciseRoute).isNull()
+        assertThat(single.filterIsInstance<ExerciseSessionRecord>().single().exerciseRouteResult)
+            .isEqualTo(ExerciseRouteResult.NoData())
     }
 
     @Test
