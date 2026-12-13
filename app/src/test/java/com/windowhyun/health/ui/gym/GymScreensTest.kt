@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -14,6 +15,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
 import com.windowhyun.health.data.FakeSettingsRepository
@@ -206,6 +209,17 @@ class GymScreensTest {
 
         compose.onNodeWithText("일").assertIsOn()
         assertThat(vm.uiState.value.scheduledDays).containsExactly(DayOfWeek.SUNDAY)
+    }
+
+    @Test
+    fun `each weekday is at least 44dp wide and tall on a 360dp phone`() {
+        showEditor()
+
+        for (day in listOf("월", "화", "수", "목", "금", "토", "일")) {
+            val bounds = compose.onNodeWithText(day).getUnclippedBoundsInRoot()
+            assertThat(bounds.width.value).isAtLeast(44f)
+            assertThat(bounds.height.value).isAtLeast(44f)
+        }
     }
 
     @Test

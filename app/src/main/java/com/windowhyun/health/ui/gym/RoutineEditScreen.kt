@@ -153,7 +153,9 @@ fun RoutineEditScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     // 일곱 칸을 한 줄에 다 보여 준다(옆으로 밀어야 일 · 토가 나오는 목록은 요일을 놓치기 쉽다).
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // 칸 사이는 2dp 만 둔다. 360dp 폰에서 칸 폭이 44dp 아래로 내려가지 않는 한계가 이만큼이다
+                    // (6dp 면 약 41dp). 칸마다 테두리가 있어서 붙어 있어도 서로 구분된다.
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         DayOfWeek.entries.forEach { day ->
                             DayToggle(
                                 label = day.getDisplayName(TextStyle.SHORT, Locale.KOREAN),
