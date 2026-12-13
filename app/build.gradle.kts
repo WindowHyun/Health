@@ -21,6 +21,17 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+/**
+ * 네이버 지도 Client ID. local.properties(저장소에 올라가지 않음)의 naver.map.client.id 또는
+ * 환경 변수 NAVER_MAP_CLIENT_ID 에서 읽는다. 둘 다 없으면 빈 값이고, 앱은 지도 자리에 안내를 보여 준다.
+ */
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val naverMapClientId: String =
+    localProperties.getProperty("naver.map.client.id") ?: System.getenv("NAVER_MAP_CLIENT_ID") ?: ""
+
 fun signingValue(key: String, envName: String): String? =
     keystoreProperties.getProperty(key) ?: System.getenv(envName)
 
@@ -41,6 +52,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+
+        buildConfigField("String", "NAVER_MAP_CLIENT_ID", "\"${naverMapClientId.trim()}\"")
     }
 
     signingConfigs {
@@ -60,7 +73,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = (project.findProperty("debugIdSuffix") as String?) ?: ".debug"
             isMinifyEnabled = false
         }
         release {
@@ -91,7 +104,7 @@ android {
 
     buildFeatures {
         compose = true
-        // osmdroid 의 User-Agent 로 applicationId 를 쓰기 위해 필요하다.
+        // 네이버 지도 Client ID 를 BuildConfig 로 넘기기 위해 필요하다.
         buildConfig = true
     }
 
@@ -148,8 +161,8 @@ dependencies {
 
     implementation(libs.play.services.location)
 
-    // 지도. API 키가 필요 없고 타일을 기기에 캐시해 둔다.
-    implementation(libs.osmdroid.android)
+    // 지도. 네이버 클라우드 플랫폼에서 발급한 Client ID 가 필요하다(local.properties 의 naver.map.client.id).
+    implementation(libs.naver.map.sdk)
 
     // Phase 4 에서 사용.
     implementation(libs.health.connect.client)

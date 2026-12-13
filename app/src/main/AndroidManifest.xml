@@ -24,9 +24,9 @@
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 
     <!--
-        지도 타일 내려받기.
-        기록 자체는 전부 기기 안에 저장되고, 네트워크는 OpenStreetMap 타일을
-        받는 데에만 쓴다. 받은 타일은 캐시되어 다음부터는 오프라인에서도 보인다.
+        네이버 지도 내려받기.
+        기록 자체는 전부 기기 안에 저장되고, 네트워크는 네이버 지도 SDK 가
+        지도 배경을 받는 데에만 쓴다.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

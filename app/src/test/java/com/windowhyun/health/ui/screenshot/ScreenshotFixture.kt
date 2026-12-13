@@ -3,6 +3,7 @@ package com.windowhyun.health.ui.screenshot
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -23,10 +24,12 @@ import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunPoint
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
+import org.robolectric.Shadows.shadowOf
 import java.io.File
 import java.time.LocalDate
 
@@ -38,6 +41,7 @@ class ScreenshotFixture(context: Context) {
     val db: HealthDatabase = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
         .allowMainThreadQueries()
         .build()
+        .openEagerly()
     val workouts = WorkoutRepositoryImpl(db.workoutDao(), db.routineDao(), db.exerciseDao(), db.personalRecordDao())
     val routines = RoutineRepositoryImpl(db.routineDao())
     val exercises = ExerciseRepositoryImpl(db.exerciseDao())
@@ -133,8 +137,16 @@ fun AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentAct
     File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
 }
 
-/** 실제 시간으로 기다린다(DB 는 다른 스레드에서 읽는다). */
+/**
+ * 실제 시간으로 기다린다(DB 는 다른 스레드에서 읽는다).
+ *
+ * 기다리는 동안 메인 루퍼도 돌려 준다. Robolectric 의 메인 루퍼는 멈춰 있어서, 그냥 sleep 만 하면
+ * `Dispatchers.Main` 으로 돌아와야 하는 코루틴(뷰모델의 상태 갱신)이 이어지지 못하고 시간만 흘렀다.
+ */
 fun waitFor(timeoutMillis: Long = 5_000, condition: () -> Boolean) {
     val deadline = System.currentTimeMillis() + timeoutMillis
-    while (!condition() && System.currentTimeMillis() < deadline) Thread.sleep(20)
+    while (!condition() && System.currentTimeMillis() < deadline) {
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(20)
+    }
 }

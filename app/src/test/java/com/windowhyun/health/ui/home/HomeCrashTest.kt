@@ -29,6 +29,7 @@ import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunLap
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.running.runLapItems
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +66,7 @@ class HomeCrashTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
     }
 
     @After

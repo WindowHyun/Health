@@ -90,6 +90,11 @@ class RunSetupViewModel @Inject constructor(
         it.copy(goalDurationMinutes = (it.goalDurationMinutes + deltaMinutes).coerceIn(5, 600))
     }
 
+    /** 칩으로 목표를 바로 고른다. 눌러서 움직일 때와 같은 범위를 지킨다. */
+    fun setGoalDistance(km: Double) = selection.update { it.copy(goalDistanceKm = km.coerceIn(1.0, 100.0)) }
+
+    fun setGoalDuration(minutes: Int) = selection.update { it.copy(goalDurationMinutes = minutes.coerceIn(5, 600)) }
+
     /** Foreground Service 를 띄워 기록을 시작한다. */
     fun startRun() {
         val state = uiState.value

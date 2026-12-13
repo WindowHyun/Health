@@ -22,6 +22,7 @@ import com.windowhyun.health.domain.model.LocationSample
 import com.windowhyun.health.domain.model.RunGoal
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.repository.StepCounter
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.history.HistoryViewModel
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.session.WorkoutSessionEvent
@@ -79,6 +80,7 @@ class ReliabilityFixesTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         workouts = WorkoutRepositoryImpl(db.workoutDao(), db.routineDao(), db.exerciseDao(), db.personalRecordDao())
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
         runs = RunRepositoryImpl(db.runDao())

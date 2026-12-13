@@ -61,12 +61,16 @@ fun MetricValue(
     modifier: Modifier = Modifier,
     numberStyle: TextStyle = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp, lineHeight = 34.sp),
     color: Color = MaterialTheme.colorScheme.onSurface,
+    maxLines: Int = Int.MAX_VALUE,
+    softWrap: Boolean = true,
 ) {
     Row(modifier = modifier) {
         Text(
             text = number,
             style = numberStyle,
             color = color,
+            maxLines = maxLines,
+            softWrap = softWrap,
             modifier = Modifier.alignByBaseline(),
         )
         Text(

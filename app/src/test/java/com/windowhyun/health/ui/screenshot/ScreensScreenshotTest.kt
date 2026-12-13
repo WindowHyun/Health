@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -19,6 +20,7 @@ import com.windowhyun.health.data.backup.AutoBackupManager
 import com.windowhyun.health.data.backup.BackupRepositoryImpl
 import com.windowhyun.health.data.backup.FakeBackupFolder
 import com.windowhyun.health.domain.model.ThemeMode
+import com.windowhyun.health.ui.awaitUntil
 import com.windowhyun.health.ui.exercise.ExerciseDetailScreen
 import com.windowhyun.health.ui.exercise.ExerciseDetailViewModel
 import com.windowhyun.health.ui.gym.RoutineListScreen
@@ -151,7 +153,7 @@ class ScreensScreenshotTest {
         waitFor { viewModel.uiState.value.run != null }
         compose.waitForIdle()
         compose.onNodeWithContentDescription("정리 카드 만들기").performClick()
-        compose.waitForIdle()
+        compose.awaitUntil { compose.onAllNodesWithText("공유").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("공유").assertExists()
         compose.onNodeWithText("러닝").assertExists()
         compose.onNodeWithText("닫기").performClick()
@@ -190,7 +192,8 @@ class ScreensScreenshotTest {
         )
         show(dark) { SettingsScreen(onBack = {}, viewModel = viewModel, backupViewModel = backup) }
         if (autoBackup) {
-            // 데이터 구역은 화면 아래쪽이라 그 자리까지 스크롤한 뒤 찍는다.
+            // 설정은 비동기로 흘러 들어오므로, 폴더가 반영된 뒤에 그 자리까지 스크롤한다(데이터 구역은 화면 아래쪽이다).
+            compose.awaitUntil { viewModel.settings.value.autoBackupFolderUri != null }
             compose.onNode(hasScrollAction()).performScrollToNode(hasText("자동 백업 · 켜짐"))
         }
         compose.saveScreenshot(name)

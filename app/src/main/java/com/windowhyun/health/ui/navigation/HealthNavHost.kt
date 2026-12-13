@@ -125,6 +125,8 @@ fun HealthNavHost(
                 onDiscarded = {
                     navController.popBackStack(Routes.HOME, inclusive = false)
                 },
+                // 끝내지 않고 나간다. 운동 기록은 그대로라서 홈 · 헬스 탭의 "이어하기"로 돌아올 수 있다.
+                onLeave = { navController.popBackStack() },
             )
         }
 

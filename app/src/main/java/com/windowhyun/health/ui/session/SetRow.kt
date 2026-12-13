@@ -3,21 +3,29 @@ package com.windowhyun.health.ui.session
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,12 +37,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.windowhyun.health.core.designsystem.theme.healthColors
@@ -44,6 +63,7 @@ import com.windowhyun.health.core.model.WeightUnit
 import com.windowhyun.health.core.util.formatWeightValue
 import com.windowhyun.health.domain.model.WorkoutSet
 import com.windowhyun.health.ui.components.ConfirmDialog
+import com.windowhyun.health.ui.components.fitStyle
 
 /**
  * 세트 한 줄. 중량/횟수 입력과 완료 버튼을 한 손으로 누를 수 있게 크게 배치한다.
@@ -53,6 +73,9 @@ import com.windowhyun.health.ui.components.ConfirmDialog
  *
  * 운동의 기록 방식에 따라 보이는 입력칸이 달라진다.
  * 플랭크처럼 시간으로 재는 운동은 중량·횟수 대신 시간만 받는다.
+ *
+ * 세트 번호를 누르면 메뉴가 열려 종류를 바꾸거나(본세트 · 워밍업 · 드롭 · 실패) 세트를 지운다.
+ * 지우기는 완료 버튼 바로 옆에 두면 운동 중에 잘못 누르기 쉬워서 번호 메뉴 안으로 옮겼다.
  */
 @Composable
 fun SetRow(
@@ -63,9 +86,12 @@ fun SetRow(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
     trackingType: ExerciseTrackingType = ExerciseTrackingType.WEIGHT_REPS,
-    onCycleSetType: (() -> Unit)? = null,
+    /** 종류를 바꾸는 메뉴 항목을 보일지. null 이면 메뉴에는 "세트 삭제"만 남는다. */
+    onSetTypeChange: ((SetType) -> Unit)? = null,
     /** 완료 버튼과 완료 색칠을 보일지. 끝난 기록을 고치는 화면에서는 끈다. */
     showComplete: Boolean = true,
+    /** 지난번 같은 순서의 세트. 아직 비어 있는 칸에 옅은 글씨로 보여 준다. */
+    previousSet: WorkoutSet? = null,
 ) {
     // set.id 가 같은 동안에는 화면 입력값을 유지한다.
     // 0kg 을 글자 "0"으로 보여 주면 포커스를 받아도 전체 선택이 안 되어, 숫자를 치면
@@ -87,7 +113,7 @@ fun SetRow(
     fun reps() = repsText.toIntOrNull() ?: 0
     fun duration() = durationSecondsOf(minutesText, secondsText)
 
-    // 끝낸 세트를 지우면 기록이 사라진다. 완료 버튼 바로 옆이라 잘못 누르기 쉬워 한 번 묻는다.
+    // 끝낸 세트를 지우면 기록이 사라진다. 메뉴에서 잘못 고르기 쉬워 한 번 묻는다.
     var confirmRemove by remember(set.id) { mutableStateOf(false) }
 
     val isWarmup = set.setType == SetType.WARMUP
@@ -98,11 +124,23 @@ fun SetRow(
         set.completed -> MaterialTheme.healthColors.accent.copy(alpha = 0.28f)
         else -> Color.Transparent
     }
+    // 색을 깐 줄에서는 테두리가 묻히지 않게 한 단계 진한 색을 쓴다.
+    val tinted = showComplete && set.completed
+
     // 완료 버튼을 누를 수 있는 조건은 기록 방식에 따라 다르다.
     val hasValue = when (trackingType) {
         ExerciseTrackingType.TIME -> duration() > 0
         else -> reps() > 0
     }
+    // 값이 비어 있는 채로 완료를 누르면 그 칸으로 보내 준다(눌러도 아무 일이 없는 버튼을 만들지 않는다).
+    val repsFocus = remember { FocusRequester() }
+    val minutesFocus = remember { FocusRequester() }
+
+    val previousWeight = previousSet?.weightKg?.takeIf { it > 0 }
+        ?.let { formatWeightValue(weightUnit.fromKg(it)) }.orEmpty()
+    val previousReps = previousSet?.reps?.takeIf { it > 0 }?.toString().orEmpty()
+    val previousMinutes = previousSet?.durationSeconds?.takeIf { it >= 60 }?.let { (it / 60).toString() }.orEmpty()
+    val previousSeconds = previousSet?.durationSeconds?.takeIf { it > 0 }?.let { (it % 60).toString() }.orEmpty()
 
     Row(
         modifier = modifier
@@ -112,7 +150,11 @@ fun SetRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SetNumberChip(set = set, onCycleSetType = onCycleSetType)
+        SetNumberChip(
+            set = set,
+            onSetTypeChange = onSetTypeChange,
+            onRemove = { if (set.completed) confirmRemove = true else onRemove() },
+        )
 
         when (trackingType) {
             ExerciseTrackingType.WEIGHT_REPS -> {
@@ -125,6 +167,9 @@ fun SetRow(
                     suffix = weightUnit.label,
                     label = "${set.setNumber}세트 중량",
                     keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next,
+                    hint = previousWeight,
+                    strongBorder = tinted,
                     modifier = Modifier.weight(1f),
                 )
                 NumberField(
@@ -135,6 +180,10 @@ fun SetRow(
                     },
                     suffix = "회",
                     label = "${set.setNumber}세트 횟수",
+                    imeAction = ImeAction.Done,
+                    hint = previousReps,
+                    strongBorder = tinted,
+                    focusRequester = repsFocus,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -147,6 +196,10 @@ fun SetRow(
                 },
                 suffix = "회",
                 label = "${set.setNumber}세트 횟수",
+                imeAction = ImeAction.Done,
+                hint = previousReps,
+                strongBorder = tinted,
+                focusRequester = repsFocus,
                 modifier = Modifier.weight(2f),
             )
 
@@ -159,6 +212,10 @@ fun SetRow(
                     },
                     suffix = "분",
                     label = "${set.setNumber}세트 시간(분)",
+                    imeAction = ImeAction.Next,
+                    hint = previousMinutes,
+                    strongBorder = tinted,
+                    focusRequester = minutesFocus,
                     modifier = Modifier.weight(1f),
                 )
                 NumberField(
@@ -169,27 +226,28 @@ fun SetRow(
                     },
                     suffix = "초",
                     label = "${set.setNumber}세트 시간(초)",
+                    imeAction = ImeAction.Done,
+                    hint = previousSeconds,
+                    strongBorder = tinted,
                     modifier = Modifier.weight(1f),
                 )
             }
         }
 
         if (showComplete) {
+            val missing = if (trackingType == ExerciseTrackingType.TIME) "시간을" else "횟수를"
             CompleteButton(
                 completed = set.completed,
-                enabled = set.completed || hasValue,
-                onClick = { onToggleCompleted(weightKg(), reps(), duration()) },
-            )
-        }
-
-        IconButton(
-            onClick = { if (set.completed) confirmRemove = true else onRemove() },
-            modifier = Modifier.size(36.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = "세트 삭제",
-                tint = MaterialTheme.colorScheme.outline,
+                ready = hasValue,
+                missing = missing,
+                onClick = {
+                    if (set.completed || hasValue) {
+                        onToggleCompleted(weightKg(), reps(), duration())
+                    } else {
+                        val target = if (trackingType == ExerciseTrackingType.TIME) minutesFocus else repsFocus
+                        runCatching { target.requestFocus() }
+                    }
+                },
             )
         }
     }
@@ -199,6 +257,7 @@ fun SetRow(
             title = "세트를 삭제할까요?",
             message = "${set.setNumber}번 세트의 기록이 사라지고 되돌릴 수 없습니다.",
             confirmLabel = "삭제",
+            destructive = true,
             onConfirm = {
                 confirmRemove = false
                 onRemove()
@@ -211,20 +270,25 @@ fun SetRow(
 /**
  * 세트 완료 버튼. 운동 중 가장 많이 누르는 버튼이라 크게(52dp) 두고,
  * 끝나면 라임 면에 검정 체크로 바뀐다(색 + 체크 표시 + 접근성 설명이 함께 바뀐다).
+ *
+ * 횟수(시간)를 아직 안 적었으면 옅게 보이지만 누를 수는 있다. 누르면 비어 있는 칸으로 가서
+ * 무엇을 적어야 하는지 알려 준다. 화면 읽기 도구에도 같은 안내를 상태로 말해 준다.
  */
 @Composable
-private fun CompleteButton(completed: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun CompleteButton(completed: Boolean, ready: Boolean, missing: String, onClick: () -> Unit) {
     val colors = MaterialTheme.healthColors
     val ink = MaterialTheme.colorScheme.onSurface
     val shape = MaterialTheme.shapes.small
+    val waiting = !completed && !ready
     Box(
         modifier = Modifier
             .size(52.dp)
-            .alpha(if (enabled) 1f else 0.38f)
+            .alpha(if (waiting) 0.6f else 1f)
             .clip(shape)
             .background(if (completed) colors.accent else Color.Transparent)
             .then(if (completed) Modifier else Modifier.border(1.dp, ink, shape))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+            .semantics { if (waiting) stateDescription = "$missing 먼저 입력해 주세요" }
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -236,14 +300,20 @@ private fun CompleteButton(completed: Boolean, enabled: Boolean, onClick: () -> 
     }
 }
 
+/** 세트 번호 메뉴에서 고를 수 있는 종류. 가장 흔한 순서로 둔다. */
+private val SetTypeChoices = listOf(SetType.NORMAL, SetType.WARMUP, SetType.DROP, SetType.FAILURE)
+
 /**
- * 세트 번호. 누르면 종류가 본세트 → 워밍업 → 드롭 → 실패 순으로 바뀐다.
+ * 세트 번호. 누르면 메뉴가 열려 종류(본세트 · 워밍업 · 드롭 · 실패)를 고르거나 세트를 지운다.
  * 본세트는 숫자만, 그 밖의 종류는 상자로 감싸 구분한다(색에만 기대지 않는다).
- *
- * 종류를 고르는 별도 메뉴를 두지 않는 이유는, 운동 중 조작을 한 번으로 끝내기 위해서다.
  */
 @Composable
-private fun SetNumberChip(set: WorkoutSet, onCycleSetType: (() -> Unit)?) {
+private fun SetNumberChip(
+    set: WorkoutSet,
+    onSetTypeChange: ((SetType) -> Unit)?,
+    onRemove: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
     val special = set.setType != SetType.NORMAL
     val label = set.setType.shortLabel.ifEmpty { "${set.setNumber}" }
     val ink = MaterialTheme.colorScheme.onSurface
@@ -251,24 +321,74 @@ private fun SetNumberChip(set: WorkoutSet, onCycleSetType: (() -> Unit)?) {
         .size(30.dp)
         .then(if (special) Modifier.border(1.dp, ink, MaterialTheme.shapes.extraSmall) else Modifier)
 
-    // W · D · F 한 글자만으로는 화면 읽기 도구가 무엇인지 알 수 없다. 번호와 종류, 누르면 바뀐다는 것을 말해 준다.
-    val description = "${set.setNumber}번 세트, ${set.setType.label}" +
-        if (onCycleSetType != null) ". 누르면 종류가 바뀝니다" else ""
+    // W · D · F 한 글자만으로는 화면 읽기 도구가 무엇인지 알 수 없다. 번호와 종류, 누르면 메뉴가 열린다는 것을 말해 준다.
+    val description = "${set.setNumber}번 세트, ${set.setType.label}. 누르면 메뉴가 열립니다"
     Box(
         modifier = Modifier
             .size(width = 40.dp, height = 48.dp)
             .semantics { contentDescription = description }
-            .then(
-                if (onCycleSetType != null) Modifier.clickable(role = Role.Button, onClick = onCycleSetType) else Modifier,
-            ),
+            .clickable(role = Role.DropdownList) { menuOpen = true },
         contentAlignment = Alignment.Center,
     ) {
         Box(modifier = tag, contentAlignment = Alignment.Center) {
             Text(text = label, style = MaterialTheme.typography.titleMedium, color = ink)
         }
+
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            if (onSetTypeChange != null) {
+                SetTypeChoices.forEach { type ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(type.label)
+                                if (!type.countsTowardVolume) {
+                                    // 워밍업을 고르면 볼륨 · 기록에서 빠진다. 고르기 전에 알려 둔다.
+                                    Text(
+                                        text = "볼륨·기록 집계에서 제외",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        },
+                        leadingIcon = {
+                            if (type == set.setType) {
+                                Icon(Icons.Filled.Check, contentDescription = "선택됨")
+                            } else {
+                                Spacer(Modifier.size(24.dp))
+                            }
+                        },
+                        onClick = {
+                            menuOpen = false
+                            if (type != set.setType) onSetTypeChange(type)
+                        },
+                    )
+                }
+                HorizontalDivider()
+            }
+            val danger = MaterialTheme.colorScheme.error
+            DropdownMenuItem(
+                text = { Text("세트 삭제", color = danger) },
+                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = danger) },
+                onClick = {
+                    menuOpen = false
+                    onRemove()
+                },
+            )
+        }
     }
 }
 
+/**
+ * 숫자 입력칸. 칸이 좁은 폰(360dp)에서도 "102.5kg" 같은 값이 잘리지 않게 두 가지를 한다.
+ *
+ * - 안쪽 좌우 여백을 기본(16dp)보다 줄인다([FieldPadding]). 숫자가 이 앱의 핵심 정보다.
+ * - 그래도 안 들어오면(큰 글자 설정 등) 글자 크기를 [MinValueSize] 까지 줄여 한 줄에 맞춘다.
+ *
+ * [hint] 는 비어 있을 때만 보이는 "지난번 값"이다. 값처럼 보이지 않게 굵기를 낮추고
+ * 화면 읽기 도구에는 칸 설명으로만 알려 준다.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NumberField(
     value: String,
@@ -277,29 +397,98 @@ private fun NumberField(
     label: String,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Number,
+    imeAction: ImeAction = ImeAction.Next,
+    hint: String = "",
+    strongBorder: Boolean = false,
+    focusRequester: FocusRequester? = null,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        // 라벨 글자는 보이지 않게 두지만(칸이 좁다) 화면 읽기 도구에는 "3세트 중량"처럼 알려 준다.
-        modifier = modifier.semantics { contentDescription = label },
-        singleLine = true,
-        label = null,
-        // 입력한 값이 이 화면의 핵심이라 크고 굵은 숫자로, 폭을 맞춰 자리가 흔들리지 않게 한다.
-        textStyle = MaterialTheme.typography.displaySmall.copy(
-            fontSize = 22.sp,
-            lineHeight = 28.sp,
-            textAlign = TextAlign.Center,
-        ),
-        suffix = { Text(suffix, style = MaterialTheme.typography.labelMedium) },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            focusedBorderColor = MaterialTheme.colorScheme.onSurface,
-            cursorColor = MaterialTheme.colorScheme.onSurface,
-        ),
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    // 입력한 값이 이 화면의 핵심이라 크고 굵은 숫자로, 폭을 맞춰 자리가 흔들리지 않게 한다.
+    val baseStyle = MaterialTheme.typography.displaySmall.copy(
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        textAlign = TextAlign.Center,
+        color = scheme.onSurface,
     )
+    val suffixStyle = MaterialTheme.typography.labelMedium
+    // 테두리는 배경과 3:1 이상이 되는 outline 을 쓴다(연한 구분선 색은 흰 바탕에서 1.3:1 이라 칸이 안 보인다).
+    val colors = OutlinedTextFieldDefaults.colors(
+        unfocusedBorderColor = if (strongBorder) scheme.onSurfaceVariant else scheme.outline,
+        focusedBorderColor = scheme.onSurface,
+        cursorColor = scheme.onSurface,
+    )
+
+    BoxWithConstraints(modifier = modifier) {
+        val maxWidthPx = constraints.maxWidth
+        val style = remember(value, hint, maxWidthPx, baseStyle, suffix, suffixStyle, measurer, density) {
+            if (maxWidthPx == Constraints.Infinity) {
+                baseStyle
+            } else {
+                val suffixPx = measurer.measure(suffix, suffixStyle, softWrap = false, maxLines = 1).size.width
+                val chromePx = with(density) { (FieldPadding * 2 + SuffixGap).roundToPx() } + suffixPx
+                measurer.fitStyle(value.ifEmpty { hint }, baseStyle, maxWidthPx - chromePx, MinValueSize)
+            }
+        }
+        val description = if (hint.isNotEmpty() && value.isEmpty()) "$label, 지난번 $hint$suffix" else label
+
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            // 라벨 글자는 보이지 않게 두지만(칸이 좁다) 화면 읽기 도구에는 "3세트 중량"처럼 알려 준다.
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = FieldMinHeight)
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                .semantics { contentDescription = description },
+            singleLine = true,
+            textStyle = style,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+            cursorBrush = SolidColor(scheme.onSurface),
+            interactionSource = interactionSource,
+            decorationBox = { innerTextField ->
+                OutlinedTextFieldDefaults.DecorationBox(
+                    value = value,
+                    innerTextField = {
+                        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            if (value.isEmpty() && hint.isNotEmpty()) {
+                                Text(
+                                    text = hint,
+                                    style = style.copy(fontWeight = FontWeight.Medium, color = scheme.onSurfaceVariant),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.clearAndSetSemantics { },
+                                )
+                            }
+                            innerTextField()
+                        }
+                    },
+                    enabled = true,
+                    singleLine = true,
+                    visualTransformation = VisualTransformation.None,
+                    interactionSource = interactionSource,
+                    suffix = { Text(suffix, style = suffixStyle) },
+                    colors = colors,
+                    contentPadding = PaddingValues(horizontal = FieldPadding, vertical = 12.dp),
+                )
+            },
+        )
+    }
 }
+
+/** 입력칸 안쪽 좌우 여백. 기본(16dp)이면 360dp 폭에서 숫자 자리가 30dp 남짓밖에 안 남는다. */
+private val FieldPadding = 8.dp
+
+/** 숫자와 단위("kg") 사이 간격. */
+private val SuffixGap = 2.dp
+
+/** 입력칸 최소 높이. 옆의 완료 버튼(52dp)과 맞춘다. */
+private val FieldMinHeight = 52.dp
+
+/** 값이 길어졌을 때 줄이는 한계. 이보다 작으면 운동 중에 읽기 어렵다. */
+private val MinValueSize = 16.sp
 
 /**
  * 중량 입력칸의 글자를 kg 으로 바꾼다.

@@ -1,7 +1,12 @@
 package com.windowhyun.health.ui.running
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -35,13 +40,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -69,22 +79,50 @@ fun RunSetupScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { viewModel.refreshLocationStatus() }
+    val activity = remember(context) { context.findActivity() }
 
-    val requiredPermissions = remember {
+    // 위치 권한을 물었는데도 허용되지 않았고 더는 허용 창이 뜨지 않는 상태(두 번 거부했거나 "다시 묻지 않음").
+    // 이때 "권한 허용하기" 를 눌러도 아무 일도 안 일어나므로 앱 설정으로 보내야 한다.
+    var locationBlocked by rememberSaveable { mutableStateOf(false) }
+    // 시작할 때 걸음 수 · 알림 권한을 이미 한 번 물었는가.
+    var askedOptional by rememberSaveable { mutableStateOf(false) }
+
+    // 위치만 먼저 묻는다. 위치 안내 문구 아래에서 신체활동 · 알림까지 한꺼번에 물으면 왜 필요한지 알 수 없다.
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        viewModel.refreshLocationStatus()
+        // 비어 있으면 요청이 중간에 취소된 것이라 판단할 수 없다.
+        if (result.isNotEmpty()) {
+            val granted = LOCATION_PERMISSIONS.any { result[it] == true }
+            locationBlocked = !granted && activity != null &&
+                LOCATION_PERMISSIONS.none { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+        }
+    }
+
+    // 걸음 수(신체활동)와 알림은 러닝을 시작하는 순간에 묻는다. 거부해도 러닝 기록은 그대로 된다.
+    val optionalPermissions = remember {
         buildList {
-            add(Manifest.permission.ACCESS_FINE_LOCATION)
-            add(Manifest.permission.ACCESS_COARSE_LOCATION)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                // 걸음 수를 세려면 신체활동 권한이 필요하다. 거부해도 러닝 기록은 된다.
-                add(Manifest.permission.ACTIVITY_RECOGNITION)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }.toTypedArray()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) add(Manifest.permission.ACTIVITY_RECOGNITION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    val optionalLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) {
+        viewModel.refreshLocationStatus()
+        viewModel.startRun()
+    }
+    val onStart = {
+        val missing = optionalPermissions.filter {
+            ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty() || askedOptional) {
+            viewModel.startRun()
+        } else {
+            askedOptional = true
+            optionalLauncher.launch(missing.toTypedArray())
+        }
     }
 
     // 설정 화면에서 권한이나 GPS 를 바꾸고 돌아올 수 있으므로 매번 다시 확인한다.
@@ -113,7 +151,13 @@ fun RunSetupScreen(
                 GpsStatusCard(
                     hasPermission = state.hasLocationPermission,
                     gpsEnabled = state.gpsEnabled,
-                    onRequestPermission = { permissionLauncher.launch(requiredPermissions) },
+                    permissionBlocked = locationBlocked,
+                    onRequestPermission = { locationLauncher.launch(LOCATION_PERMISSIONS) },
+                    onOpenAppSettings = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                        )
+                    },
                     onOpenLocationSettings = {
                         context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                     },
@@ -146,23 +190,38 @@ fun RunSetupScreen(
                 }
 
                 RunGoalType.DISTANCE -> item {
-                    GoalStepper(
-                        label = "목표 거리",
-                        number = String.format(java.util.Locale.US, "%.1f", state.goalDistanceKm),
-                        unit = "km",
-                        onMinus = { viewModel.changeGoalDistance(-0.5) },
-                        onPlus = { viewModel.changeGoalDistance(0.5) },
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GoalStepper(
+                            label = "목표 거리",
+                            number = String.format(java.util.Locale.US, "%.1f", state.goalDistanceKm),
+                            unit = "km",
+                            onMinus = { viewModel.changeGoalDistance(-0.5) },
+                            onPlus = { viewModel.changeGoalDistance(0.5) },
+                        )
+                        // 0.5km 씩만 움직이면 5km 에서 10.5km 까지 열한 번을 눌러야 한다. 자주 쓰는 값은 바로 고른다.
+                        GoalPresets(
+                            options = DISTANCE_PRESETS,
+                            selected = state.goalDistanceKm,
+                            onSelect = viewModel::setGoalDistance,
+                        )
+                    }
                 }
 
                 RunGoalType.DURATION -> item {
-                    GoalStepper(
-                        label = "목표 시간",
-                        number = "${state.goalDurationMinutes}",
-                        unit = "분",
-                        onMinus = { viewModel.changeGoalDuration(-5) },
-                        onPlus = { viewModel.changeGoalDuration(5) },
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GoalStepper(
+                            label = "목표 시간",
+                            number = "${state.goalDurationMinutes}",
+                            unit = "분",
+                            onMinus = { viewModel.changeGoalDuration(-5) },
+                            onPlus = { viewModel.changeGoalDuration(5) },
+                        )
+                        GoalPresets(
+                            options = DURATION_PRESETS,
+                            selected = state.goalDurationMinutes.toDouble(),
+                            onSelect = { viewModel.setGoalDuration(it.toInt()) },
+                        )
+                    }
                 }
             }
 
@@ -176,6 +235,8 @@ fun RunSetupScreen(
                     Text(
                         text = when {
                             !state.stepSensorAvailable -> "걸음 수: 이 기기에는 걸음 센서가 없습니다"
+                            !state.stepPermissionGranted && !askedOptional ->
+                                "걸음 수: 시작할 때 신체활동 권한을 요청합니다 (거부해도 러닝 기록은 정상)"
                             !state.stepPermissionGranted ->
                                 "걸음 수: 신체활동 권한이 없어 세지 않습니다 (러닝 기록은 정상)"
                             else -> "걸음 수: 기록합니다"
@@ -188,7 +249,7 @@ fun RunSetupScreen(
 
             item {
                 HealthButton(
-                    onClick = viewModel::startRun,
+                    onClick = onStart,
                     enabled = state.canStart,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -203,7 +264,8 @@ fun RunSetupScreen(
                 Text(
                     text = "화면이 꺼져도 기록은 계속됩니다.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    // outline 은 흰 바탕에서 2.8:1 이라 작은 글씨 기준(4.5:1)에 못 미친다.
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -212,10 +274,12 @@ fun RunSetupScreen(
 
 /** 시작 전 점검 띠. 준비되면 라임, 막혀 있으면 오류색 면으로 알린다(글자도 함께 바뀐다). */
 @Composable
-private fun GpsStatusCard(
+internal fun GpsStatusCard(
     hasPermission: Boolean,
     gpsEnabled: Boolean,
+    permissionBlocked: Boolean,
     onRequestPermission: () -> Unit,
+    onOpenAppSettings: () -> Unit,
     onOpenLocationSettings: () -> Unit,
 ) {
     val ready = hasPermission && gpsEnabled
@@ -253,11 +317,26 @@ private fun GpsStatusCard(
                 color = content,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            HealthOutlinedButton(
-                onClick = onRequestPermission,
-                compact = true,
-                modifier = Modifier.padding(top = 12.dp),
-            ) { Text("권한 허용하기", color = content) }
+            if (permissionBlocked) {
+                // 더는 허용 창이 뜨지 않는다. 같은 버튼을 또 누르게 두면 아무 일도 안 일어나 막힌 줄 모른다.
+                Text(
+                    text = "허용 창이 더 뜨지 않습니다. 앱 설정의 권한에서 위치를 허용해 주세요.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = content,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                HealthOutlinedButton(
+                    onClick = onOpenAppSettings,
+                    compact = true,
+                    modifier = Modifier.padding(top = 12.dp),
+                ) { Text("앱 설정 열기", color = content) }
+            } else {
+                HealthOutlinedButton(
+                    onClick = onRequestPermission,
+                    compact = true,
+                    modifier = Modifier.padding(top = 12.dp),
+                ) { Text("권한 허용하기", color = content) }
+            }
         } else if (!gpsEnabled) {
             Text(
                 text = "설정에서 위치를 켜 주세요.",
@@ -295,3 +374,38 @@ private fun GoalStepper(
         }
     }
 }
+
+/** 자주 쓰는 목표를 한 번에 고르는 칩. 값이 같으면 선택된 것으로 칠한다. */
+@Composable
+private fun GoalPresets(
+    options: List<Pair<Double, String>>,
+    selected: Double,
+    onSelect: (Double) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (value, label) ->
+            FilterChip(
+                selected = kotlin.math.abs(value - selected) < 0.01,
+                onClick = { onSelect(value) },
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
+}
+
+private val LOCATION_PERMISSIONS = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
+
+private val DISTANCE_PRESETS = listOf(3.0 to "3km", 5.0 to "5km", 10.0 to "10km", 21.1 to "하프")
+private val DURATION_PRESETS = listOf(20.0 to "20분", 30.0 to "30분", 45.0 to "45분", 60.0 to "60분")

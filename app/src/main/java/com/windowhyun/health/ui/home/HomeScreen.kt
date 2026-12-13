@@ -341,7 +341,7 @@ private fun TodayRoutine(routine: Routine, enabled: Boolean, onStart: () -> Unit
         Spacer(Modifier.height(4.dp))
         Text(routine.name, style = MaterialTheme.typography.headlineMedium, color = colors.onPanel)
         Text(
-            text = "운동 ${routine.exerciseCount}개 · ${routine.totalSets}세트",
+            text = "종목 ${routine.exerciseCount}개 · ${routine.totalSets}세트",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onPanel.copy(alpha = 0.7f),
         )
@@ -405,7 +405,13 @@ private fun StartTile(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(caption, style = MaterialTheme.typography.labelLarge, color = content)
-            Text("→", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = content)
+            // 장식이다. 화면 읽기 도구가 "화살표"라고 읽지 않게 숨긴다.
+            Text(
+                text = "→",
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                color = content,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
         }
     }
 }

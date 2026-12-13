@@ -265,7 +265,7 @@ private fun GymEntryCard(
         time = "${workout.startTime.formatTimeOfDay()} 시작",
         title = workout.displayName,
         detail = "${formatDurationKorean(workout.durationSeconds)} · " +
-            "${workout.performedExerciseCount}개 운동 · ${workout.totalCompletedSets}세트",
+            "종목 ${workout.performedExerciseCount}개 · ${workout.totalCompletedSets}세트",
         number = volume.removeSuffix(weightUnit.label),
         unit = weightUnit.label,
         memo = workout.memo,

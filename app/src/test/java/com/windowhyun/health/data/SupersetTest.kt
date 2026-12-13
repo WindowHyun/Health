@@ -19,6 +19,7 @@ import com.windowhyun.health.data.repository.WorkoutRepositoryImpl
 import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.gym.RoutineEditViewModel
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.session.WorkoutSessionViewModel
@@ -64,6 +65,7 @@ class SupersetTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         workouts = WorkoutRepositoryImpl(db.workoutDao(), db.routineDao(), db.exerciseDao(), db.personalRecordDao())
         routines = RoutineRepositoryImpl(db.routineDao())
         exercises = ExerciseRepositoryImpl(db.exerciseDao())

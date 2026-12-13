@@ -24,7 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import com.windowhyun.health.ui.components.imeAboveNavigationBar
+import com.windowhyun.health.ui.components.contentAboveKeyboard
 import com.windowhyun.health.ui.components.PersonalRecordsPanel
 import com.windowhyun.health.ui.components.StatCard
 import com.windowhyun.health.ui.components.Hairline
@@ -92,8 +92,7 @@ fun WorkoutDetailScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .imeAboveNavigationBar(),
+                .contentAboveKeyboard(padding),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -123,7 +122,7 @@ fun WorkoutDetailScreen(
                             modifier = Modifier.weight(1f),
                         )
                         StatCard(
-                            label = "반복",
+                            label = "총 횟수",
                             value = "${workout?.totalReps ?: 0}회",
                             modifier = Modifier.weight(1f),
                         )
@@ -170,7 +169,7 @@ fun WorkoutDetailScreen(
                                 // 이미 끝난 기록이라 완료 버튼도, 완료 색칠도 없다.
                                 showComplete = false,
                                 onToggleCompleted = { _, _, _ -> },
-                                onCycleSetType = { viewModel.cycleSetType(set) },
+                                onSetTypeChange = { type -> viewModel.setSetType(set, type) },
                                 onRemove = { viewModel.deleteSet(set.id) },
                                 modifier = Modifier.padding(vertical = 3.dp),
                             )
@@ -205,9 +204,10 @@ fun WorkoutDetailScreen(
 
     if (showDeleteDialog) {
         ConfirmDialog(
-            title = "기록 삭제",
-            message = "이 운동 기록을 삭제할까요? 되돌릴 수 없습니다.",
+            title = "기록을 삭제할까요?",
+            message = "이 운동 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.",
             confirmLabel = "삭제",
+            destructive = true,
             onConfirm = {
                 showDeleteDialog = false
                 viewModel.deleteWorkout()

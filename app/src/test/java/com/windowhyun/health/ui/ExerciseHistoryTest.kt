@@ -3,6 +3,8 @@ package com.windowhyun.health.ui
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -24,6 +26,7 @@ import com.windowhyun.health.domain.model.ProgressMetric
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.progressPoints
 import com.windowhyun.health.domain.repository.WorkoutRepository
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.exercise.ExerciseDetailViewModel
 import com.windowhyun.health.ui.exercise.format
 import com.windowhyun.health.ui.history.HistoryEntry
@@ -32,6 +35,7 @@ import com.windowhyun.health.ui.navigation.Routes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -73,6 +77,7 @@ class ExerciseHistoryTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         workouts = WorkoutRepositoryImpl(
             workoutDao = db.workoutDao(),
             routineDao = db.routineDao(),
@@ -87,8 +92,16 @@ class ExerciseHistoryTest {
         )
     }
 
+    /** 이 테스트가 만든 화면 모델. 끝날 때 하던 일을 멈추려고 모아 둔다. */
+    private val viewModels = mutableListOf<ViewModel>()
+
+    private fun <T : ViewModel> T.tracked(): T = also { viewModels += it }
+
     @After
     fun tearDown() {
+        // 화면 모델이 DB 를 읽던 일을 먼저 멈춘다. 그대로 두면 DB 를 닫은 뒤에도 조회가 이어져 닫힌 DB 를 다시 열고,
+        // Main 을 되돌리는 순간에 겹쳐 "Dispatchers.Main is used concurrently with setting it" 로 테스트가 실패한다.
+        viewModels.forEach { it.viewModelScope.cancel() }
         db.close()
         Dispatchers.resetMain()
     }
@@ -234,7 +247,7 @@ class ExerciseHistoryTest {
             exerciseRepository = exercises,
             settingsRepository = settings,
             savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_EXERCISE_ID to plank)),
-        )
+        ).tracked()
         val state = viewModel.uiState.first { !it.loading }
 
         assertThat(state.metrics).containsExactly(ProgressMetric.MAX_DURATION)
@@ -254,7 +267,7 @@ class ExerciseHistoryTest {
             exerciseRepository = exercises,
             settingsRepository = settings,
             savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_EXERCISE_ID to squat)),
-        )
+        ).tracked()
         val initial = viewModel.uiState.first { !it.loading }
         assertThat(initial.metric).isEqualTo(ProgressMetric.ESTIMATED_ONE_RM)
 
@@ -266,7 +279,7 @@ class ExerciseHistoryTest {
 
     // ----- 캘린더 -----
 
-    private fun historyViewModel() = HistoryViewModel(workouts, runs, settings)
+    private fun historyViewModel() = HistoryViewModel(workouts, runs, settings).tracked()
 
     /** 이번 달 기록이 날짜별로 묶이고, 헬스와 러닝이 같은 날에 함께 나온다. */
     @Test
@@ -329,7 +342,7 @@ class ExerciseHistoryTest {
     @Test
     fun `calendar follows the date past midnight`() = runTest(dispatcher) {
         val today = MutableStateFlow(LocalDate.of(2026, 9, 30))
-        val viewModel = HistoryViewModel(workouts, runs, settings, today)
+        val viewModel = HistoryViewModel(workouts, runs, settings, today).tracked()
         assertThat(viewModel.calendar.first { !it.loading }.month).isEqualTo(YearMonth.of(2026, 9))
 
         today.value = LocalDate.of(2026, 10, 1)
@@ -342,7 +355,7 @@ class ExerciseHistoryTest {
     @Test
     fun `calendar stays where the user picked`() = runTest(dispatcher) {
         val today = MutableStateFlow(LocalDate.of(2026, 9, 30))
-        val viewModel = HistoryViewModel(workouts, runs, settings, today)
+        val viewModel = HistoryViewModel(workouts, runs, settings, today).tracked()
         viewModel.calendar.first { !it.loading }
         viewModel.selectDate(LocalDate.of(2026, 9, 12))
         viewModel.calendar.first { it.selectedDate == LocalDate.of(2026, 9, 12) }
@@ -388,7 +401,7 @@ class ExerciseHistoryTest {
             exerciseRepository = exercises,
             settingsRepository = settings,
             savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_EXERCISE_ID to squat)),
-        )
+        ).tracked()
         viewModel.uiState.first { !it.loading }
         val loadsAfterOpen = recordLoads
 

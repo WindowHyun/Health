@@ -12,6 +12,7 @@ import com.windowhyun.health.data.repository.RoutineRepositoryImpl
 import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.Routine
 import com.windowhyun.health.domain.model.RoutineItem
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -34,6 +35,7 @@ class RoutineRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         routineRepository = RoutineRepositoryImpl(db.routineDao())
         exerciseRepository = ExerciseRepositoryImpl(db.exerciseDao())
     }

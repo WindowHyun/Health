@@ -7,6 +7,7 @@ import com.windowhyun.health.domain.model.RoutineItem
 import com.windowhyun.health.domain.repository.ExerciseRepository
 import com.windowhyun.health.domain.repository.RoutineRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
@@ -19,6 +20,8 @@ data class TemplateApplyResult(
     val createdRoutineNames: List<String>,
     /** 사용자가 지우거나 이름을 바꿔서 이번엔 못 찾은 종목. 정상 파일이면 비어 있다. */
     val missingExerciseNames: Set<String>,
+    /** 이번에 만든 루틴의 id. 스낵바의 "실행 취소"가 이것을 지운다. */
+    val createdRoutineIds: List<Long> = emptyList(),
 )
 
 /**
@@ -59,6 +62,7 @@ class RoutineTemplateViewModel @Inject constructor(
         val byName = exerciseRepository.observeExercises().first().associateBy { it.name }
         val missing = mutableSetOf<String>()
         val createdNames = mutableListOf<String>()
+        val createdIds = mutableListOf<Long>()
 
         template.days.forEach { day ->
             val items = day.exercises.mapNotNull { (name, sets) ->
@@ -79,13 +83,21 @@ class RoutineTemplateViewModel @Inject constructor(
             }
 
             if (items.isNotEmpty()) {
-                routineRepository.saveRoutine(
+                createdIds += routineRepository.saveRoutine(
                     Routine(id = 0, name = day.routineName, items = items),
                 )
                 createdNames += day.routineName
             }
         }
 
-        _applied.emit(TemplateApplyResult(template, createdNames, missing))
+        _applied.emit(TemplateApplyResult(template, createdNames, missing, createdIds))
+    }
+
+    /**
+     * 방금 템플릿으로 만든 루틴을 지운다. 템플릿은 한 번 누르면 루틴이 여러 개(PPL 은 3개) 생기므로,
+     * 잘못 눌렀을 때 하나씩 찾아 지우지 않게 한 번에 되돌린다.
+     */
+    fun undo(result: TemplateApplyResult): Job = viewModelScope.launch {
+        result.createdRoutineIds.forEach { routineRepository.deleteRoutine(it) }
     }
 }

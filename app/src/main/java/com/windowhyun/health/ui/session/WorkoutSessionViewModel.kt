@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.windowhyun.health.core.model.BodyPart
 import com.windowhyun.health.core.model.ExerciseCategory
 import com.windowhyun.health.core.model.ExerciseTrackingType
+import com.windowhyun.health.core.model.SetType
 import com.windowhyun.health.core.notification.RestTimerNotifier
 import com.windowhyun.health.domain.usecase.SupersetGroups
 import com.windowhyun.health.domain.model.AppSettings
@@ -158,10 +159,10 @@ class WorkoutSessionViewModel internal constructor(
         }
     }
 
-    /** 세트 번호를 누르면 종류가 순환한다(본세트 → 워밍업 → 드롭 → 실패). */
-    fun cycleSetType(set: WorkoutSet) {
+    /** 세트 번호 메뉴에서 고른 종류로 바꾼다(본세트 · 워밍업 · 드롭 · 실패). */
+    fun setSetType(set: WorkoutSet, type: SetType) {
         viewModelScope.launch {
-            workoutRepository.setSetType(set.id, set.setType.next())
+            workoutRepository.setSetType(set.id, type)
         }
     }
 

@@ -13,8 +13,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
@@ -29,7 +34,9 @@ import com.windowhyun.health.domain.repository.LocationTracker
 import com.windowhyun.health.domain.repository.StepCounter
 import com.windowhyun.health.service.RunServiceController
 import com.windowhyun.health.ui.running.RunActiveScreen
+import com.windowhyun.health.ui.running.GpsStatusCard
 import com.windowhyun.health.ui.running.RunActiveViewModel
+import com.windowhyun.health.ui.running.RunRouteSection
 import com.windowhyun.health.ui.running.RunHeadline
 import com.windowhyun.health.ui.running.RunSetupScreen
 import com.windowhyun.health.ui.running.RunSetupViewModel
@@ -148,6 +155,67 @@ class RunScreenshotTest {
         compose.saveScreenshot(name)
     }
 
+    /** 진행 화면의 상태를 바꿔 가며 찍는다. [mutate] 는 달린 뒤 시각을 [now] 로 옮기고 tracker 를 만진다. */
+    private fun activeState(
+        name: String,
+        dark: Boolean,
+        openMap: Boolean = false,
+        fontScale: Float = 1f,
+        mutate: suspend (RunTracker) -> Unit = {},
+    ) {
+        val tracker = runTracker()
+        runBlocking { mutate(tracker) }
+        val viewModel = RunActiveViewModel(tracker, fixture.settings, RunServiceController(context))
+        show(dark) {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                RunActiveScreen(onFinished = {}, viewModel = viewModel)
+            }
+        }
+        waitFor { viewModel.uiState.value.tracking.distanceMeters > 0 }
+        if (openMap) {
+            compose.onNodeWithText("지도").performClick()
+            compose.waitForIdle()
+        }
+        compose.saveScreenshot(name)
+    }
+
+    /** 멈춰서 8초가 지나면 저절로 일시정지한다. */
+    private suspend fun autoPause(tracker: RunTracker) {
+        now += 9_000
+        tracker.tick()
+    }
+
+    /** 위치가 15초 넘게 안 들어오면 "신호 없음". */
+    private suspend fun loseSignal(tracker: RunTracker) {
+        now += 20_000
+        tracker.tick()
+    }
+
+    private fun routeSection(name: String, dark: Boolean) {
+        val run = runBlocking { fixture.runs.getRun(1)!! }
+        show(dark) {
+            Box(modifier = Modifier.padding(20.dp)) { RunRouteSection(run = run, distanceUnit = DistanceUnit.KM) }
+        }
+        compose.saveScreenshot(name)
+    }
+
+    private fun blockedCard(name: String, dark: Boolean) {
+        show(dark) {
+            Box(modifier = Modifier.padding(20.dp)) {
+                GpsStatusCard(
+                    hasPermission = false,
+                    gpsEnabled = true,
+                    permissionBlocked = true,
+                    onRequestPermission = {},
+                    onOpenAppSettings = {},
+                    onOpenLocationSettings = {},
+                )
+            }
+        }
+        compose.saveScreenshot(name)
+    }
+
     /** 공유용 러닝 카드. 360x450dp 로 그대로 그려 본다. */
     private fun shareCard(name: String, withRoute: Boolean, best: Boolean) {
         val run = runBlocking { fixture.runs.getRun(1)!! }.let { if (withRoute) it else it.copy(route = emptyList()) }
@@ -158,6 +226,22 @@ class RunScreenshotTest {
         compose.saveScreenshot(name)
     }
 
+    @Test fun `active map light`() = activeState("run_active_map_light", dark = false, openMap = true)
+    @Test fun `active map dark`() = activeState("run_active_map_dark", dark = true, openMap = true)
+    @Test fun `active paused light`() = activeState("run_active_paused_light", dark = false) { it.pause() }
+    @Test fun `active auto paused light`() = activeState("run_active_autopaused_light", dark = false) { autoPause(it) }
+    @Test fun `active auto paused map dark`() =
+        activeState("run_active_autopaused_map_dark", dark = true, openMap = true) { autoPause(it) }
+    @Test fun `active signal lost light`() = activeState("run_active_signal_lost_light", dark = false) { loseSignal(it) }
+    @Test fun `active signal lost map light`() =
+        activeState("run_active_signal_lost_map_light", dark = false, openMap = true) { loseSignal(it) }
+    @Test fun `active large font light`() = activeState("run_active_large_font_light", dark = false, fontScale = 1.3f)
+    @Test fun `active large font map light`() =
+        activeState("run_active_large_font_map_light", dark = false, openMap = true, fontScale = 1.3f)
+    @Test fun `route section light`() = routeSection("run_route_section_light", dark = false)
+    @Test fun `route section dark`() = routeSection("run_route_section_dark", dark = true)
+    @Test fun `permission blocked light`() = blockedCard("run_permission_blocked_light", dark = false)
+    @Test fun `permission blocked dark`() = blockedCard("run_permission_blocked_dark", dark = true)
     @Test fun `share card with route`() = shareCard("run_card_route", withRoute = true, best = true)
     @Test fun `share card without route`() = shareCard("run_card_noroute", withRoute = false, best = false)
     @Test fun `active light`() = active("run_active_light", dark = false)

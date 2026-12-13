@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.windowhyun.health.core.model.PersonalRecord
+import com.windowhyun.health.core.model.SetType
 import com.windowhyun.health.di.ApplicationScope
 import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Workout
@@ -84,9 +85,9 @@ class WorkoutDetailViewModel @Inject constructor(
     }
 
     /** 지난 기록에서 워밍업을 뒤늦게 표시할 수 있게 한다. */
-    fun cycleSetType(set: WorkoutSet) {
+    fun setSetType(set: WorkoutSet, type: SetType) {
         viewModelScope.launch {
-            workoutRepository.setSetType(set.id, set.setType.next())
+            workoutRepository.setSetType(set.id, type)
         }
     }
 

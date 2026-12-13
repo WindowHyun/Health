@@ -12,6 +12,7 @@ import com.windowhyun.health.data.repository.RoutineRepositoryImpl
 import com.windowhyun.health.data.seed.DefaultExercises
 import com.windowhyun.health.data.seed.ExerciseSeedCallback
 import com.windowhyun.health.domain.model.Routine
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -34,6 +35,7 @@ class ExerciseSeedTest {
             .addCallback(ExerciseSeedCallback)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
     }
 
     @After

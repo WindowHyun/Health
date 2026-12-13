@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -23,12 +25,15 @@ import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.Workout
 import com.windowhyun.health.domain.model.WorkoutExerciseRecord
 import com.windowhyun.health.domain.model.WorkoutSet
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.gym.RoutineEditViewModel
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.session.SetRow
 import com.windowhyun.health.ui.session.finishDialogMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -64,12 +69,21 @@ class DataLossGuardsTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         routines = RoutineRepositoryImpl(db.routineDao())
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
     }
 
+    /** 이 테스트가 만든 화면 모델. 끝날 때 하던 일을 멈추려고 모아 둔다. */
+    private val viewModels = mutableListOf<ViewModel>()
+
+    private fun <T : ViewModel> T.tracked(): T = also { viewModels += it }
+
     @After
     fun tearDown() {
+        // 화면 모델이 DB 에서 하던 일을 먼저 멈춘다. 그대로 두면 DB 를 닫은 뒤에 끝난 일의 오류가 다음 테스트의 시작에서
+        // "uncaught exceptions before the test started" 로 터진다.
+        viewModels.forEach { it.viewModelScope.cancel() }
         db.close()
         Dispatchers.resetMain()
     }
@@ -130,12 +144,18 @@ class DataLossGuardsTest {
         }
     }
 
+    /** 세트 번호를 눌러 메뉴를 열고 "세트 삭제"를 고른다. */
+    private fun deleteFromMenu() {
+        compose.onNodeWithContentDescription("1번 세트, 본세트. 누르면 메뉴가 열립니다").performClick()
+        compose.onNodeWithText("세트 삭제").performClick()
+    }
+
     @Test
     fun `removing a completed set asks first and removes only after confirming`() {
         var removed = 0
         showSetRow(set(1, completed = true)) { removed++ }
 
-        compose.onNodeWithContentDescription("세트 삭제").performClick()
+        deleteFromMenu()
 
         compose.onNodeWithText("세트를 삭제할까요?").assertIsDisplayed()
         assertThat(removed).isEqualTo(0)
@@ -149,7 +169,7 @@ class DataLossGuardsTest {
         var removed = 0
         showSetRow(set(1, completed = true)) { removed++ }
 
-        compose.onNodeWithContentDescription("세트 삭제").performClick()
+        deleteFromMenu()
         compose.onNodeWithText("취소").performClick()
 
         assertThat(removed).isEqualTo(0)
@@ -160,7 +180,7 @@ class DataLossGuardsTest {
         var removed = 0
         showSetRow(set(1, completed = false)) { removed++ }
 
-        compose.onNodeWithContentDescription("세트 삭제").performClick()
+        deleteFromMenu()
 
         assertThat(removed).isEqualTo(1)
     }
@@ -172,7 +192,7 @@ class DataLossGuardsTest {
         exerciseRepository = exercises,
         settingsRepository = FakeSettingsRepository(),
         savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_ROUTINE_ID to routineId)),
-    )
+    ).tracked()
 
     @Test
     fun `a fresh routine editor has nothing to lose`() = runTest(dispatcher) {
@@ -216,7 +236,8 @@ class DataLossGuardsTest {
         )
 
         val viewModel = editor(saved)
-        advanceUntilIdle()
+        // 루틴은 DB 스레드에서 읽어 오므로, 불러올 때까지 기다린다.
+        viewModel.uiState.first { it.name.isNotEmpty() }
         assertThat(viewModel.uiState.value.name).isEqualTo("하체")
         assertThat(viewModel.hasUnsavedChanges()).isFalse()
 
@@ -224,7 +245,10 @@ class DataLossGuardsTest {
         assertThat(viewModel.hasUnsavedChanges()).isTrue()
 
         viewModel.save()
+        // 저장은 Room 의 작업 스레드에서 끝난다. 끝나기 전에 테스트를 마치면 DB 를 닫는 순간과 겹친다.
+        viewModel.uiState.first { it.saved }
         advanceUntilIdle()
         assertThat(viewModel.hasUnsavedChanges()).isFalse()
+        assertThat(routines.getRoutine(saved)!!.items.single().defaultSets).isEqualTo(4)
     }
 }

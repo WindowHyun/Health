@@ -9,6 +9,7 @@ import com.windowhyun.health.data.repository.RunRepositoryImpl
 import com.windowhyun.health.domain.model.RunGoalType
 import com.windowhyun.health.domain.model.RunLap
 import com.windowhyun.health.domain.model.RunPoint
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -32,6 +33,7 @@ class RunRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         repository = RunRepositoryImpl(db.runDao())
     }
 

@@ -146,6 +146,7 @@ fun ExerciseEditDialog(
                 title = "종목을 지울까요?",
                 message = deleteConfirmText(current),
                 confirmLabel = "지우기",
+                destructive = true,
                 onConfirm = {
                     askDelete = false
                     scope.launch {

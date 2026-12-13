@@ -13,6 +13,7 @@ import com.windowhyun.health.data.local.HealthDatabase
 import com.windowhyun.health.data.repository.ExerciseRepositoryImpl
 import com.windowhyun.health.data.repository.WorkoutRepositoryImpl
 import com.windowhyun.health.domain.model.Exercise
+import com.windowhyun.health.openEagerly
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -39,6 +40,7 @@ class SetTypeAndTrackingTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         exercises = ExerciseRepositoryImpl(db.exerciseDao())
         workouts = WorkoutRepositoryImpl(
             workoutDao = db.workoutDao(),
@@ -199,20 +201,6 @@ class SetTypeAndTrackingTest {
     }
 
     // ----- 코드 리뷰 수정 -----
-
-    /** 세트 번호를 한 번 누르면 워밍업이 되어야 한다. 가장 흔한 이유가 워밍업 표시다. */
-    @Test
-    fun `one tap turns a normal set into a warmup`() {
-        assertThat(SetType.NORMAL.next()).isEqualTo(SetType.WARMUP)
-        // 네 번 누르면 제자리로 돌아온다.
-        var type = SetType.NORMAL
-        val seen = mutableListOf<SetType>()
-        repeat(4) {
-            type = type.next()
-            seen += type
-        }
-        assertThat(seen).containsExactly(SetType.WARMUP, SetType.DROP, SetType.FAILURE, SetType.NORMAL).inOrder()
-    }
 
     /**
      * 횟수 운동에는 중량 칸이 없다. 예전에 +10kg 로 기록한 풀업이 "횟수" 운동이 된 뒤에도

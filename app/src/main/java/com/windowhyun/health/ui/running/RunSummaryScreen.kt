@@ -82,7 +82,7 @@ fun RunSummaryScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
-                ) { Text("저장") }
+                ) { Text("완료") }
             }
         },
     ) { padding ->
@@ -103,6 +103,8 @@ fun RunSummaryScreen(
                     ShareCardSection(
                         fileName = "health-run-${run.date}",
                         description = "러닝 ${data.distanceNumber}${data.distanceUnit}, ${data.durationText}, 평균 페이스 ${data.paceText}",
+                        // 아래 고정 막대의 "완료"가 이 화면의 주 버튼이다.
+                        emphasizeShare = false,
                     ) { RunShareCard(data) }
                 }
             }
@@ -159,7 +161,7 @@ fun RunSummaryScreen(
                 SectionLabel("이동 경로")
             }
             item {
-                RunRouteSection(run = run ?: return@item)
+                RunRouteSection(run = run ?: return@item, distanceUnit = state.settings.distanceUnit)
             }
 
             if (!run?.laps.isNullOrEmpty()) {
@@ -188,6 +190,7 @@ fun RunSummaryScreen(
             title = "기록을 삭제할까요?",
             message = "이번 러닝 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.",
             confirmLabel = "삭제",
+            destructive = true,
             onConfirm = {
                 showDiscardDialog = false
                 viewModel.discard()

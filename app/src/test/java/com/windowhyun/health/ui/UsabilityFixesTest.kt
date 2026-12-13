@@ -23,6 +23,7 @@ import com.windowhyun.health.data.repository.RoutineRepositoryImpl
 import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.WorkoutSet
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.session.SetRow
 import com.windowhyun.health.ui.components.shouldAskNotificationPermission
 import com.windowhyun.health.ui.gym.ExercisePickerSheet
@@ -41,12 +42,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * 운동 중 · 루틴 만들 때 느끼는 불편을 줄인 변경의 회귀 테스트.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+// 하단 시트(종목 선택)는 NATIVE 그래픽 모드에서만 터치가 전달되고, 기본 화면(470dp)에서는 목록의 둘째 줄이 그려지지 않는다.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h1000dp-xxhdpi")
 class UsabilityFixesTest {
 
     @get:Rule
@@ -62,6 +68,7 @@ class UsabilityFixesTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
     }
 
     @After
@@ -168,11 +175,11 @@ class UsabilityFixesTest {
                     onValuesChange = { _, _, _ -> },
                     onToggleCompleted = { _, _, _ -> },
                     onRemove = { },
-                    onCycleSetType = { },
+                    onSetTypeChange = { },
                 )
             }
         }
 
-        compose.onNodeWithContentDescription("3번 세트, 워밍업. 누르면 종류가 바뀝니다").assertIsDisplayed()
+        compose.onNodeWithContentDescription("3번 세트, 워밍업. 누르면 메뉴가 열립니다").assertIsDisplayed()
     }
 }

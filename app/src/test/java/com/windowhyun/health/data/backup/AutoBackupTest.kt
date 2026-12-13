@@ -11,6 +11,7 @@ import com.windowhyun.health.data.datastore.SettingsRepositoryImpl
 import com.windowhyun.health.data.local.HealthDatabase
 import com.windowhyun.health.data.repository.ExerciseRepositoryImpl
 import com.windowhyun.health.domain.model.Exercise
+import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.settings.autoBackupFolderLabel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +56,7 @@ class AutoBackupTest {
         db = Room.inMemoryDatabaseBuilder(context, HealthDatabase::class.java)
             .allowMainThreadQueries()
             .build()
+            .openEagerly()
         val file = File(context.cacheDir, "autobackup-${System.nanoTime()}.preferences_pb")
         settings = SettingsRepositoryImpl(
             PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO)) { file },
