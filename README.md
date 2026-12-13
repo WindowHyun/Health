@@ -19,7 +19,7 @@
 | 설정 | DataStore (Preferences) |
 | DI | Hilt 2.52 |
 | 위치 | Fused Location Provider + Foreground Service |
-| 지도 | osmdroid (OpenStreetMap, API 키 불필요) |
+| 지도 | 네이버 지도 SDK (Client ID 필요) |
 | 걸음 수 | 기기 걸음 센서 (TYPE_STEP_COUNTER) |
 | 건강 데이터 | Health Connect *(Phase 4)* |
 | minSdk | **26** (Health Connect 클라이언트 요구사항) |
@@ -102,12 +102,11 @@ RunTrackingService (Foreground)
 * GPS 노이즈 대응: 정확도 30m 초과 · 3m 미만 이동 · 12m/s 초과 속도는 버린다.
 * 일시정지 구간은 거리에 넣지 않고 경로도 끊어서 그린다. 걸음 수도 같은 방식으로
   정지 구간을 건너뛴다(센서 누적값의 기준점을 다시 잡는다).
-* 지도는 **osmdroid** 로 그리고, 배경 타일은 **CARTO**(OpenStreetMap 데이터, 라이트는 Voyager ·
-  다크는 Dark Matter)를 쓴다. API 키와 결제 계정이 필요 없어 설치하면 바로 지도가 뜨고, 받은 타일은
-  기기에 캐시된다. 앱의 라이트/다크 설정을 따른다.
-  타일을 못 받아도 **경로 선과 시작/끝 표시는 그대로 보인다.**
-  지도 왼쪽 아래의 "© OpenStreetMap © CARTO" 는 타일 사용 조건이라 지우면 안 된다.
-  상업적으로 배포하기 전에는 CARTO 의 이용 약관(무료 한도 포함)을 확인해야 한다.
+* 지도는 **네이버 지도 SDK**(Dynamic Map)로 그린다. 네이버 클라우드 플랫폼에서 Maps 애플리케이션을 등록하고
+  Android 패키지명(`com.windowhyun.health`, 디버그는 `.debug` 도)을 넣은 뒤, 발급된 Client ID 를
+  `local.properties` 에 `naver.map.client.id=...` 로 적는다(저장소에 올리지 않는다. CI 에서는 환경 변수
+  `NAVER_MAP_CLIENT_ID`). 키가 없으면 지도 자리에 "지도 키가 설정되지 않았습니다" 안내가 뜨고 나머지 기능은 그대로 쓴다.
+  앱의 라이트/다크 설정을 따라 다크에서는 야간 지도를 쓴다. 로고와 저작권 표시는 SDK 가 지도 위에 그린다.
 
 ---
 

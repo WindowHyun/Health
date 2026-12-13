@@ -10,12 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
-import org.osmdroid.tileprovider.util.Counters
 
 /**
  * 지도 배경이 비어 있을 때 그 이유를 알려 주기 위한 상태.
  *
- * 타일이 안 보이는 원인은 대부분 네트워크이지만, 타일 서버 오류일 수도 있다.
+ * 배경이 안 보이는 원인은 대부분 네트워크이지만, 네이버 지도 인증 실패(Client ID · 패키지명 등록 문제)일 수도 있다.
  * 빈 회색 화면만 보여 주면 사용자는 앱이 고장난 줄 알게 되므로
  * 짧게 기다렸다가 상황을 한 줄로 알려 준다.
  */
@@ -28,17 +27,16 @@ fun rememberMapTileStatus(hasRoute: Boolean): State<String?> {
         message.value = null
         if (!hasRoute) return@LaunchedEffect
 
-        val errorsBefore = Counters.tileDownloadErrors
-        // 타일을 받아 볼 시간을 준다. 이 시간 안에 안 되면 안내를 띄운다.
+        // 지도를 받아 볼 시간을 준다. 이 시간 안에 안 되면 안내를 띄운다.
         delay(CHECK_DELAY_MILLIS)
 
+        val authError = NaverMapSetup.authError
         message.value = when {
             !context.isOnline() ->
-                "오프라인이라 지도 배경을 받지 못했습니다. 경로만 표시합니다."
+                "오프라인이라 지도 배경을 받지 못했습니다."
 
-            Counters.tileDownloadErrors > errorsBefore ->
-                "지도 서버에서 배경을 받지 못했습니다(오류 " +
-                    "${Counters.tileDownloadErrors - errorsBefore}건). 경로만 표시합니다."
+            authError != null ->
+                "지도 인증에 실패했습니다(오류 $authError). 지도 배경을 표시하지 못할 수 있습니다."
 
             else -> null
         }

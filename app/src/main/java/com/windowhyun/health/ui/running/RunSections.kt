@@ -205,6 +205,8 @@ private fun RouteMapDialog(route: List<RunPoint>, description: String, onDismiss
                     route = route,
                     description = description,
                     modifier = Modifier.fillMaxSize(),
+                    // 창이 하단 시스템 바 밑까지 내려가 SDK 가 그리는 네이버 로고가 가려진다(로고는 지우면 안 된다).
+                    logoBottomMarginDp = 40,
                 )
                 FilledIconButton(
                     onClick = onDismiss,

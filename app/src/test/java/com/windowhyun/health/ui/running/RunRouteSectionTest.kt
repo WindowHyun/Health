@@ -63,7 +63,6 @@ class RunRouteSectionTest {
     fun `the map in a list is a preview that opens large on tap and closes again`() {
         show(run)
         compose.onNodeWithText("크게 보기").assertIsDisplayed()
-        compose.onNodeWithText("© OpenStreetMap © CARTO").assertIsDisplayed()
         compose.onNodeWithContentDescription("지도 닫기").assertDoesNotExist()
 
         compose.onNode(hasContentDescription("이동 경로 지도", substring = true)).performClick()

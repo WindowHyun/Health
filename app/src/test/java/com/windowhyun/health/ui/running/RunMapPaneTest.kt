@@ -162,14 +162,4 @@ class RunMapPaneTest {
         runBlocking { tracker.resume() }
         compose.waitUntil(3_000) { compose.onAllNodes(hasText("일시정지 중")).fetchSemanticsNodes().isEmpty() }
     }
-
-    @Test
-    fun `the map credits OpenStreetMap and CARTO`() {
-        run(points = 5, secondsPerStep = 30)
-        show()
-        compose.onNodeWithText("지도").performClick()
-        compose.waitForIdle()
-
-        compose.onNodeWithText("© OpenStreetMap © CARTO").assertIsDisplayed()
-    }
 }
