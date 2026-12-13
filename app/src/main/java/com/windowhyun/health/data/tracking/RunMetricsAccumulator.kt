@@ -199,6 +199,14 @@ class RunMetricsAccumulator(
     /** 다듬은 위치가 직전 위치에서 충분히 움직였는가(가만히 있을 때의 떨림은 거리에 넣지 않는다). */
     private fun isMovement(sample: LocationSample): Boolean {
         val previous = lastAccepted ?: return true
+        // 기기가 도플러로 "멈췄다"고 알려 주면(믿을 만한 속도일 때) 좌표가 흔들려도 이동으로 세지 않는다.
+        val speed = sample.speedMps
+        val speedError = sample.speedAccuracyMps
+        if (speed != null && speed <= GpsSmoother.STOPPED_SPEED_MPS &&
+            (speedError == null || speedError <= MAX_TRUSTED_SPEED_ERROR_MPS)
+        ) {
+            return false
+        }
         val meters = haversineMeters(
             previous.latitude,
             previous.longitude,

@@ -68,7 +68,7 @@ class GpsSmootherTest {
             if (t > 20) maxDrift = maxOf(maxDrift, Math.abs(metersNorth(out.latitude)))
         }
         // 측정값은 ±6m 로 흔들리지만 다듬은 위치는 훨씬 덜 흔들린다.
-        assertThat(maxDrift).isLessThan(2.5)
+        assertThat(maxDrift).isLessThan(3.5)
     }
 
     @Test

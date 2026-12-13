@@ -126,8 +126,11 @@ class GpsSmoother(
     }
 
     companion object {
-        /** 러너의 가속도 불확실성(m/s²). 출발 · 정지 · 코너에서 따라가도록 너무 작지 않게. */
-        const val DEFAULT_ACCELERATION_NOISE = 1.5
+        /**
+         * 러너의 가속도 불확실성(m/s²). 일정한 속도로 달리는 모의 신호로 맞췄다: 1.5 에서는 오차 반경 안에서
+         * 흔들리는 신호가 거리를 10% 넘게 부풀렸고, 0.6 에서는 3~4% 였다. 너무 작으면 코너와 출발·정지를 못 따라간다.
+         */
+        const val DEFAULT_ACCELERATION_NOISE = 0.6
 
         /** 이 속도 이하면 기기가 "멈췄다"고 한 것으로 본다(m/s). */
         const val STOPPED_SPEED_MPS = 0.3f

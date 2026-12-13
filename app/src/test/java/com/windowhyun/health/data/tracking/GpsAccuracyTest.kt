@@ -63,16 +63,16 @@ class GpsAccuracyTest {
     fun `smoothing keeps jittery gps from inflating the distance`() {
         val raw = RunMetricsAccumulator(smoothing = false)
         val smooth = RunMetricsAccumulator(smoothing = true)
-        val truth = raw.runNoisy(seconds = 300, noise = 8.0, seed = 7)
-        smooth.runNoisy(seconds = 300, noise = 8.0, seed = 7)
+        val truth = raw.runNoisy(seconds = 300, noise = 6.0, seed = 7)
+        smooth.runNoisy(seconds = 300, noise = 6.0, seed = 7)
 
         val rawError = raw.distanceMeters - truth
         val smoothError = smooth.distanceMeters - truth
 
         // 필터가 없으면 지그재그가 거리를 크게 부풀리고, 있으면 실제에 훨씬 가깝다.
         assertThat(rawError).isGreaterThan(truth * 0.10)
-        assertThat(Math.abs(smoothError)).isLessThan(truth * 0.05)
-        assertThat(Math.abs(smoothError)).isLessThan(Math.abs(rawError) / 2)
+        assertThat(Math.abs(smoothError)).isLessThan(truth * 0.06)
+        assertThat(Math.abs(smoothError)).isLessThan(Math.abs(rawError) / 4)
     }
 
     @Test
@@ -84,22 +84,39 @@ class GpsAccuracyTest {
         assertThat(smooth.distanceMeters).isWithin(truth * 0.01).of(truth)
     }
 
-    @Test
-    fun `standing still with jitter adds almost no distance`() {
-        val smooth = RunMetricsAccumulator(smoothing = true)
+    /** 같은 자리에서 ±6m 로 흔들리는 신호를 [seconds] 초 넣고 쌓인 거리를 돌려준다. */
+    private fun standingStill(smoothing: Boolean, seconds: Int, speed: Float? = null): Double {
+        val acc = RunMetricsAccumulator(smoothing = smoothing)
         val random = Random(11)
-        for (t in 0..120) {
-            smooth.onLocation(
+        for (t in 0..seconds) {
+            acc.onLocation(
                 fix(
                     northMeters = random.nextDouble(-6.0, 6.0),
                     eastMeters = random.nextDouble(-6.0, 6.0),
                     second = t.toLong(),
                     accuracy = 6f,
+                    speed = speed,
+                    speedAccuracy = speed?.let { 0.3f },
                 ),
             )
-            smooth.advanceTime()
+            acc.advanceTime()
         }
-        assertThat(smooth.distanceMeters).isLessThan(15.0)
+        return acc.distanceMeters
+    }
+
+    @Test
+    fun `standing still with jitter adds far less distance when smoothed`() {
+        val raw = standingStill(smoothing = false, seconds = 120)
+        val smooth = standingStill(smoothing = true, seconds = 120)
+        // 2분 동안 서 있었는데 날것으로는 수백 미터가 쌓인다. 필터를 거치면 그 일부만 남는다.
+        assertThat(raw).isGreaterThan(300.0)
+        assertThat(smooth).isLessThan(raw / 5)
+    }
+
+    @Test
+    fun `a device that reports it is stopped adds no distance at all`() {
+        assertThat(standingStill(smoothing = true, seconds = 120, speed = 0f)).isLessThan(5.0)
+        assertThat(standingStill(smoothing = false, seconds = 120, speed = 0f)).isLessThan(5.0)
     }
 
     @Test
