@@ -200,20 +200,6 @@ class SetTypeAndTrackingTest {
 
     // ----- 코드 리뷰 수정 -----
 
-    /** 세트 번호를 한 번 누르면 워밍업이 되어야 한다. 가장 흔한 이유가 워밍업 표시다. */
-    @Test
-    fun `one tap turns a normal set into a warmup`() {
-        assertThat(SetType.NORMAL.next()).isEqualTo(SetType.WARMUP)
-        // 네 번 누르면 제자리로 돌아온다.
-        var type = SetType.NORMAL
-        val seen = mutableListOf<SetType>()
-        repeat(4) {
-            type = type.next()
-            seen += type
-        }
-        assertThat(seen).containsExactly(SetType.WARMUP, SetType.DROP, SetType.FAILURE, SetType.NORMAL).inOrder()
-    }
-
     /**
      * 횟수 운동에는 중량 칸이 없다. 예전에 +10kg 로 기록한 풀업이 "횟수" 운동이 된 뒤에도
      * 10kg 가 복사되면, 보이지도 지워지지도 않는 값이 볼륨에 들어간다.

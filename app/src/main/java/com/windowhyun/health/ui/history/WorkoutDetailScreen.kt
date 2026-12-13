@@ -170,7 +170,7 @@ fun WorkoutDetailScreen(
                                 // 이미 끝난 기록이라 완료 버튼도, 완료 색칠도 없다.
                                 showComplete = false,
                                 onToggleCompleted = { _, _, _ -> },
-                                onCycleSetType = { viewModel.cycleSetType(set) },
+                                onSetTypeChange = { type -> viewModel.setSetType(set, type) },
                                 onRemove = { viewModel.deleteSet(set.id) },
                                 modifier = Modifier.padding(vertical = 3.dp),
                             )

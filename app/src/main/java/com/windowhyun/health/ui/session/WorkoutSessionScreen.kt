@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.windowhyun.health.core.model.ExerciseTrackingType
+import com.windowhyun.health.core.model.SetType
 import com.windowhyun.health.core.model.WeightUnit
 import com.windowhyun.health.core.util.formatDuration
 import com.windowhyun.health.core.util.formatVolume
@@ -174,7 +175,7 @@ fun WorkoutSessionScreen(
                     onToggleCompleted = { set, weightKg, reps, duration ->
                         viewModel.toggleSetCompleted(set, weightKg, reps, duration, record.restSeconds)
                     },
-                    onCycleSetType = viewModel::cycleSetType,
+                    onSetTypeChange = viewModel::setSetType,
                     onAddSet = { viewModel.addSet(record.id) },
                     onRemoveSet = viewModel::removeSet,
                     onRemoveExercise = {
@@ -329,7 +330,7 @@ private fun ExerciseBlock(
     defaultRestSeconds: Int,
     onValuesChange: (WorkoutSet, Double, Int, Int) -> Unit,
     onToggleCompleted: (WorkoutSet, Double, Int, Int) -> Unit,
-    onCycleSetType: (WorkoutSet) -> Unit,
+    onSetTypeChange: (WorkoutSet, SetType) -> Unit,
     onAddSet: () -> Unit,
     onRemoveSet: (Long) -> Unit,
     onRemoveExercise: () -> Unit,
@@ -387,7 +388,7 @@ private fun ExerciseBlock(
 
         Spacer(Modifier.height(12.dp))
 
-        record.sets.forEach { set ->
+        record.sets.forEachIndexed { index, set ->
             SetRow(
                 set = set,
                 weightUnit = weightUnit,
@@ -398,8 +399,10 @@ private fun ExerciseBlock(
                 onToggleCompleted = { weightKg, reps, duration ->
                     onToggleCompleted(set, weightKg, reps, duration)
                 },
-                onCycleSetType = { onCycleSetType(set) },
+                onSetTypeChange = { type -> onSetTypeChange(set, type) },
                 onRemove = { onRemoveSet(set.id) },
+                // 같은 순서였던 지난번 세트. 빈 칸에 옅게 보여 준다.
+                previousSet = lastSets.getOrNull(index),
                 modifier = Modifier.padding(vertical = 3.dp),
             )
         }

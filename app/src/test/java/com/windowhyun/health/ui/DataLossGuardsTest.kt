@@ -130,12 +130,18 @@ class DataLossGuardsTest {
         }
     }
 
+    /** 세트 번호를 눌러 메뉴를 열고 "세트 삭제"를 고른다. */
+    private fun deleteFromMenu() {
+        compose.onNodeWithContentDescription("1번 세트, 본세트. 누르면 메뉴가 열립니다").performClick()
+        compose.onNodeWithText("세트 삭제").performClick()
+    }
+
     @Test
     fun `removing a completed set asks first and removes only after confirming`() {
         var removed = 0
         showSetRow(set(1, completed = true)) { removed++ }
 
-        compose.onNodeWithContentDescription("세트 삭제").performClick()
+        deleteFromMenu()
 
         compose.onNodeWithText("세트를 삭제할까요?").assertIsDisplayed()
         assertThat(removed).isEqualTo(0)
@@ -149,7 +155,7 @@ class DataLossGuardsTest {
         var removed = 0
         showSetRow(set(1, completed = true)) { removed++ }
 
-        compose.onNodeWithContentDescription("세트 삭제").performClick()
+        deleteFromMenu()
         compose.onNodeWithText("취소").performClick()
 
         assertThat(removed).isEqualTo(0)
@@ -160,7 +166,7 @@ class DataLossGuardsTest {
         var removed = 0
         showSetRow(set(1, completed = false)) { removed++ }
 
-        compose.onNodeWithContentDescription("세트 삭제").performClick()
+        deleteFromMenu()
 
         assertThat(removed).isEqualTo(1)
     }

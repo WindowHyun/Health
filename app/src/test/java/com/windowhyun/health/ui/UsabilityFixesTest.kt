@@ -168,11 +168,11 @@ class UsabilityFixesTest {
                     onValuesChange = { _, _, _ -> },
                     onToggleCompleted = { _, _, _ -> },
                     onRemove = { },
-                    onCycleSetType = { },
+                    onSetTypeChange = { },
                 )
             }
         }
 
-        compose.onNodeWithContentDescription("3번 세트, 워밍업. 누르면 종류가 바뀝니다").assertIsDisplayed()
+        compose.onNodeWithContentDescription("3번 세트, 워밍업. 누르면 메뉴가 열립니다").assertIsDisplayed()
     }
 }
