@@ -32,10 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
@@ -56,6 +53,9 @@ import com.windowhyun.health.BuildConfig
 import com.windowhyun.health.core.designsystem.theme.healthColors
 import com.windowhyun.health.domain.model.RunPoint
 import org.osmdroid.config.Configuration
+import org.osmdroid.events.MapListener
+import org.osmdroid.events.ScrollEvent
+import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.ITileSource
 import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.BoundingBox
@@ -83,6 +83,8 @@ import kotlin.math.hypot
  *   스크롤 목록 안에서 지도를 쓰면 세로로 밀어 넘기려던 손가락이 지도를 끌어서 목록이 안 넘어가기 때문이다.
  * @param description 화면 읽기 도구가 읽어 줄 설명. 지도는 그림이라 따로 알려 주지 않으면 비어 있다.
  * @param emptyTitle 경로가 하나도 없을 때 지도 대신 보여 줄 안내. 없으면 빈 지도를 그대로 둔다.
+ * @param viewport 보고 있던 자리(배율 · 중심 · 따라가기 멈춤). 지도가 화면에서 사라졌다 돌아와도 이어서 보려면
+ *   화면이 [rememberRunMapViewport] 로 들고 있다가 넘긴다. 안 주면 이 지도가 떠 있는 동안만 기억한다.
  */
 // 터치는 "손으로 지도를 옮겼다"는 것만 적고 지도에 그대로 넘긴다. 눌러서 하는 동작이 없다.
 @SuppressLint("ClickableViewAccessibility")
@@ -95,6 +97,7 @@ fun RunRouteMap(
     description: String? = null,
     emptyTitle: String? = null,
     emptyHint: String? = null,
+    viewport: RunMapViewport = remember { RunMapViewport() },
 ) {
     val context = LocalContext.current
     if (LocalInspectionMode.current) return
@@ -111,7 +114,8 @@ fun RunRouteMap(
     val interactive = onExpand == null
 
     // 그려 둔 내용과 지도 화면은 한 쌍이다. 지도 화면을 새로 만들면 그린 기록도 새로 시작한다.
-    val renderState = remember(interactive) { RouteRenderState() }
+    // 배율을 이미 정해 둔 적이 있으면(숫자 화면에 갔다 돌아온 경우) 처음 배율로 되돌리지 않는다.
+    val renderState = remember(interactive) { RouteRenderState(zoomApplied = viewport.hasZoom) }
 
     val mapView = remember(interactive) {
         initOsmdroid(context)
@@ -125,14 +129,28 @@ fun RunRouteMap(
             isTilesScaledToDpi = true
             overlayManager.tilesOverlay.setLoadingBackgroundColor(emptyTileColor)
             overlayManager.tilesOverlay.setLoadingLineColor(emptyTileColor)
+            // 보던 자리가 있으면 그 자리에서 다시 시작한다. 크기가 정해지기 전에 불러도 osmdroid 가 첫 배치 때 적용한다.
+            if (viewport.hasZoom) controller.setZoom(viewport.zoom)
+            if (viewport.hasCenter) controller.setCenter(GeoPoint(viewport.latitude, viewport.longitude))
+            addMapListener(object : MapListener {
+                override fun onScroll(event: ScrollEvent?): Boolean {
+                    writeTo(viewport)
+                    return false
+                }
+
+                override fun onZoom(event: ZoomEvent?): Boolean {
+                    writeTo(viewport)
+                    return false
+                }
+            })
             setOnTouchListener { _, event ->
                 // 살짝 눌렀을 뿐이면 따라가기를 멈추지 않는다. 손가락이 움직였거나 두 손가락을 댔을 때만.
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> renderState.rememberDown(event.x, event.y)
-                    MotionEvent.ACTION_POINTER_DOWN -> renderState.followPaused = true
+                    MotionEvent.ACTION_POINTER_DOWN -> viewport.followPaused = true
                     MotionEvent.ACTION_MOVE ->
                         if (renderState.movedBeyond(event.x, event.y, touchSlop.toFloat())) {
-                            renderState.followPaused = true
+                            viewport.followPaused = true
                         }
                 }
                 false
@@ -143,6 +161,8 @@ fun RunRouteMap(
     DisposableEffect(mapView) {
         mapView.onResume()
         onDispose {
+            // 마지막으로 보던 자리를 적어 둔다(손을 뗀 뒤 미끄러지던 움직임까지 담는다).
+            mapView.writeTo(viewport)
             mapView.onPause()
             mapView.onDetach()
         }
@@ -208,10 +228,11 @@ fun RunRouteMap(
                         // 배율은 처음 한 번만 맞춘다. 그 뒤로는 손으로 바꾼 배율을 그대로 둔다.
                         if (!renderState.zoomApplied) {
                             view.controller.setZoom(RUNNING_ZOOM)
+                            viewport.zoom = RUNNING_ZOOM
                             renderState.zoomApplied = true
                         }
                         // 손으로 옮긴 뒤에는 "현재 위치" 버튼을 누를 때까지 그 자리를 보게 둔다.
-                        if (!renderState.followPaused) {
+                        if (!viewport.followPaused) {
                             val last = route.last()
                             view.controller.setCenter(GeoPoint(last.latitude, last.longitude))
                         }
@@ -236,10 +257,10 @@ fun RunRouteMap(
             ExpandCover(description = description, onExpand = onExpand)
         }
 
-        if (followLatest && interactive && renderState.followPaused && route.isNotEmpty()) {
+        if (followLatest && interactive && viewport.followPaused && route.isNotEmpty()) {
             FilledIconButton(
                 onClick = {
-                    renderState.followPaused = false
+                    viewport.followPaused = false
                     route.lastOrNull()?.let { mapView.controller.animateTo(GeoPoint(it.latitude, it.longitude)) }
                 },
                 modifier = Modifier
@@ -372,13 +393,9 @@ private data class RouteRenderKey(
     val dark: Boolean,
 )
 
-private class RouteRenderState {
+private class RouteRenderState(var zoomApplied: Boolean = false) {
     var key: RouteRenderKey? = null
-    var zoomApplied = false
     var dark: Boolean? = null
-
-    /** 손으로 지도를 옮겨서 현재 위치 따라가기를 멈춘 상태. "현재 위치" 버튼을 눌러야 풀린다. */
-    var followPaused by mutableStateOf(false)
 
     private var downX = 0f
     private var downY = 0f
@@ -389,6 +406,19 @@ private class RouteRenderState {
     }
 
     fun movedBeyond(x: Float, y: Float, slop: Float): Boolean = hypot(x - downX, y - downY) > slop
+}
+
+/**
+ * 지금 보고 있는 자리를 [viewport] 에 적어 둔다. 지도 크기가 정해지기 전의 중심은 엉뚱한 값이라 건너뛴다.
+ * 배율은 크기와 상관없이 믿을 수 있다.
+ */
+private fun MapView.writeTo(viewport: RunMapViewport) {
+    viewport.zoom = zoomLevelDouble
+    if (width > 0 && height > 0) {
+        val center = mapCenter
+        viewport.latitude = center.latitude
+        viewport.longitude = center.longitude
+    }
 }
 
 private fun routeLine(view: MapView, points: List<GeoPoint>, color: Int, widthPx: Float): Polyline =

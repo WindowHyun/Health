@@ -80,6 +80,8 @@ fun RunActiveScreen(
 
     // 기본은 큰 숫자 화면. 지도는 필요할 때만 한 번 눌러서 본다.
     var showMap by remember { mutableStateOf(false) }
+    // 지도는 숫자 화면으로 가면 사라진다. 돌아왔을 때 보던 배율과 자리를 이어 가도록 여기서 들고 있는다.
+    val mapViewport = rememberRunMapViewport()
 
     // 달리는 동안에는 화면이 꺼지지 않도록 한다.
     val view = LocalView.current
@@ -149,7 +151,7 @@ fun RunActiveScreen(
                     .fillMaxWidth(),
             ) {
                 if (showMap) {
-                    MapPane(state = state, modifier = Modifier.weight(1f))
+                    MapPane(state = state, viewport = mapViewport, modifier = Modifier.weight(1f))
                 } else {
                     MetricsPane(
                         state = state,
@@ -368,7 +370,7 @@ private fun MetricsPane(state: RunActiveUiState, modifier: Modifier = Modifier) 
  * 시간은 걸음 수와 상관없이 늘 보이게 한다.
  */
 @Composable
-private fun MapPane(state: RunActiveUiState, modifier: Modifier = Modifier) {
+private fun MapPane(state: RunActiveUiState, viewport: RunMapViewport, modifier: Modifier = Modifier) {
     val tracking = state.tracking
     val unit = state.settings.distanceUnit
     Column(modifier = modifier.fillMaxWidth()) {
@@ -378,6 +380,7 @@ private fun MapPane(state: RunActiveUiState, modifier: Modifier = Modifier) {
             description = "러닝 경로 지도",
             emptyTitle = "GPS 신호를 찾는 중입니다",
             emptyHint = "탁 트인 곳에서는 더 빨리 잡힙니다.",
+            viewport = viewport,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
