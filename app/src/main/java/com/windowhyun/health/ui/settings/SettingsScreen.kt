@@ -80,7 +80,7 @@ fun SettingsScreen(
 
             item {
                 StepperRow(
-                    title = "기본 휴식시간",
+                    title = "기본 휴식 시간",
                     value = "${settings.defaultRestSeconds}초",
                     onMinus = { viewModel.setDefaultRestSeconds(settings.defaultRestSeconds - 15) },
                     onPlus = { viewModel.setDefaultRestSeconds(settings.defaultRestSeconds + 15) },
@@ -274,6 +274,7 @@ private fun DataSection(viewModel: BackupViewModel) {
             message = "복원하면 이 기기에 있는 운동·러닝·루틴 기록이 모두 지워지고 " +
                 "백업 파일의 내용으로 바뀝니다. 되돌릴 수 없습니다.",
             confirmLabel = "복원",
+            destructive = true,
             onConfirm = {
                 pendingRestoreUri = null
                 viewModel.restoreBackup(uri)

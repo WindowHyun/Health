@@ -14,20 +14,22 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.StatusStrip
 import com.windowhyun.health.ui.components.SectionLabel
 import com.windowhyun.health.ui.components.HealthOutlinedButton
-import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.Hairline
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,7 +48,12 @@ import kotlinx.coroutines.flow.collectLatest
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** 헬스 탭: 루틴 목록. 여기서 바로 운동을 시작할 수 있다. */
+/**
+ * 헬스 탭: 루틴 목록. 여기서 바로 운동을 시작할 수 있다.
+ *
+ * 라임은 "지금 진행 중인 운동" 띠에만 쓴다. 시작 버튼이 모두 라임이면 어느 것이 중요한지 알 수 없고,
+ * 진행 중인 운동이 있을 때는 새로 시작하는 버튼이 전부 막혀 있어서 그 이유를 한 줄로 알려 준다.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoutineListScreen(
@@ -59,7 +66,7 @@ fun RoutineListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var routineToDelete by remember { mutableStateOf<Routine?>(null) }
     var showTemplateSheet by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.startedWorkoutId.collectLatest { onStartWorkout(it) }
@@ -68,26 +75,35 @@ fun RoutineListScreen(
     LaunchedEffect(Unit) {
         templateViewModel.applied.collectLatest { result ->
             showTemplateSheet = false
-            val message = if (result.createdRoutineNames.isEmpty()) {
-                "루틴을 만들지 못했습니다. 종목이 먼저 있어야 합니다."
+            if (result.createdRoutineNames.isEmpty()) {
+                snackbarHostState.showSnackbar("루틴을 만들지 못했습니다. 종목이 먼저 있어야 합니다.")
             } else {
-                "'${result.template.title}' 추가됨 · ${result.createdRoutineNames.joinToString(", ")}" +
+                val message = "'${result.template.title}' 추가됨 · ${result.createdRoutineNames.joinToString(", ")}" +
                     if (result.missingExerciseNames.isNotEmpty()) {
                         " (없는 종목 ${result.missingExerciseNames.size}개 제외)"
                     } else {
                         ""
                     }
+                // 한 번 눌러 루틴이 여러 개 생기므로, 잘못 눌렀을 때 한 번에 되돌릴 수 있게 한다.
+                val outcome = snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = "실행 취소",
+                    duration = SnackbarDuration.Long,
+                )
+                if (outcome == SnackbarResult.ActionPerformed) templateViewModel.undo(result)
             }
-            snackbarHostState.showSnackbar(message)
         }
     }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("헬스") }) },
-        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
+            // 라임은 진행 중인 운동 띠가 쓴다. 둘이 나란히 라임이면 어느 쪽이 지금 할 일인지 흐려진다.
             ExtendedFloatingActionButton(
                 onClick = onCreateRoutine,
+                containerColor = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text("루틴 만들기") },
             )
@@ -105,33 +121,39 @@ fun RoutineListScreen(
                         label = "진행 중인 운동",
                         title = state.activeWorkout?.displayName.orEmpty(),
                         action = "이어하기",
-                        onClick = { viewModel.startWorkout(null) },
-                        modifier = Modifier.padding(bottom = 12.dp),
+                        onClick = viewModel::resumeWorkout,
+                    )
+                }
+                item {
+                    Text(
+                        text = "진행 중인 운동을 끝내야 새 운동을 시작할 수 있습니다.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
                     )
                 }
             }
 
             item {
-                HealthButton(
-                    onClick = { viewModel.startWorkout(null) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp),
-                ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Text("루틴 없이 바로 시작")
-                }
-            }
-
-            item {
-                HealthOutlinedButton(
-                    onClick = { showTemplateSheet = true },
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 28.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Icon(Icons.Filled.Star, contentDescription = null)
-                    Text("유명한 루틴 템플릿에서 추가")
+                    // 진행 중인 운동이 있으면 "새로 시작"은 할 수 없다. 눌러도 이어하기가 되는 버튼은 두지 않는다.
+                    if (state.activeWorkout == null) {
+                        HealthOutlinedButton(
+                            onClick = { viewModel.startWorkout(null) },
+                            compact = true,
+                            modifier = Modifier.weight(1f),
+                        ) { Text("루틴 없이 시작") }
+                    }
+                    HealthOutlinedButton(
+                        onClick = { showTemplateSheet = true },
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                    ) { Text("템플릿에서 추가") }
                 }
             }
 
@@ -143,7 +165,7 @@ fun RoutineListScreen(
                 item {
                     EmptyMessage(
                         title = "루틴이 없습니다",
-                        description = "상체 / 하체 / 전신처럼 자주 하는 운동 묶음을 만들어 두면\n운동 시작이 한 번의 터치로 끝납니다.",
+                        description = "상체 · 하체 · 전신처럼 자주 하는 운동 묶음을 만들어 두면 운동 시작이 한 번의 터치로 끝납니다.",
                     )
                 }
             }
@@ -169,9 +191,10 @@ fun RoutineListScreen(
 
     routineToDelete?.let { routine ->
         ConfirmDialog(
-            title = "루틴 삭제",
-            message = "'${routine.name}' 루틴을 삭제할까요? 이미 저장된 운동 기록은 남습니다.",
+            title = "루틴을 삭제할까요?",
+            message = "'${routine.name}' 루틴이 삭제됩니다. 이미 저장된 운동 기록은 남습니다.",
             confirmLabel = "삭제",
+            destructive = true,
             onConfirm = {
                 viewModel.deleteRoutine(routine.id)
                 routineToDelete = null
@@ -203,7 +226,7 @@ private fun RoutineCard(
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Text(
-                        text = "운동 ${routine.exerciseCount}개 · ${routine.totalSets}세트",
+                        text = "종목 ${routine.exerciseCount}개 · ${routine.totalSets}세트",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

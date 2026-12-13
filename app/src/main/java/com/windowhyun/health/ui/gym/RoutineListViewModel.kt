@@ -38,6 +38,12 @@ class RoutineListViewModel @Inject constructor(
         RoutineListUiState(routines = routines, activeWorkout = active, loading = false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RoutineListUiState())
 
+    /** 진행 중인 운동으로 돌아간다. 진행 중인 운동이 없으면 아무것도 하지 않는다. */
+    fun resumeWorkout() {
+        val activeId = uiState.value.activeWorkout?.id ?: return
+        viewModelScope.launch { _startedWorkoutId.emit(activeId) }
+    }
+
     fun startWorkout(routineId: Long?) {
         viewModelScope.launch {
             val activeId = uiState.value.activeWorkout?.id

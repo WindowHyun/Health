@@ -257,6 +257,7 @@ fun SetRow(
             title = "세트를 삭제할까요?",
             message = "${set.setNumber}번 세트의 기록이 사라지고 되돌릴 수 없습니다.",
             confirmLabel = "삭제",
+            destructive = true,
             onConfirm = {
                 confirmRemove = false
                 onRemove()

@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.Hairline
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 
 /**
@@ -73,7 +75,7 @@ private fun TemplateCard(template: RoutineTemplates.Template, onClick: () -> Uni
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .clickable(onClickLabel = "이 템플릿으로 루틴 만들기", role = Role.Button, onClick = onClick)
                 .padding(vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -91,7 +93,13 @@ private fun TemplateCard(template: RoutineTemplates.Template, onClick: () -> Uni
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
-            Text("→", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // 장식이다. 화면 읽기 도구가 "오른쪽 화살표"라고 읽지 않게 숨긴다.
+            Text(
+                text = "→",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
         }
     }
 }

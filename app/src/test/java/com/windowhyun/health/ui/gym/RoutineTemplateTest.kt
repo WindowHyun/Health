@@ -117,6 +117,53 @@ class RoutineTemplateTest {
         }
     }
 
+    /** 결과에 만든 루틴의 id 가 들어 있어야 "실행 취소"가 그것만 지울 수 있다. */
+    @Test
+    fun `the result lists the ids of the routines it created`() = runTest(dispatcher) {
+        val template = RoutineTemplates.all.first { it.id == "ppl" }
+
+        viewModel.applyTemplate(template)
+        val result = viewModel.applied.first()
+
+        val saved = routines.observeRoutines().first()
+        assertThat(result.createdRoutineIds).containsExactlyElementsIn(saved.map { it.id })
+        assertThat(result.createdRoutineIds).hasSize(result.createdRoutineNames.size)
+    }
+
+    /** 템플릿 하나가 루틴 여러 개를 만들므로, 취소하면 그 루틴들이 한꺼번에 사라진다. */
+    @Test
+    fun `undoing a template removes the routines it created`() = runTest(dispatcher) {
+        val template = RoutineTemplates.all.first { it.id == "ppl" }
+        viewModel.applyTemplate(template)
+        val result = viewModel.applied.first()
+        assertThat(routines.observeRoutines().first()).hasSize(3)
+
+        viewModel.undo(result)
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(routines.observeRoutines().first()).isEmpty()
+    }
+
+    /** 취소는 방금 만든 것만 지운다. 원래 있던 루틴은 그대로다. */
+    @Test
+    fun `undoing a template keeps the routines that were already there`() = runTest(dispatcher) {
+        val bench = exercises.observeExercises().first().first { it.name == "벤치프레스" }
+        val mine = routines.saveRoutine(
+            com.windowhyun.health.domain.model.Routine(
+                name = "내 루틴",
+                items = listOf(com.windowhyun.health.domain.model.RoutineItem(exercise = bench, orderIndex = 0, defaultSets = 3)),
+            ),
+        )
+        val template = RoutineTemplates.all.first { it.id == "ppl" }
+        viewModel.applyTemplate(template)
+        val result = viewModel.applied.first()
+
+        viewModel.undo(result)
+        dispatcher.scheduler.advanceUntilIdle()
+
+        assertThat(routines.observeRoutines().first().map { it.id }).containsExactly(mine)
+    }
+
     /** 종목을 지운 뒤 적용해도, 남은 종목으로는 루틴이 만들어지고 지운 것은 빠졌다고 알려 준다. */
     @Test
     fun `skips a deleted exercise but keeps the rest of the day`() = runTest(dispatcher) {

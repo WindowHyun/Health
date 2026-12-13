@@ -275,8 +275,8 @@ fun WorkoutSessionScreen(
             // 고른 뒤에도 시트를 닫지 않는다. 여러 종목을 연달아 담을 수 있다(완료 버튼으로 닫는다).
             onPick = { viewModel.addExercise(it.id) },
             onCreate = { name, category, bodyPart, trackingType ->
+                // 만들어 담은 뒤에도 시트를 닫지 않는다. 이어서 다른 종목을 더 담을 수 있다.
                 viewModel.createAndAddExercise(name, category, bodyPart, trackingType)
-                showPicker = false
             },
             onDismiss = { showPicker = false },
             manager = viewModel.exerciseManager,
@@ -319,6 +319,7 @@ fun WorkoutSessionScreen(
             message = "'${record.exercise.name}'에 완료한 세트 ${record.completedSets.size}개가 있습니다. " +
                 "빼면 이 기록도 함께 사라지고 되돌릴 수 없습니다.",
             confirmLabel = "빼기",
+            destructive = true,
             onConfirm = {
                 exerciseToRemove = null
                 viewModel.removeExercise(record.id)
@@ -332,6 +333,7 @@ fun WorkoutSessionScreen(
             title = "기록을 버릴까요?",
             message = "이번 운동의 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.",
             confirmLabel = "버리기",
+            destructive = true,
             onConfirm = {
                 showDiscardDialog = false
                 viewModel.discardWorkout()

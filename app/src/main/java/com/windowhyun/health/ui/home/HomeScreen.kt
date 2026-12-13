@@ -341,7 +341,7 @@ private fun TodayRoutine(routine: Routine, enabled: Boolean, onStart: () -> Unit
         Spacer(Modifier.height(4.dp))
         Text(routine.name, style = MaterialTheme.typography.headlineMedium, color = colors.onPanel)
         Text(
-            text = "운동 ${routine.exerciseCount}개 · ${routine.totalSets}세트",
+            text = "종목 ${routine.exerciseCount}개 · ${routine.totalSets}세트",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onPanel.copy(alpha = 0.7f),
         )

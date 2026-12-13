@@ -13,9 +13,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -38,7 +40,10 @@ import com.windowhyun.health.core.model.ExerciseTrackingType
 import com.windowhyun.health.domain.model.Exercise
 
 /**
- * 운동 종목 선택 시트. 부위 필터 + 검색 + 새 종목 추가를 한 화면에서 처리한다.
+ * 종목 선택 시트. 부위 필터 + 검색 + 새 종목 추가를 한 화면에서 처리한다.
+ *
+ * 종목은 "벤치프레스"처럼 하나의 동작이고, 운동은 그 종목들을 하는 한 번의 시간이다.
+ * 화면에서도 둘을 섞어 쓰지 않는다(여기는 모두 "종목").
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,10 +88,10 @@ fun ExercisePickerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("운동 추가", style = MaterialTheme.typography.headlineSmall)
+                    Text("종목 추가", style = MaterialTheme.typography.headlineSmall)
                     if (addedCounts.isNotEmpty()) {
                         Text(
-                            text = "${addedCounts.values.sum()}개 담음 · 계속 골라서 더 담을 수 있어요",
+                            text = "${addedCounts.values.sum()}개 담음 · 계속 골라서 더 담을 수 있습니다",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -98,8 +103,18 @@ fun ExercisePickerSheet(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("운동 검색") },
+                label = { Text("종목 검색") },
                 singleLine = true,
+                // 입력한 글자를 한 번에 지울 수 있게 한다(부위 필터와 함께 쓰다 목록이 비면 원인을 찾기 쉽다).
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = "검색어 지우기")
+                        }
+                    }
+                } else {
+                    null
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -125,7 +140,7 @@ fun ExercisePickerSheet(
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        label = { Text("새 운동 이름") },
+                        label = { Text("새 종목 이름") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -149,7 +164,7 @@ fun ExercisePickerSheet(
                             )
                         }
                     }
-                    // 플랭크·월싯 같은 시간 운동, 맨몸 운동을 직접 만들 수 있게 한다.
+                    // 플랭크·월싯 같은 시간 종목, 맨몸 종목을 직접 만들 수 있게 한다.
                     Text("기록 방식", style = MaterialTheme.typography.labelLarge)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(ExerciseTrackingType.entries) { type ->
@@ -166,17 +181,20 @@ fun ExercisePickerSheet(
                                 onCreate(newName, newCategory, newBodyPart, newTrackingType)
                                 newName = ""
                                 creating = false
+                                // 방금 만든 종목이 목록에서 걸러져 안 보이지 않게 필터를 푼다.
+                                query = ""
+                                bodyPartFilter = null
                             },
                             enabled = newName.isNotBlank(),
                             compact = true,
-                        ) { Text("추가하고 넣기") }
+                        ) { Text("만들고 담기") }
                         TextButton(onClick = { creating = false }) { Text("취소") }
                     }
                 }
             } else {
                 TextButton(onClick = { creating = true }) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text("목록에 없는 운동 직접 추가", modifier = Modifier.padding(start = 4.dp))
+                    Text("목록에 없는 종목 직접 추가", modifier = Modifier.padding(start = 4.dp))
                 }
             }
 

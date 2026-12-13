@@ -201,6 +201,7 @@ fun RunDetailScreen(
             title = "기록을 삭제할까요?",
             message = "이 러닝 기록이 모두 삭제됩니다. 되돌릴 수 없습니다.",
             confirmLabel = "삭제",
+            destructive = true,
             onConfirm = {
                 showDeleteDialog = false
                 viewModel.delete()
