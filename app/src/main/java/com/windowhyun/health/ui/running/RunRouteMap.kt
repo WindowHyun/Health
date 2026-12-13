@@ -8,7 +8,19 @@ import android.graphics.Paint
 import android.graphics.Point
 import android.os.SystemClock
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -75,6 +87,8 @@ fun RunRouteMap(
             overlayManager.tilesOverlay.setLoadingLineColor(emptyTileColor)
             setOnTouchListener { _, _ ->
                 renderState.lastTouchAt = SystemClock.elapsedRealtime()
+                // 손으로 지도를 만지면 "현재 위치" 버튼을 누를 때까지 자동으로 끌고 가지 않는다.
+                renderState.followPaused = true
                 false
             }
         }
@@ -88,9 +102,10 @@ fun RunRouteMap(
         }
     }
 
+    Box(modifier = modifier) {
     AndroidView(
         factory = { mapView },
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         update = update@{ view ->
             // update 는 이 화면이 다시 그려질 때마다 불린다(기록 중에는 1초마다).
             // 경로가 그대로면 선을 다시 만들 것도, 지도를 다시 맞출 것도 없다. 매번 하면 점이 늘수록
@@ -154,7 +169,7 @@ fun RunRouteMap(
                         renderState.zoomApplied = true
                     }
                     // 방금 지도를 만졌으면 그 자리를 보게 둔다. 손을 뗀 지 조금 지나면 다시 따라간다.
-                    if (!renderState.touchedRecently()) {
+                    if (!renderState.followPaused) {
                         val last = route.last()
                         view.controller.setCenter(GeoPoint(last.latitude, last.longitude))
                     }
@@ -170,6 +185,18 @@ fun RunRouteMap(
             view.invalidate()
         },
     )
+    if (followLatest && renderState.followPaused && route.isNotEmpty()) {
+        SmallFloatingActionButton(
+            onClick = {
+                renderState.followPaused = false
+                route.lastOrNull()?.let { mapView.controller.animateTo(GeoPoint(it.latitude, it.longitude)) }
+            },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(12.dp),
+        ) { Icon(Icons.Filled.MyLocation, contentDescription = "현재 위치로") }
+    }
+    }
 }
 
 /** 지금 지도에 그려 둔 내용. 같으면 다시 그리지 않는다. 경로는 뒤에만 붙으므로 개수와 끝 점으로 가린다. */
@@ -186,6 +213,7 @@ private data class RouteRenderKey(
 private class RouteRenderState {
     var key: RouteRenderKey? = null
     var zoomApplied = false
+    var followPaused by mutableStateOf(false)
     var dark: Boolean? = null
 
     /** 마지막으로 지도를 만진 시각(기기가 켜진 뒤 흐른 밀리초). 만진 적이 없으면 null. */

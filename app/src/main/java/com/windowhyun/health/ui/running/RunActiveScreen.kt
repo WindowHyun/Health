@@ -314,7 +314,7 @@ private fun MapPane(state: RunActiveUiState, modifier: Modifier = Modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 16.dp),
         ) {
             MetricColumn(
                 label = "거리",
@@ -373,7 +373,7 @@ private fun MetricColumn(label: String, value: String, modifier: Modifier = Modi
         // 글자 크기도 이 칸 너비에 맞춰 줄인다.
         Text(
             text = value,
-            style = LargeMetricTextStyle.copy(fontSize = 24.sp, lineHeight = 28.sp),
+            style = LargeMetricTextStyle.copy(fontSize = 28.sp, lineHeight = 32.sp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
