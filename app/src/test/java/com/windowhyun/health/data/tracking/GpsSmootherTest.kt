@@ -62,13 +62,19 @@ class GpsSmootherTest {
     fun `jitter around a fixed spot is flattened`() {
         val smoother = GpsSmoother()
         val random = Random(5)
-        var maxDrift = 0.0
+        val raw = mutableListOf<Double>()
+        val smoothed = mutableListOf<Double>()
         for (t in 0..120) {
-            val out = smoother.smooth(sample(random.nextDouble(-6.0, 6.0), t.toLong(), accuracy = 6f))
-            if (t > 20) maxDrift = maxOf(maxDrift, Math.abs(metersNorth(out.latitude)))
+            val measured = random.nextDouble(-6.0, 6.0)
+            val out = smoother.smooth(sample(measured, t.toLong(), accuracy = 6f))
+            if (t > 20) {
+                raw += measured
+                smoothed += metersNorth(out.latitude)
+            }
         }
-        // 측정값은 ±6m 로 흔들리지만 다듬은 위치는 훨씬 덜 흔들린다.
-        assertThat(maxDrift).isLessThan(3.5)
+        fun rms(values: List<Double>) = Math.sqrt(values.sumOf { it * it } / values.size)
+        // 측정값은 ±6m 로 흔들린다. 다듬은 위치가 흔들리는 정도(제곱평균)는 그보다 확실히 작다.
+        assertThat(rms(smoothed)).isLessThan(rms(raw) * 0.7)
     }
 
     @Test
