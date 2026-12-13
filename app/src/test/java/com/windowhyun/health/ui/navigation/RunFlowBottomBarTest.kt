@@ -209,7 +209,7 @@ class RunFlowBottomBarTest {
             compose.onNodeWithText("지도").performClick()
             compose.waitForIdle()
             if (closeMapBeforeFinish) {
-                compose.onNodeWithText("기록").performClick()
+                compose.onNodeWithText("숫자").performClick()
                 compose.waitForIdle()
             }
         }

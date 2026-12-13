@@ -92,7 +92,7 @@ class RunActiveMapToggleTest {
         compose.waitForIdle()
         compose.onNodeWithText("일시정지").assertIsDisplayed()
 
-        compose.onNodeWithText("기록").performClick()
+        compose.onNodeWithText("숫자").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("일시정지").assertIsDisplayed()
         val after = compose.onNodeWithText("일시정지").getUnclippedBoundsInRoot()

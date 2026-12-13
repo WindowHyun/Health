@@ -159,7 +159,7 @@ fun RunSummaryScreen(
                 SectionLabel("이동 경로")
             }
             item {
-                RunRouteSection(run = run ?: return@item)
+                RunRouteSection(run = run ?: return@item, distanceUnit = state.settings.distanceUnit)
             }
 
             if (!run?.laps.isNullOrEmpty()) {

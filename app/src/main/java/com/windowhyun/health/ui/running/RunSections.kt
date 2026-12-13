@@ -8,18 +8,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.windowhyun.health.core.designsystem.theme.healthColors
 import com.windowhyun.health.core.model.DistanceUnit
 import com.windowhyun.health.core.util.formatDistance
@@ -28,6 +41,7 @@ import com.windowhyun.health.core.util.formatDuration
 import com.windowhyun.health.core.util.formatPace
 import com.windowhyun.health.domain.model.Run
 import com.windowhyun.health.domain.model.RunLap
+import com.windowhyun.health.domain.model.RunPoint
 import com.windowhyun.health.ui.components.MetricValue
 import com.windowhyun.health.ui.components.StatCard
 import java.util.Locale
@@ -119,25 +133,93 @@ internal fun runGoalText(run: Run, distanceUnit: DistanceUnit): String? {
     }
 }
 
-/** 지도와, 타일을 못 받았을 때의 안내 문구. */
+/**
+ * 지도와, 타일을 못 받았을 때의 안내 문구.
+ *
+ * 이 지도는 미리보기다. 긴 화면 안에서 지도가 손가락을 받으면 세로로 밀어 넘기려던 손이 지도를 끌어서
+ * 화면이 안 넘어가므로, 지도 위에서는 넘기기만 되고 탭하면 크게 열어서 옮기고 확대할 수 있다.
+ * 경로가 없는 러닝(위치를 못 받은 러닝)은 빈 세계 지도 대신 이유를 적는다.
+ */
 @Composable
-fun RunRouteSection(run: Run, modifier: Modifier = Modifier) {
+fun RunRouteSection(run: Run, distanceUnit: DistanceUnit, modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val description = "이동 경로 지도, 총 ${formatDistance(run.distanceMeters, distanceUnit)}"
+
     Column(modifier = modifier) {
-        RunRouteMap(
-            route = run.route,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(280.dp)
-                .clip(MaterialTheme.shapes.small),
-        )
-        val tileStatus by rememberMapTileStatus(hasRoute = run.route.isNotEmpty())
-        tileStatus?.let { message ->
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
+        if (run.route.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.small)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(20.dp),
+            ) {
+                Text(
+                    text = "기록된 경로가 없습니다",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = "이 러닝에는 위치가 기록되지 않았습니다.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        } else {
+            RunRouteMap(
+                route = run.route,
+                onExpand = { expanded = true },
+                description = description,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(280.dp)
+                    .clip(MaterialTheme.shapes.small),
             )
+            val tileStatus by rememberMapTileStatus(hasRoute = true)
+            tileStatus?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+
+    if (expanded) {
+        RouteMapDialog(route = run.route, description = description, onDismiss = { expanded = false })
+    }
+}
+
+/** 경로를 화면 가득 보여 주는 창. 여기서는 손으로 옮기고 확대할 수 있다. 뒤로 가기로도 닫힌다. */
+@Composable
+private fun RouteMapDialog(route: List<RunPoint>, description: String, onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                RunRouteMap(
+                    route = route,
+                    description = description,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                FilledIconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    Icon(Icons.Filled.Close, contentDescription = "지도 닫기")
+                }
+            }
         }
     }
 }

@@ -123,7 +123,7 @@ fun RunDetailScreen(
                 SectionLabel("이동 경로")
             }
             item {
-                RunRouteSection(run = run)
+                RunRouteSection(run = run, distanceUnit = state.settings.distanceUnit)
             }
 
             if (run.laps.isNotEmpty()) {
