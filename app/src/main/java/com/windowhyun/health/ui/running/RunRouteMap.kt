@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Point
 import android.os.SystemClock
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -19,7 +20,8 @@ import androidx.compose.material3.MaterialTheme
 import com.windowhyun.health.BuildConfig
 import com.windowhyun.health.domain.model.RunPoint
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.ITileSource
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
@@ -57,12 +59,14 @@ fun RunRouteMap(
     // "고장난 화면"처럼 보이므로 앱 배경색으로 바꾼다.
     val emptyTileColor = MaterialTheme.colorScheme.surfaceVariant.toArgb()
 
+    val dark = isSystemInDarkTheme()
     val renderState = remember { RouteRenderState() }
 
     val mapView = remember {
         initOsmdroid(context)
         MapView(context).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
+            setTileSource(cartoTiles(dark))
+            renderState.dark = dark
             setMultiTouchControls(true)
             setUseDataConnection(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
@@ -91,19 +95,40 @@ fun RunRouteMap(
             // update 는 이 화면이 다시 그려질 때마다 불린다(기록 중에는 1초마다).
             // 경로가 그대로면 선을 다시 만들 것도, 지도를 다시 맞출 것도 없다. 매번 하면 점이 늘수록
             // 무거워지고, 손으로 옮기거나 확대한 지도가 1초 만에 되돌아간다.
-            val key = RouteRenderKey(route.size, route.lastOrNull(), followLatest, lineColor, startColor, endColor)
+            val key = RouteRenderKey(route.size, route.lastOrNull(), followLatest, lineColor, startColor, endColor, dark)
             if (key == renderState.key) return@update
             renderState.key = key
 
+            // 타일 공급원은 테마가 바뀐 때만 바꾼다(바꾸면 받아 둔 화면이 비워진다).
+            if (renderState.dark != dark) {
+                view.setTileSource(cartoTiles(dark))
+                renderState.dark = dark
+            }
             view.overlays.clear()
 
             val displayed = route.downsample()
             displayed.toSegments().forEach { segment ->
                 if (segment.size < 2) return@forEach
+                val points = segment.map { GeoPoint(it.latitude, it.longitude) }
+                // 아래에 굵은 흰 선(테두리)을 먼저 깔아 지도 위에서 경로가 또렷하게 보이게 한다.
+                view.overlays.add(
+                    Polyline(view).apply {
+                        setPoints(points)
+                        outlinePaint.color = if (dark) Color.BLACK else Color.WHITE
+                        outlinePaint.strokeWidth = 20f
+                        outlinePaint.strokeCap = Paint.Cap.ROUND
+                        outlinePaint.strokeJoin = Paint.Join.ROUND
+                        outlinePaint.isAntiAlias = true
+                        setOnClickListener { _, _, _ -> false }
+                        infoWindow = null
+                    },
+                )
                 val polyline = Polyline(view).apply {
-                    setPoints(segment.map { GeoPoint(it.latitude, it.longitude) })
+                    setPoints(points)
                     outlinePaint.color = lineColor
                     outlinePaint.strokeWidth = 12f
+                    outlinePaint.strokeCap = Paint.Cap.ROUND
+                    outlinePaint.strokeJoin = Paint.Join.ROUND
                     outlinePaint.isAntiAlias = true
                     // 기본 동작은 탭하면 빈 말풍선(InfoWindow)을 띄운다.
                     // 보여 줄 내용이 없으므로 탭을 아예 무시한다.
@@ -155,11 +180,13 @@ private data class RouteRenderKey(
     val lineColor: Int,
     val startColor: Int,
     val endColor: Int,
+    val dark: Boolean,
 )
 
 private class RouteRenderState {
     var key: RouteRenderKey? = null
     var zoomApplied = false
+    var dark: Boolean? = null
 
     /** 마지막으로 지도를 만진 시각(기기가 켜진 뒤 흐른 밀리초). 만진 적이 없으면 null. */
     var lastTouchAt: Long? = null
@@ -284,6 +311,17 @@ private fun initOsmdroid(context: Context) {
         configuration.osmdroidBasePath = basePath.resolve("osmdroid")
         configuration.osmdroidTileCache = tileCache
     }
+}
+
+/**
+ * CARTO 베이스맵(OSM 데이터 기반). 기본 OSM 타일보다 색이 차분하고 글자가 깔끔하며 API 키가 필요 없다.
+ * 라이트는 Voyager, 다크 모드는 Dark Matter. 지도 아래 저작권 표기(© OpenStreetMap © CARTO)는 결과 화면의
+ * 안내 문구가 아니라 라이선스 조건이므로 앱의 오픈소스 고지에 함께 적는다.
+ */
+private fun cartoTiles(dark: Boolean): ITileSource {
+    val name = if (dark) "CartoDark" else "CartoVoyager"
+    val base = if (dark) "https://basemaps.cartocdn.com/dark_all/" else "https://basemaps.cartocdn.com/rastertiles/voyager/"
+    return XYTileSource(name, 0, 19, 256, ".png", arrayOf(base), "© OpenStreetMap contributors © CARTO")
 }
 
 private const val OSMDROID_PREFS = "osmdroid"

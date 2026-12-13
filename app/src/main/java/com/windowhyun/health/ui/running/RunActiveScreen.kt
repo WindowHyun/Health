@@ -32,10 +32,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,7 +73,7 @@ fun RunActiveScreen(
     val tracking = state.tracking
 
     // 기본은 큰 숫자 화면. 지도는 필요할 때만 한 번 눌러서 본다.
-    var showMap by rememberSaveable { mutableStateOf(false) }
+    var showMap by remember { mutableStateOf(false) }
 
     // 달리는 동안에는 화면이 꺼지지 않도록 한다.
     val view = LocalView.current
@@ -308,7 +308,8 @@ private fun MapPane(state: RunActiveUiState, modifier: Modifier = Modifier) {
             followLatest = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f)
+                .clip(MaterialTheme.shapes.medium),
         )
         Row(
             modifier = Modifier
