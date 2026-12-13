@@ -27,6 +27,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.components.keepSheetFromDragging
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -201,7 +202,8 @@ fun ExercisePickerSheet(
             Hairline()
 
             LazyColumn(
-                modifier = Modifier.heightIn(max = 360.dp),
+                // 맨 위에서 더 내려도 목록이 아니라 시트가 끌려 내려가지 않게 한다.
+                modifier = Modifier.heightIn(max = 360.dp).keepSheetFromDragging(),
             ) {
                 items(filtered, key = { it.id }) { exercise ->
                     Row(
