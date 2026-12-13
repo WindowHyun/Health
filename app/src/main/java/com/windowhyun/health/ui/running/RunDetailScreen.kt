@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.windowhyun.health.ui.healthconnect.HeartRateStats
 import com.windowhyun.health.ui.components.SectionLabel
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -117,6 +118,10 @@ fun RunDetailScreen(
 
             item {
                 RunStatGrid(run = run, distanceUnit = state.settings.distanceUnit)
+            }
+
+            state.heartRate?.let { heartRate ->
+                item { HeartRateStats(heartRate) }
             }
 
             item {

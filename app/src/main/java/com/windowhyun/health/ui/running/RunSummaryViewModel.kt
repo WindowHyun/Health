@@ -2,6 +2,7 @@ package com.windowhyun.health.ui.running
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.windowhyun.health.data.healthconnect.HealthConnectSync
 import com.windowhyun.health.data.tracking.RunTracker
 import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Run
@@ -38,6 +39,7 @@ class RunSummaryViewModel @Inject constructor(
     private val runRepository: RunRepository,
     private val runTracker: RunTracker,
     settingsRepository: SettingsRepository,
+    private val healthSync: HealthConnectSync? = null,
 ) : ViewModel() {
 
     private val loaded = MutableStateFlow(RunSummaryUiState())
@@ -77,6 +79,8 @@ class RunSummaryViewModel @Inject constructor(
         viewModelScope.launch {
             val run = loaded.value.run ?: return@launch
             runRepository.updateMemo(run.id, loaded.value.memo)
+            // 저장을 고른 러닝만 Health Connect 로 보낸다(삭제를 고르면 보내지 않는다).
+            healthSync?.syncRun(run)
             runTracker.reset()
             loaded.update { it.copy(closed = true) }
         }

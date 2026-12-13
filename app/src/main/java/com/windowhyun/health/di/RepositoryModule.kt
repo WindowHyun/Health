@@ -12,7 +12,9 @@ import com.windowhyun.health.domain.repository.SettingsRepository
 import com.windowhyun.health.domain.repository.WorkoutRepository
 import com.windowhyun.health.data.backup.BackupRepositoryImpl
 import com.windowhyun.health.data.backup.SafBackupFolder
+import com.windowhyun.health.data.healthconnect.HealthConnectRepositoryImpl
 import com.windowhyun.health.domain.repository.BackupFolder
+import com.windowhyun.health.domain.repository.HealthConnectRepository
 import com.windowhyun.health.domain.repository.BackupRepository
 import dagger.Binds
 import dagger.Module
@@ -52,4 +54,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBackupFolder(impl: SafBackupFolder): BackupFolder
+
+    @Binds
+    @Singleton
+    abstract fun bindHealthConnectRepository(impl: HealthConnectRepositoryImpl): HealthConnectRepository
 }

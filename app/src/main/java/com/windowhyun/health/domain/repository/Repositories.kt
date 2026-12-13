@@ -5,6 +5,8 @@ import com.windowhyun.health.core.model.PersonalRecord
 import com.windowhyun.health.core.model.SetType
 import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Exercise
+import com.windowhyun.health.domain.model.HealthConnectStatus
+import com.windowhyun.health.domain.model.HeartRateSummary
 import com.windowhyun.health.domain.model.ExerciseHistorySummary
 import com.windowhyun.health.domain.model.ExerciseSession
 import com.windowhyun.health.domain.model.Routine
@@ -199,6 +201,42 @@ interface RunRepository {
 
     /** 이번 러닝이 개인 기록을 갱신했는지 확인한다. */
     suspend fun comparePersonalBests(run: Run): RunPersonalBests
+}
+
+/**
+ * Health Connect(안드로이드 건강 데이터 저장소)와 주고받는 일.
+ *
+ * 이 앱의 기록이 원본이다. 여기서는 끝난 운동 · 러닝을 내보내고, 심박과 체중을 읽어 올 뿐이다.
+ * 같은 기록을 여러 번 보내도 한 건만 남는다(기록마다 고정된 ID 로 덮어쓴다).
+ * 모든 함수는 권한이 없거나 Health Connect 가 없으면 예외 대신 "아무것도 안 함"으로 돌아온다.
+ */
+interface HealthConnectRepository {
+    fun status(): HealthConnectStatus
+
+    /** 앱이 요청하는 권한 전부(Health Connect 의 권한 문자열). */
+    val permissions: Set<String>
+
+    /** 지금 허용된 권한. */
+    suspend fun grantedPermissions(): Set<String>
+
+    /** 쓰기 권한이 하나라도 있는가. 내보내기를 시도할 가치가 있는지 판단한다. */
+    suspend fun canWrite(): Boolean
+
+    /** 끝난 러닝을 내보낸다. 보냈으면 true. */
+    suspend fun writeRun(run: Run): Boolean
+
+    /** 끝난 헬스 운동을 내보낸다. 보냈으면 true. */
+    suspend fun writeWorkout(workout: Workout): Boolean
+
+    suspend fun deleteRun(runId: Long)
+
+    suspend fun deleteWorkout(workoutId: Long)
+
+    /** [startMillis] ~ [endMillis] 의 심박 요약. 권한이 없거나 심박 기록이 없으면 null. */
+    suspend fun heartRate(startMillis: Long, endMillis: Long): HeartRateSummary?
+
+    /** Health Connect 에 있는 가장 최근 체중(kg). 없으면 null. */
+    suspend fun latestWeightKg(): Double?
 }
 
 interface SettingsRepository {

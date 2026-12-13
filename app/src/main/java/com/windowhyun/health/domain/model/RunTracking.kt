@@ -49,6 +49,13 @@ data class LocationSample(
      */
     val accuracyMeters: Float?,
     val timestamp: Long,
+    /**
+     * 기기가 도플러로 잰 속도(m/s). 좌표 차이로 구한 속도보다 훨씬 정확해서, 튄 좌표를 가려내고
+     * 필터를 맞추는 데 쓴다. 기기가 주지 않으면 null.
+     */
+    val speedMps: Float? = null,
+    /** [speedMps] 의 오차(m/s). 모르면 null. */
+    val speedAccuracyMps: Float? = null,
 )
 
 /** 러닝 진행 화면이 구독하는 상태. */

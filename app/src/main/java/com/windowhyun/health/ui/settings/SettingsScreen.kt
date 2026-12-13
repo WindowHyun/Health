@@ -184,6 +184,9 @@ fun SettingsScreen(
                 )
             }
 
+            item { SettingSectionTitle("건강 연결") }
+            item { HealthConnectSection() }
+
             item { SettingSectionTitle("데이터") }
             item { DataSection(backupViewModel) }
         }
