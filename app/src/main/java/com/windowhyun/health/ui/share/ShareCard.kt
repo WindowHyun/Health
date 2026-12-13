@@ -85,6 +85,11 @@ fun ShareCardSection(
     fileName: String,
     description: String,
     modifier: Modifier = Modifier,
+    /**
+     * "공유"를 라임 버튼으로 강조할지. 같은 화면에 더 중요한 마무리 버튼("완료")이 있으면 끈다
+     * (라임이 둘이면 어느 쪽을 눌러야 끝나는지 흐려진다). 카드만 띄우는 창에서는 이것이 주인공이라 켠다.
+     */
+    emphasizeShare: Boolean = true,
     card: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -154,16 +159,25 @@ fun ShareCardSection(
 
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            HealthButton(
-                onClick = {
-                    run { bitmap ->
-                        withContext(Dispatchers.IO) { ImageSharing.share(context, bitmap, fileName) }
-                        "공유 창을 열었습니다."
-                    }
-                },
-                enabled = !working,
-                modifier = Modifier.weight(1f),
-            ) { Text("공유") }
+            val share = {
+                run { bitmap ->
+                    withContext(Dispatchers.IO) { ImageSharing.share(context, bitmap, fileName) }
+                    "공유 창을 열었습니다."
+                }
+            }
+            if (emphasizeShare) {
+                HealthButton(
+                    onClick = share,
+                    enabled = !working,
+                    modifier = Modifier.weight(1f),
+                ) { Text("공유") }
+            } else {
+                HealthOutlinedButton(
+                    onClick = share,
+                    enabled = !working,
+                    modifier = Modifier.weight(1f),
+                ) { Text("공유") }
+            }
             if (ImageSharing.canSaveToGallery) {
                 HealthOutlinedButton(
                     onClick = {

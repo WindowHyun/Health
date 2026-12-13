@@ -123,7 +123,7 @@ fun WorkoutDetailScreen(
                             modifier = Modifier.weight(1f),
                         )
                         StatCard(
-                            label = "반복",
+                            label = "총 횟수",
                             value = "${workout?.totalReps ?: 0}회",
                             modifier = Modifier.weight(1f),
                         )

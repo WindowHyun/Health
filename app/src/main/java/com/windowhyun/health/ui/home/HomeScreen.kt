@@ -405,7 +405,13 @@ private fun StartTile(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(caption, style = MaterialTheme.typography.labelLarge, color = content)
-            Text("→", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), color = content)
+            // 장식이다. 화면 읽기 도구가 "화살표"라고 읽지 않게 숨긴다.
+            Text(
+                text = "→",
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+                color = content,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
         }
     }
 }

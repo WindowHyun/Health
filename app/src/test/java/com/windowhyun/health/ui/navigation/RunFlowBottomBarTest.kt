@@ -219,7 +219,7 @@ class RunFlowBottomBarTest {
         compose.waitForIdle()
         assertThat(route()).isEqualTo(Routes.RUN_SUMMARY)
 
-        // 기록을 다 불러온 뒤 "저장" 버튼과 같은 동작(저장하고 닫기)을 한다.
+        // 기록을 다 불러온 뒤 "완료" 버튼과 같은 동작(메모를 저장하고 닫기)을 한다.
         settleUntil { summaryVm?.uiState?.value?.run != null }
         compose.runOnUiThread { summaryVm!!.save() }
         settleUntil { route() == Routes.RUNNING }

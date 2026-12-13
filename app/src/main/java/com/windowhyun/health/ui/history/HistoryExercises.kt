@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.Hairline
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.windowhyun.health.core.util.formatKorean
 import com.windowhyun.health.domain.model.ExerciseHistorySummary
@@ -62,6 +63,8 @@ internal fun HistoryExerciseList(
                         text = "→",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // 장식이다. 화면 읽기 도구가 "화살표"라고 읽지 않게 숨긴다.
+                        modifier = Modifier.clearAndSetSemantics { },
                     )
                 }
             }

@@ -14,6 +14,9 @@ import androidx.compose.ui.unit.sp
 /**
  * 작은 지표. 카드로 감싸지 않고 위에 가는 선 하나를 긋고 라벨과 굵은 값을 왼쪽 정렬로 놓는다.
  * 여러 개를 가로로 나란히 놓으면 선이 이어져 표처럼 읽힌다.
+ *
+ * 값은 칸에 안 들어가면 글자 크기를 줄여 한 줄로 맞춘다. 세 칸을 나란히 놓은 종목 기록
+ * ("125.5kg" · "12,450kg")이 360dp 폰에서 줄이 바뀌어 칸마다 높이가 달라지던 것을 막는다.
  */
 @Composable
 fun StatCard(
@@ -35,10 +38,11 @@ fun StatCard(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
+            FitText(
                 text = value,
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 24.sp, lineHeight = 28.sp),
                 color = MaterialTheme.colorScheme.onSurface,
+                minFontSize = 14.sp,
             )
             if (caption != null) {
                 Text(
