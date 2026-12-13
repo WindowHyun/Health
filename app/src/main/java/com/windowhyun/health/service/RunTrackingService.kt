@@ -280,7 +280,7 @@ class RunTrackingService : LifecycleService() {
     companion object {
         private const val TAG = "RunTrackingService"
         private const val NOTIFICATION_ID = 2001
-        private const val LOCATION_INTERVAL_MILLIS = 2_000L
+        private const val LOCATION_INTERVAL_MILLIS = 1_000L
 
         const val ACTION_START = "com.windowhyun.health.action.RUN_START"
         const val ACTION_PAUSE = "com.windowhyun.health.action.RUN_PAUSE"

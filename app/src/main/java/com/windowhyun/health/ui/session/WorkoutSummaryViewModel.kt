@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.windowhyun.health.core.model.PersonalRecord
+import com.windowhyun.health.data.healthconnect.HealthConnectSync
 import com.windowhyun.health.di.ApplicationScope
 import com.windowhyun.health.domain.model.AppSettings
 import com.windowhyun.health.domain.model.Workout
@@ -16,6 +17,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -36,6 +39,7 @@ class WorkoutSummaryViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     /** 메모 저장용. 화면이 닫혀도 끝까지 가야 한다([MemoDraft]). */
     @ApplicationScope appScope: CoroutineScope,
+    private val healthSync: HealthConnectSync? = null,
 ) : ViewModel() {
 
     private val workoutId: Long = savedStateHandle[Routes.ARG_WORKOUT_ID] ?: 0L
@@ -60,6 +64,14 @@ class WorkoutSummaryViewModel @Inject constructor(
             memo = memo.orEmpty(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkoutSummaryUiState())
+
+    init {
+        // 운동은 종료할 때 이미 저장되어 있다. 요약 화면이 열리면 끝난 운동을 한 번 Health Connect 로 보낸다.
+        viewModelScope.launch {
+            val workout = workoutRepository.observeWorkoutDetail(workoutId).first { it?.endTime != null }
+            workout?.let { healthSync?.syncWorkout(it) }
+        }
+    }
 
     fun setMemo(memo: String) = memoDraft.set(memo)
 

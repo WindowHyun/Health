@@ -5,10 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.windowhyun.health.core.model.PersonalRecord
 import com.windowhyun.health.core.model.SetType
+import com.windowhyun.health.data.healthconnect.HealthConnectSync
 import com.windowhyun.health.di.ApplicationScope
 import com.windowhyun.health.domain.model.AppSettings
+import com.windowhyun.health.domain.model.HeartRateSummary
 import com.windowhyun.health.domain.model.Workout
 import com.windowhyun.health.domain.model.WorkoutSet
+import com.windowhyun.health.domain.repository.HealthConnectRepository
 import com.windowhyun.health.domain.repository.SettingsRepository
 import com.windowhyun.health.domain.repository.WorkoutRepository
 import com.windowhyun.health.ui.components.MemoDraft
@@ -18,7 +21,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -39,6 +46,8 @@ class WorkoutDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     /** 메모 저장용. 화면이 닫혀도 끝까지 가야 한다([MemoDraft]). */
     @ApplicationScope appScope: CoroutineScope,
+    private val healthConnect: HealthConnectRepository? = null,
+    private val healthSync: HealthConnectSync? = null,
 ) : ViewModel() {
 
     private val workoutId: Long = savedStateHandle[Routes.ARG_WORKOUT_ID] ?: 0L
@@ -66,6 +75,19 @@ class WorkoutDetailViewModel @Inject constructor(
             deleted = deleted,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkoutDetailUiState())
+
+    /**
+     * 운동 시간 동안의 심박 요약. Health Connect 에 심박이 없거나 연결하지 않았으면 null.
+     * 운동이 끝난 기록에서만 묻고, 시작·종료 시각이 바뀔 때만 다시 묻는다(세트를 고칠 때마다 묻지 않는다).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val heartRate: StateFlow<HeartRateSummary?> = workoutRepository.observeWorkoutDetail(workoutId)
+        .map { workout -> workout?.endTime?.let { end -> workout.startTime to end } }
+        .distinctUntilChanged()
+        .mapLatest { window ->
+            if (window == null) null else healthConnect?.heartRate(window.first, window.second)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setMemo(memo: String) = memoDraft.set(memo)
 
@@ -98,6 +120,7 @@ class WorkoutDetailViewModel @Inject constructor(
     fun deleteWorkout() {
         viewModelScope.launch {
             workoutRepository.deleteWorkout(workoutId)
+            healthSync?.forgetWorkout(workoutId)
             deletedState.value = true
         }
     }

@@ -375,7 +375,7 @@ class RunTracker internal constructor(
         /** 몇 초마다 DB 에 반영할지. */
         const val FLUSH_INTERVAL_SECONDS = 5
 
-        /** 위치를 이만큼 못 받으면 신호가 끊긴 것으로 본다. 위치는 2초마다 온다. */
+        /** 위치를 이만큼 못 받으면 신호가 끊긴 것으로 본다. 위치는 1초마다 온다. */
         const val SIGNAL_LOST_MILLIS = 15_000L
 
         /** 이만큼 못 움직였으면 멈춘 것으로 본다. 신호등 대기처럼 짧은 정지도 잡도록 짧게. */

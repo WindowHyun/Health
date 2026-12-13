@@ -35,6 +35,9 @@ data class AppSettings(
     val lastAutoBackupAt: Long = 0,
     /** 마지막 시도가 실패했다면 그 이유. 성공하면 지운다. */
     val lastAutoBackupError: String? = null,
+    // Health Connect. 권한도 기기마다 다르므로 백업 파일에는 넣지 않는다.
+    /** 끝난 운동 · 러닝을 Health Connect 로 자동으로 보낸다. */
+    val healthConnectAutoSync: Boolean = false,
 ) {
     val autoBackupEnabled: Boolean get() = autoBackupFolderUri != null
 }

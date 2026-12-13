@@ -3,9 +3,12 @@ package com.windowhyun.health.ui.running
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.windowhyun.health.data.healthconnect.HealthConnectSync
 import com.windowhyun.health.di.ApplicationScope
 import com.windowhyun.health.domain.model.AppSettings
+import com.windowhyun.health.domain.model.HeartRateSummary
 import com.windowhyun.health.domain.model.Run
+import com.windowhyun.health.domain.repository.HealthConnectRepository
 import com.windowhyun.health.domain.repository.RunRepository
 import com.windowhyun.health.domain.repository.SettingsRepository
 import com.windowhyun.health.ui.navigation.Routes
@@ -29,6 +32,8 @@ data class RunDetailUiState(
     val editingMemo: Boolean = false,
     val loading: Boolean = true,
     val deleted: Boolean = false,
+    /** Health Connect 의 심박 요약. 연결하지 않았거나 심박 기록이 없으면 null. */
+    val heartRate: HeartRateSummary? = null,
 )
 
 /**
@@ -46,6 +51,8 @@ class RunDetailViewModel @Inject constructor(
      * 뒤로 가기와 함께 취소되므로, 쓰기는 앱 수명의 스코프에서 한다.
      */
     @ApplicationScope private val appScope: CoroutineScope,
+    private val healthConnect: HealthConnectRepository? = null,
+    private val healthSync: HealthConnectSync? = null,
 ) : ViewModel() {
 
     private val runId: Long = savedStateHandle[Routes.ARG_RUN_ID] ?: 0L
@@ -74,6 +81,12 @@ class RunDetailViewModel @Inject constructor(
                 // 기록이 사라졌다면(다른 화면에서 삭제) 머무를 이유가 없다.
                 deleted = run == null,
             )
+        }
+        // 심박은 Health Connect 에 물어봐야 해서 느릴 수 있다. 화면을 먼저 보여 주고 나중에 채운다.
+        val end = run?.endTime
+        if (run != null && end != null) {
+            val heartRate = healthConnect?.heartRate(run.startTime, end)
+            local.update { it.copy(heartRate = heartRate) }
         }
     }
 
@@ -110,6 +123,7 @@ class RunDetailViewModel @Inject constructor(
         val run = local.value.run ?: return
         viewModelScope.launch {
             runRepository.deleteRun(run.id)
+            healthSync?.forgetRun(run.id)
             local.update { it.copy(deleted = true) }
         }
     }

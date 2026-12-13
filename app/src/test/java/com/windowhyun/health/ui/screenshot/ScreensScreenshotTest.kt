@@ -190,7 +190,9 @@ class ScreensScreenshotTest {
             fixture.settings,
             AutoBackupManager(backupRepository, fixture.settings, FakeBackupFolder()),
         )
-        show(dark) { SettingsScreen(onBack = {}, viewModel = viewModel, backupViewModel = backup) }
+        show(dark) {
+            SettingsScreen(onBack = {}, viewModel = viewModel, backupViewModel = backup, healthConnectViewModel = null)
+        }
         if (autoBackup) {
             // 설정은 비동기로 흘러 들어오므로, 폴더가 반영된 뒤에 그 자리까지 스크롤한다(데이터 구역은 화면 아래쪽이다).
             compose.awaitUntil { viewModel.settings.value.autoBackupFolderUri != null }

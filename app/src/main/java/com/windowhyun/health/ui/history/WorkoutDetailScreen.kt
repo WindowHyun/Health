@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.contentAboveKeyboard
 import com.windowhyun.health.ui.components.PersonalRecordsPanel
 import com.windowhyun.health.ui.components.StatCard
+import com.windowhyun.health.ui.healthconnect.HeartRateStats
 import com.windowhyun.health.ui.components.Hairline
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +58,7 @@ fun WorkoutDetailScreen(
     viewModel: WorkoutDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showCard by remember { mutableStateOf(false) }
     val workout = state.workout
@@ -128,6 +130,10 @@ fun WorkoutDetailScreen(
                         )
                     }
                 }
+            }
+
+            heartRate?.let { summary ->
+                item { HeartRateStats(summary) }
             }
 
             if (state.personalRecords.isNotEmpty()) {

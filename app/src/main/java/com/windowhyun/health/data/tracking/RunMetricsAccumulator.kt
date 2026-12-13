@@ -14,10 +14,18 @@ import com.windowhyun.health.domain.model.RunPoint
  */
 class RunMetricsAccumulator(
     private val autoLapMeters: Int = 1_000,
+    /** GPS 떨림을 칼만 필터로 다듬는다. 거리와 경로 모두 다듬은 좌표를 쓴다. */
+    smoothing: Boolean = true,
 ) {
 
+    private val smoother: GpsSmoother? = if (smoothing) GpsSmoother() else null
+
+    /** 직전에 받아들인 위치(다듬은 좌표). 거리와 이동 판단의 기준이다. */
     private var lastAccepted: LocationSample? = null
     private var segmentBreakPending = true
+
+    /** 구간 첫 위치로 쓰기에 너무 부정확해서 건너뛴 샘플 수. 너무 오래 기다리지 않게 센다. */
+    private var skippedFirstFixes = 0
 
     /** 현재 구간 페이스 계산용 (경과초, 누적거리) 표본. */
     private val paceWindow = ArrayDeque<Pair<Long, Double>>()
@@ -79,6 +87,8 @@ class RunMetricsAccumulator(
      */
     fun breakSegment() {
         lastAccepted = null
+        skippedFirstFixes = 0
+        smoother?.reset()
         segmentBreakPending = true
         paceWindow.clear()
         lastRawStepCount = null
@@ -109,8 +119,12 @@ class RunMetricsAccumulator(
      *
      * @return 이번 호출로 새로 만들어진 Lap 목록 (없으면 빈 목록)
      */
-    fun onLocation(sample: LocationSample): List<RunLap> {
-        if (!isAcceptable(sample)) return emptyList()
+    fun onLocation(raw: LocationSample): List<RunLap> {
+        if (!isUsable(raw)) return emptyList()
+
+        // 필터는 쓸 만한 측정값으로만 갱신한다. 튄 값이 들어가면 그 뒤 몇 초의 위치가 끌려간다.
+        val sample = smoother?.smooth(raw) ?: raw
+        if (!isMovement(sample)) return emptyList()
 
         val previous = lastAccepted
         val isSegmentStart = segmentBreakPending
@@ -143,15 +157,23 @@ class RunMetricsAccumulator(
     }
 
     /**
-     * 노이즈 걸러내기.
-     * - 정확도가 나쁘거나 알 수 없는 샘플은 버린다
-     * - 직전 점과 너무 가까우면(GPS 흔들림) 버린다
-     * - 사람이 낼 수 없는 속도로 튀면 버린다
+     * 측정값 자체가 믿을 만한가. 필터에 넣기 전에 걸러 낸다.
+     * - 정확도가 나쁘거나 알 수 없는 샘플은 버린다. 첫 위치는 특히 나쁘므로 더 엄격하게 본다
+     * - 직전보다 오래된 샘플(캐시된 위치, 순서가 뒤바뀐 전달)은 버린다
+     * - 사람이 낼 수 없는 속도, 또는 기기가 잰 속도와 어긋나는 거리로 튀면 버린다
      */
-    private fun isAcceptable(sample: LocationSample): Boolean {
+    private fun isUsable(sample: LocationSample): Boolean {
         val accuracy = sample.accuracyMeters ?: return false
         if (accuracy > MAX_ACCURACY_METERS) return false
-        val previous = lastAccepted ?: return true
+        val previous = lastAccepted
+        if (previous == null) {
+            // 위성을 막 잡은 첫 위치는 오차가 커서, 둘째 점과의 거리가 그대로 거리에 쌓인다.
+            // 좋은 위치가 올 때까지 잠깐 기다리되, 신호가 계속 나쁜 곳(도심)에서는 기록을 포기하지 않는다.
+            if (accuracy <= MAX_FIRST_FIX_ACCURACY_METERS || skippedFirstFixes >= FIRST_FIX_PATIENCE) return true
+            skippedFirstFixes++
+            return false
+        }
+        if (sample.timestamp <= previous.timestamp) return false
 
         val meters = haversineMeters(
             previous.latitude,
@@ -159,12 +181,39 @@ class RunMetricsAccumulator(
             sample.latitude,
             sample.longitude,
         )
-        if (meters < MIN_DISPLACEMENT_METERS) return false
-
         val deltaSeconds = (sample.timestamp - previous.timestamp) / 1000.0
-        if (deltaSeconds > 0 && meters / deltaSeconds > MAX_SPEED_MPS) return false
+        if (meters / deltaSeconds > MAX_SPEED_MPS) return false
 
+        // 기기가 도플러로 잰 속도는 좌표 차이보다 정확하다. 그 속도로 갈 수 있는 거리에 오차 반경을
+        // 더한 것보다 훨씬 멀리 찍혔다면 건물에 반사된 신호가 만든 튄 값이다.
+        val speed = sample.speedMps
+        val speedError = sample.speedAccuracyMps
+        if (speed != null && (speedError == null || speedError <= MAX_TRUSTED_SPEED_ERROR_MPS)) {
+            val reachable = (speed + (speedError ?: 0f)) * deltaSeconds + SPIKE_ACCURACY_FACTOR * accuracy +
+                SPIKE_SLACK_METERS
+            if (meters > reachable) return false
+        }
         return true
+    }
+
+    /** 다듬은 위치가 직전 위치에서 충분히 움직였는가(가만히 있을 때의 떨림은 거리에 넣지 않는다). */
+    private fun isMovement(sample: LocationSample): Boolean {
+        val previous = lastAccepted ?: return true
+        // 기기가 도플러로 "멈췄다"고 알려 주면(믿을 만한 속도일 때) 좌표가 흔들려도 이동으로 세지 않는다.
+        val speed = sample.speedMps
+        val speedError = sample.speedAccuracyMps
+        if (speed != null && speed <= GpsSmoother.STOPPED_SPEED_MPS &&
+            (speedError == null || speedError <= MAX_TRUSTED_SPEED_ERROR_MPS)
+        ) {
+            return false
+        }
+        val meters = haversineMeters(
+            previous.latitude,
+            previous.longitude,
+            sample.latitude,
+            sample.longitude,
+        )
+        return meters >= MIN_DISPLACEMENT_METERS
     }
 
     /** 최근 [PACE_WINDOW_SECONDS] 초만 남긴다. */
@@ -267,6 +316,21 @@ class RunMetricsAccumulator(
     companion object {
         /** 이보다 정확도가 나쁜 샘플은 무시한다. */
         const val MAX_ACCURACY_METERS = 30f
+
+        /** 첫 위치는 위성을 막 잡은 때라 오차가 크다. 이만큼 정확해진 뒤부터 기록을 시작한다. */
+        const val MAX_FIRST_FIX_ACCURACY_METERS = 20f
+
+        /** 첫 위치가 계속 부정확할 때, 이 횟수만큼만 기다리고 그다음 위치는 그대로 시작점으로 쓴다. */
+        const val FIRST_FIX_PATIENCE = 3
+
+        /** 기기가 잰 속도의 오차가 이보다 작을 때만 그 속도를 믿고 튄 값을 가려낸다(m/s). */
+        const val MAX_TRUSTED_SPEED_ERROR_MPS = 2f
+
+        /** 튄 값 판정에서 오차 반경을 몇 배 허용할지. */
+        private const val SPIKE_ACCURACY_FACTOR = 2.0
+
+        /** 튄 값 판정에서 더 허용하는 여유 거리(m). */
+        private const val SPIKE_SLACK_METERS = 10.0
 
         /** GPS 흔들림으로 거리가 늘어나는 것을 막는 최소 이동 거리. */
         const val MIN_DISPLACEMENT_METERS = 3.0

@@ -21,7 +21,7 @@
 | 위치 | Fused Location Provider + Foreground Service |
 | 지도 | 네이버 지도 SDK (Client ID 필요) |
 | 걸음 수 | 기기 걸음 센서 (TYPE_STEP_COUNTER) |
-| 건강 데이터 | Health Connect *(Phase 4)* |
+| 건강 데이터 | Health Connect 1.1.0-beta01 (운동 내보내기 · 심박/체중 읽기) |
 | minSdk | **26** (Health Connect 클라이언트 요구사항) |
 | targetSdk / compileSdk | 35 |
 
@@ -60,12 +60,13 @@ app/src/main/java/com/windowhyun/health/
 │   │   ├── dao/                  # 쿼리
 │   │   └── relation/             # @Relation 조회 결과
 │   ├── location/                 # FusedLocationTracker
+│   ├── healthconnect/            # Health Connect 변환 · 저장소 · 보내기 정책
 │   ├── sensor/                   # SensorStepCounter (걸음 수)
 │   ├── tracking/                 # RunMetricsAccumulator, RunTracker
 │   ├── datastore/                # SettingsRepositoryImpl
 │   ├── mapper/                   # Entity ↔ Domain 변환
 │   ├── repository/               # Repository 구현
-│   └── seed/                     # 기본 운동 종목 41개 + 시드 콜백
+│   └── seed/                     # 기본 운동 종목 296개 + 시드 콜백
 ├── domain/
 │   ├── model/                    # Exercise, Routine, Workout, Run, RunTrackingState …
 │   ├── repository/               # Repository / LocationTracker 인터페이스
@@ -99,7 +100,9 @@ RunTrackingService (Foreground)
   화면이 꺼지거나 회전해도 기록에 영향이 없다.
 * 계산기는 `android.location.Location` 대신 자체 `LocationSample` 을 받아서
   **거리 · 페이스 · Lap 로직 전체를 JVM 단위 테스트로 검증**한다.
-* GPS 노이즈 대응: 정확도 30m 초과 · 3m 미만 이동 · 12m/s 초과 속도는 버린다.
+* GPS 노이즈 대응(v0.10.0): 정확도 30m 초과 · 직전보다 오래된 샘플 · 12m/s 초과 속도 · 기기가 잰 속도와 어긋나게 튄 좌표는 버리고,
+  구간의 첫 위치는 정확도 20m 이하가 될 때까지 잠깐(3번) 기다린다. 남은 좌표는 **등속 칼만 필터**(`GpsSmoother`)로 다듬어
+  거리와 경로에 쓰고, 다듬은 위치가 3m 미만 움직인 것은 거리에 넣지 않는다. 위치는 1초마다 받는다.
 * 일시정지 구간은 거리에 넣지 않고 경로도 끊어서 그린다. 걸음 수도 같은 방식으로
   정지 구간을 건너뛴다(센서 누적값의 기준점을 다시 잡는다).
 * 지도는 **네이버 지도 SDK**(Dynamic Map)로 그린다. 네이버 클라우드 플랫폼에서 Maps 애플리케이션을 등록하고
@@ -157,7 +160,7 @@ run ──┬── run_lap
 | **Phase 1** | Room DB · 운동 종목 · 루틴 · 운동 진행 · 세트 기록 · 휴식 타이머 · 운동 저장 · PR · 과거 기록 | ✅ 완료 |
 | **Phase 2** | GPS 권한 · Foreground Service · 러닝 기록 · 거리/페이스 · 자동 Lap · 경로 · 러닝 저장 | ✅ 완료 |
 | Phase 3 | 캘린더 · 종목별 성장 그래프 · 종목별 전체 이력 | ✅ v0.6.0 (주/월 통계는 예정) |
-| Phase 4 | Health Connect · UI/UX 개선 | ⬜ 예정 |
+| Phase 4 | Health Connect · UI/UX 개선 | ✅ Health Connect v0.10.0 |
 
 Phase 사이에, 다른 운동 앱과 비교해 빠져 있던 것 중 개인 앱에 꼭 필요한
 항목을 우선순위대로 채웠습니다(v0.4.0). 남은 목록은
@@ -172,6 +175,7 @@ Phase 사이에, 다른 운동 앱과 비교해 빠져 있던 것 중 개인 앱
 | 루틴 템플릿 5종 | ✅ v0.4.1 |
 | 캘린더 · 종목별 성장 그래프 · 종목별 전체 이력 | ✅ v0.6.0 |
 | 러닝 자동 일시정지 · 진동 안내 · 슈퍼셋 · 자동 백업 | ✅ v0.9.x |
+| 종목 296개 · 자세 영상 링크 · GPS 필터 · Health Connect | ✅ v0.10.0 |
 | 러닝 음성 안내 · 원판 계산기 | ⬜ 예정 |
 
 각 Phase 가 끝날 때마다 앱은 항상 실행 가능한 상태를 유지합니다.

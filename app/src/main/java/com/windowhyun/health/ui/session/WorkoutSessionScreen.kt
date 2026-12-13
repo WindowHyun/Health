@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,6 +43,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -63,6 +65,7 @@ import com.windowhyun.health.ui.components.Hairline
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.MetricValue
+import com.windowhyun.health.ui.components.openExerciseVideo
 import com.windowhyun.health.ui.components.contentAboveKeyboard
 import com.windowhyun.health.ui.components.rememberImeVisible
 import com.windowhyun.health.ui.gym.ExercisePickerSheet
@@ -534,6 +537,7 @@ private fun ExerciseMenu(
     onRemoveExercise: () -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     Box {
         IconButton(onClick = { open = true }) {
             Icon(
@@ -543,6 +547,14 @@ private fun ExerciseMenu(
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("자세 영상 보기") },
+                leadingIcon = { Icon(Icons.Filled.PlayCircle, contentDescription = null) },
+                onClick = {
+                    open = false
+                    openExerciseVideo(context, exerciseName)
+                },
+            )
             if (canLinkWithPrevious) {
                 DropdownMenuItem(
                     text = { Text("앞 종목과 슈퍼셋으로 묶기") },
