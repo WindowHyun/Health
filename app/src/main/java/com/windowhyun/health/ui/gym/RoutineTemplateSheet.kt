@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,7 +19,7 @@ import androidx.compose.runtime.setValue
 import com.windowhyun.health.ui.components.Hairline
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
-import com.windowhyun.health.ui.components.keepSheetFromDragging
+import com.windowhyun.health.ui.components.StableBottomSheet
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -36,21 +33,19 @@ import androidx.compose.ui.unit.dp
  * 거기서 "만들기"를 눌러야 그 프로그램의 루틴이 한 번에 만들어진다(예: PPL 은 푸시/풀/레그 3개가
  * 동시에 생긴다). "취소"는 목록으로 돌아간다. 요일 지정은 하지 않으므로 만든 뒤 루틴 수정에서 붙이면 된다.
  *
- * 목록을 위로 올렸다가 맨 위에서 다시 아래로 쓸 때 목록이 아니라 시트 전체가 끌려 내려가 닫히던 것은
- * [keepSheetFromDragging] 으로 막았다. "닫기" 버튼 · 바깥 영역 · 뒤로 가기로도 닫는다.
+ * 끌어서 닫는 시트가 아니라([StableBottomSheet]) 목록을 쓸다가 시트가 갑자기 내려가지 않는다.
+ * "닫기" 버튼 · 바깥 영역 · 뒤로 가기로 닫는다.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RoutineTemplateSheet(
     onPick: (RoutineTemplates.Template) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var previewing by remember { mutableStateOf<RoutineTemplates.Template?>(null) }
     // 만들기를 누른 뒤 결과가 나올 때까지 버튼을 잠근다(두 번 눌러 루틴이 두 벌 생기지 않게).
     var confirmed by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    StableBottomSheet(onDismissRequest = onDismiss) {
         val template = previewing
         if (template != null) {
             TemplatePreview(
@@ -62,7 +57,7 @@ fun RoutineTemplateSheet(
                     onPick(template)
                 },
             )
-            return@ModalBottomSheet
+            return@StableBottomSheet
         }
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -80,7 +75,7 @@ fun RoutineTemplateSheet(
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
             )
 
-            LazyColumn(modifier = Modifier.keepSheetFromDragging()) {
+            LazyColumn {
                 RoutineTemplates.byCategory.forEach { (category, templates) ->
                     item(key = "category-${category.name}") {
                         Text(
@@ -160,7 +155,7 @@ private fun TemplatePreview(
             modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
         )
 
-        LazyColumn(modifier = Modifier.weight(1f, fill = false).keepSheetFromDragging()) {
+        LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
             items(template.days, key = { it.routineName }) { day ->
                 Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     Hairline()
