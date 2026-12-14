@@ -1,0 +1,26 @@
+<!-- 디버그 빌드 전용 아이콘: 원래 아이콘 아래에 "DEV" 띠를 붙여 릴리즈 앱과 한눈에 구분한다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,32h4v20h-4zM70,32h4v20h-4zM42,36h24v12h-24zM28,38h4v8h-4zM76,38h4v8h-4z" />
+    <!-- DEV 띠 -->
+    <path
+        android:fillColor="#B71C1C"
+        android:pathData="M24,62h60v22h-60z" />
+    <!-- D -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,67h2v12h-2zM36,67h4v2h-4zM36,77h4v2h-4zM40,69h2v8h-2z" />
+    <!-- E -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,67h2v12h-2zM48,67h6v2h-6zM48,72h5v2h-5zM48,77h6v2h-6z" />
+    <!-- V -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58,67h2.4l3.6,8.6l3.6,-8.6h2.4l-4.8,12h-2.4z" />
+</vector>

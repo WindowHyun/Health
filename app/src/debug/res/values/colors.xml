@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 디버그 빌드 아이콘 배경: 릴리즈(초록)와 다른 주황 -->
+    <color name="ic_launcher_background">#E65100</color>
+</resources>
