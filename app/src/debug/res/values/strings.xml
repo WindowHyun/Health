@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 런처에 보이는 이름. 릴리즈 앱("Health")과 구분한다. -->
+    <string name="app_name">Health DEV</string>
+</resources>

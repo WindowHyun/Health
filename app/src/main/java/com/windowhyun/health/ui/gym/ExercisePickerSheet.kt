@@ -14,19 +14,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.components.StableBottomSheet
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +43,6 @@ import com.windowhyun.health.domain.model.Exercise
  * 종목은 "벤치프레스"처럼 하나의 동작이고, 운동은 그 종목들을 하는 한 번의 시간이다.
  * 화면에서도 둘을 섞어 쓰지 않는다(여기는 모두 "종목").
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExercisePickerSheet(
     exercises: List<Exercise>,
@@ -61,7 +58,6 @@ fun ExercisePickerSheet(
     addedCounts: Map<Long, Int> = emptyMap(),
 ) {
     var editing by remember { mutableStateOf<Exercise?>(null) }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
     var bodyPartFilter by remember { mutableStateOf<BodyPart?>(null) }
     var creating by remember { mutableStateOf(false) }
@@ -75,7 +71,7 @@ fun ExercisePickerSheet(
             (query.isBlank() || exercise.name.contains(query.trim(), ignoreCase = true))
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    StableBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
