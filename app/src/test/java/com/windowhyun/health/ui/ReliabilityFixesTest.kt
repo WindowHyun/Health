@@ -26,6 +26,7 @@ import com.windowhyun.health.openEagerly
 import com.windowhyun.health.ui.history.HistoryViewModel
 import com.windowhyun.health.ui.navigation.Routes
 import com.windowhyun.health.ui.session.WorkoutSessionEvent
+import com.windowhyun.health.ui.session.RestTimerStore
 import com.windowhyun.health.ui.session.WorkoutSessionViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -106,13 +107,14 @@ class ReliabilityFixesTest {
 
     // ----- 휴식 타이머 -----
 
-    private fun sessionViewModel() = WorkoutSessionViewModel(
+    private fun sessionViewModel(store: RestTimerStore = RestTimerStore()) = WorkoutSessionViewModel(
         workoutRepository = workouts,
         exerciseRepository = exercises,
         settingsRepository = settings,
         restTimerNotifier = RestTimerNotifier(context),
         savedStateHandle = SavedStateHandle(mapOf(Routes.ARG_WORKOUT_ID to 1L)),
         clock = clock,
+        restStore = store,
     )
 
     /**
@@ -139,6 +141,44 @@ class ReliabilityFixesTest {
 
             assertThat(viewModel.restTimer.value.remainingSeconds).isAtMost(30)
             assertThat(viewModel.restTimer.value.remainingSeconds).isAtLeast(28)
+        }
+    }
+
+    /** 홈에 다녀와 운동 화면이 새로 만들어져도(ViewModel 이 새로 생겨도) 휴식 타이머가 이어진다. */
+    @Test
+    fun `rest timer survives leaving the workout screen`() = runTest(dispatcher) {
+        val store = RestTimerStore()
+        val first = sessionViewModel(store)
+        first.startRestTimer(90)
+        advanceTimeBy(1_000)
+        first.viewModelScope.cancel() // 화면을 나가 ViewModel 이 사라졌다
+        skewMillis += 30_000 // 30초 뒤에 돌아왔다
+
+        val second = sessionViewModel(store)
+        try {
+            assertThat(second.restTimer.value.visible).isTrue()
+            assertThat(second.restTimer.value.remainingSeconds).isAtMost(59)
+            assertThat(second.restTimer.value.remainingSeconds).isAtLeast(58)
+        } finally {
+            second.viewModelScope.cancel()
+        }
+    }
+
+    /** 나가 있는 동안 휴식이 끝났다면 바를 다시 띄우지 않는다(끝났다는 알림은 이미 울렸다). */
+    @Test
+    fun `rest timer that ended while away is not shown again`() = runTest(dispatcher) {
+        val store = RestTimerStore()
+        val first = sessionViewModel(store)
+        first.startRestTimer(30)
+        advanceTimeBy(1_000)
+        first.viewModelScope.cancel()
+        skewMillis += 120_000
+
+        val second = sessionViewModel(store)
+        try {
+            assertThat(second.restTimer.value.visible).isFalse()
+        } finally {
+            second.viewModelScope.cancel()
         }
     }
 

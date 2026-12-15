@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
-import com.windowhyun.health.core.designsystem.theme.HealthLime
+import com.windowhyun.health.core.designsystem.theme.HealthAccentLight
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
 import com.windowhyun.health.domain.model.ThemeMode
 import com.windowhyun.health.ui.AppFrame
@@ -155,11 +155,11 @@ class WorkoutSummaryScreenTest {
     }
 
     @Test
-    fun `done is the only lime button and share is an outlined one`() {
+    fun `done is the only accent button and share is an outlined one`() {
         show()
 
-        val lime = HealthLime.toArgb()
-        assertThat(colorInside("완료").isCloseTo(lime)).isTrue()
-        assertThat(colorInside("공유").isCloseTo(lime)).isFalse()
+        val accent = HealthAccentLight.toArgb()
+        assertThat(colorInside("완료").isCloseTo(accent)).isTrue()
+        assertThat(colorInside("공유").isCloseTo(accent)).isFalse()
     }
 }

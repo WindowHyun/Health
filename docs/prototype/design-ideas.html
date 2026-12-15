@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health 앱 디자인 아이디어 5가지</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e8e6e3;color:#222;font:15px/1.55 system-ui,"Pretendard","Noto Sans KR",sans-serif}
+header{max-width:1100px;margin:0 auto;padding:28px 20px 8px}
+h1{margin:0 0 6px;font-size:26px}
+.rev{background:#fff;border-radius:14px;padding:14px 20px;margin:14px 0;font-size:14px}
+.rev h3{margin:0 0 6px;font-size:15px}.rev ul{margin:4px 0;padding-left:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{font:inherit;font-size:14px;border:0;border-radius:999px;padding:9px 16px;background:#fff;cursor:pointer}
+.tabs button.on{background:#222;color:#fff}
+.desc{font-size:14px;color:#555;max-width:760px;margin:0 0 12px}
+.stage{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:12px 20px 60px}
+.phone{width:340px;height:700px;border-radius:38px;border:9px solid #111;overflow:hidden;position:relative;box-shadow:0 18px 40px #0003}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:40px 18px 90px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.lbl{text-align:center;font-size:13px;color:#666;margin-top:8px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;justify-content:space-around;align-items:center;font-size:11px}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55}.nav span.a{opacity:1;font-weight:700}.nav i{font-style:normal;font-size:19px}
+/* ============ 1. 종이 노트 ============ */
+.c1{background:#f5eee2;color:#2b2118;font-family:"Noto Serif KR",Georgia,serif}
+.c1 .nav{background:#f5eee2;border-top:1px dashed #d8cbb5;font-family:system-ui,sans-serif}
+.c1 .kick{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.08em;color:#8a7761}
+.c1 h2{font-size:34px;margin:2px 0 4px;font-weight:700}.c1 .hi{color:#7a6a58;font-size:14px;margin:0 0 16px}
+.c1 .stamps{display:flex;justify-content:space-between;margin:10px 0 18px}
+.c1 .stamp{width:36px;height:36px;border-radius:50%;border:1.5px dashed #c9b99f;display:grid;place-items:center;font:600 12px system-ui;color:#a39078}
+.c1 .stamp.d{background:#c8553d;border:0;color:#fff}.c1 .stamp.t{border:2px solid #c8553d;color:#c8553d}
+.c1 .hero{background:#c8553d;color:#fff7ec;border-radius:26px 26px 26px 6px;padding:20px;box-shadow:0 10px 0 -4px #e0a898}
+.c1 .hero small{font-family:system-ui,sans-serif;opacity:.85}.c1 .hero h3{font-size:28px;margin:4px 0 2px}
+.c1 .pill{display:block;text-align:center;background:#fff7ec;color:#c8553d;border-radius:999px;padding:13px;font:700 16px system-ui,sans-serif;margin-top:16px}
+.c1 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.c1 .tile{background:#fffaf1;border-radius:20px;padding:16px;box-shadow:0 2px 0 #e4d7c2;font-family:system-ui,sans-serif}
+.c1 .tile b{font:700 20px "Noto Serif KR",serif;display:block}.c1 .tile span{color:#8a7761;font-size:12px}
+.c1 .rec{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px dashed #d8cbb5}
+.c1 .rec b{font-size:17px}.c1 .rec span{font:12px system-ui;color:#8a7761;display:block}.c1 .rec em{font:700 22px "Noto Serif KR",serif;font-style:normal;color:#c8553d}
+.c1 .ex{font-size:23px;margin:6px 0 0}.c1 .setrow{display:flex;align-items:center;gap:10px;background:#fffaf1;border-radius:16px;padding:10px 12px;margin:8px 0;font-family:system-ui,sans-serif}
+.c1 .setrow.done{background:#f0dccf}.c1 .setrow .n{width:22px;color:#a39078;font-weight:700}.c1 .setrow .v{flex:1;font:700 20px "Noto Serif KR",serif}.c1 .setrow .v small{font:12px system-ui;color:#8a7761}
+.c1 .ck{width:34px;height:34px;border-radius:50%;border:1.5px solid #c9b99f;display:grid;place-items:center;color:#c9b99f}.c1 .done .ck{background:#c8553d;border:0;color:#fff}
+.c1 .rest{position:absolute;left:14px;right:14px;bottom:76px;background:#2b2118;color:#fff7ec;border-radius:22px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;font-family:system-ui}
+.c1 .rest b{font:700 28px "Noto Serif KR",serif;color:#f4b59f}
+/* ============ 2. 말랑 파스텔 ============ */
+.c2{background:#f2f0ff;color:#27243d}
+.c2 .nav{background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px #5a4fcf14}
+.c2 h2{font-size:24px;margin:2px 0 2px}.c2 .sub{color:#7d79a0;margin:0 0 14px;font-size:14px}
+.c2 .top{display:flex;justify-content:space-between;align-items:center}.c2 .av{width:38px;height:38px;border-radius:50%;background:#ffd6e7;display:grid;place-items:center}
+.c2 .week{background:#fff;border-radius:28px;padding:16px;display:flex;justify-content:space-between;align-items:flex-end;height:120px}
+.c2 .bar{width:28px;border-radius:14px;background:#e6e2ff;position:relative}.c2 .bar.on{background:linear-gradient(#9a8cff,#7b6bff)}.c2 .bar.t{background:#ffd1e3}
+.c2 .bar+small,.c2 .col small{display:block}.c2 .col{display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%}.c2 .col small{font-size:11px;color:#7d79a0}
+.c2 .go{margin:14px 0;background:linear-gradient(135deg,#8f7dff,#6a5cff);border-radius:30px;padding:20px;color:#fff;position:relative;overflow:hidden}
+.c2 .go:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#ffffff22}
+.c2 .go h3{margin:2px 0;font-size:24px}.c2 .go small{opacity:.85}.c2 .go b{display:inline-block;margin-top:14px;background:#fff;color:#6a5cff;border-radius:999px;padding:10px 26px}
+.c2 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c2 .t1,.c2 .t2{border-radius:26px;padding:16px;height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.c2 .t1{background:#ffe3a6}.c2 .t2{background:#bdf0dc}.c2 .t1 i,.c2 .t2 i{font-style:normal;font-size:28px}.c2 .t1 b,.c2 .t2 b{font-size:18px}
+.c2 .li{display:flex;gap:12px;align-items:center;background:#fff;border-radius:22px;padding:12px;margin-top:10px}.c2 .li .ic{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:#ffe3a6}
+.c2 .li div{flex:1}.c2 .li small{color:#7d79a0;display:block}.c2 .li em{font-style:normal;font-weight:800}
+.c2 .card{background:#fff;border-radius:28px;padding:14px;margin:12px 0}.c2 .card h4{margin:0 0 8px;font-size:18px}
+.c2 .sets{display:flex;flex-direction:column;gap:8px}.c2 .s{display:flex;align-items:center;gap:8px;background:#f6f4ff;border-radius:20px;padding:8px 8px 8px 14px}
+.c2 .s .t{flex:1;font-weight:800;font-size:18px}.c2 .s .t small{font-weight:500;color:#7d79a0}.c2 .s .c{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#c3bdea}
+.c2 .s.d{background:#e2dcff}.c2 .s.d .c{background:#7b6bff;color:#fff}
+.c2 .rest{position:absolute;left:14px;right:14px;bottom:76px;background:#27243d;color:#fff;border-radius:999px;padding:10px 12px 10px 22px;display:flex;justify-content:space-between;align-items:center}
+.c2 .rest b{font-size:24px}.c2 .rest span{background:#ffd1e3;color:#27243d;border-radius:999px;padding:8px 16px;font-weight:700}
+/* ============ 3. 나이트 그라데이션 ============ */
+.c3{background:linear-gradient(160deg,#14132e,#241448 60%,#3a1650);color:#f3f0ff}
+.c3 .nav{background:#0f0e24cc;backdrop-filter:blur(14px);border-top:1px solid #ffffff14}
+.c3 .glass{background:#ffffff12;border:1px solid #ffffff1c;border-radius:24px;padding:16px;backdrop-filter:blur(10px)}
+.c3 .k{font-size:12px;color:#b5aee0}.c3 h2{font-size:30px;margin:0 0 14px;font-weight:700}
+.c3 .ring{display:flex;gap:16px;align-items:center}.c3 .ring svg{flex:none}.c3 .ring b{font-size:22px;display:block}
+.c3 .grad{background:linear-gradient(135deg,#ff8a4c,#ff3d81);color:#fff;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #ff3d8140}
+.c3 .grad h3{margin:2px 0;font-size:24px}.c3 .grad b{display:block;background:#ffffff26;border-radius:16px;text-align:center;padding:12px;margin-top:14px}
+.c3 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c3 .duo .glass{height:100px;display:flex;flex-direction:column;justify-content:space-between}
+.c3 .li{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff14}.c3 .li small{display:block;color:#b5aee0}.c3 .li em{font-style:normal;font-size:20px;font-weight:800;color:#ff9db8}
+.c3 .setr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;margin:8px 0;background:#ffffff0d}
+.c3 .setr.d{background:linear-gradient(90deg,#ff8a4c33,#ff3d8133);border:1px solid #ff3d8155}.c3 .setr .v{flex:1;font-size:20px;font-weight:800}.c3 .setr small{color:#b5aee0;font-weight:500}
+.c3 .setr .c{width:32px;height:32px;border-radius:50%;border:1.5px solid #ffffff44;display:grid;place-items:center}.c3 .setr.d .c{background:linear-gradient(135deg,#ff8a4c,#ff3d81);border:0}
+.c3 .rest{position:absolute;left:14px;right:14px;bottom:76px;border-radius:26px;background:#1d1a3fee;border:1px solid #ffffff22;padding:12px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 0 30px #ff3d8140}
+.c3 .rest b{font-size:28px;flex:1}
+/* ============ 4. 링 대시보드 ============ */
+.c4{background:#f6f7fb;color:#1b1f2a}
+.c4 .nav{background:#fff;border-top:1px solid #e8eaf1}
+.c4 .card{background:#fff;border-radius:22px;padding:16px;box-shadow:0 2px 10px #1b1f2a0d;margin-bottom:12px}
+.c4 h2{font-size:22px;margin:0 0 12px}.c4 .big{display:flex;align-items:center;gap:16px}
+.c4 .lg div{margin:4px 0;font-size:13px;color:#6a7080}.c4 .lg b{font-size:20px;color:#1b1f2a}.c4 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.c4 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c4 .btns div{border-radius:20px;padding:16px;color:#fff;font-weight:700;height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.c4 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef0f6}.c4 .li:last-child{border:0}.c4 .li .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.c4 .li div{flex:1}.c4 .li small{color:#8a90a0;display:block}
+.c4 .hd{display:flex;justify-content:space-between;align-items:center}.c4 .hd b{font-size:22px}.c4 .dots{display:flex;gap:6px;margin:8px 0 10px}.c4 .dots i{flex:1;height:8px;border-radius:4px;background:#e6e9f2}.c4 .dots i.d{background:#19c3a6}
+.c4 .sr{display:flex;align-items:center;gap:10px;padding:8px 0}.c4 .sr .v{flex:1;font-size:18px;font-weight:700}.c4 .sr small{color:#8a90a0;font-weight:500}
+.c4 .sr .c{width:34px;height:34px;border-radius:50%;border:2px solid #dfe3ee;display:grid;place-items:center;color:#fff}.c4 .sr.d .c{background:#19c3a6;border-color:#19c3a6}
+.c4 .rest{position:absolute;left:14px;right:14px;bottom:76px;background:#1b1f2a;color:#fff;border-radius:22px;padding:12px 16px;display:flex;align-items:center;gap:14px}.c4 .rest b{font-size:26px;flex:1}
+/* ============ 5. 컬러 블록 ============ */
+.c5{background:#1d2cf3;color:#fff}
+.c5 .scr{padding-top:44px}
+.c5 .nav{background:#1d2cf3;font-size:11px}
+.c5 h2{font-size:44px;line-height:1;margin:6px 0 4px;letter-spacing:-.03em}.c5 .sub{opacity:.8;margin:0 0 18px}
+.c5 .stack{margin:0 -18px;padding:0 18px}
+.c5 .blk{border-radius:34px;padding:20px;margin-bottom:-26px;position:relative;color:#111}
+.c5 .b1{background:#ffcf3f;padding-bottom:46px}.c5 .b2{background:#ff7a59;padding-bottom:46px}.c5 .b3{background:#f4f1ea;padding-bottom:40px;margin-bottom:0}
+.c5 .blk h3{font-size:26px;margin:2px 0}.c5 .blk small{opacity:.7}.c5 .blk .go{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-size:18px}
+.c5 .blk .num{font-size:40px;font-weight:800;letter-spacing:-.03em}
+.c5 .li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1112}.c5 .li small{display:block}
+.c5 .li:last-child{border:0}
+.c5 .ex{font-size:30px;font-weight:800;margin:4px 0 12px;letter-spacing:-.03em}
+.c5 .sr{display:flex;align-items:center;gap:10px;background:#ffffff1f;border-radius:22px;padding:10px 12px;margin:8px 0}
+.c5 .sr.d{background:#ffcf3f;color:#111}.c5 .sr .v{flex:1;font-size:22px;font-weight:800}.c5 .sr small{font-weight:500;opacity:.7}
+.c5 .sr .c{width:38px;height:38px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}.c5 .sr.d .c{background:#111;color:#ffcf3f}
+.c5 .rest{position:absolute;left:14px;right:14px;bottom:76px;background:#ff7a59;color:#111;border-radius:30px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}.c5 .rest b{font-size:34px;letter-spacing:-.03em}
+</style></head><body>
+<header>
+<h1>Health 앱 디자인 아이디어 5가지</h1>
+<div class="rev"><h3>지금 디자인이 딱딱하고 “AI가 만든 느낌”인 이유 (앱 화면 캡처를 보고 정리)</h3>
+<ul>
+<li><b>검정 + 형광 라임 + 흰 배경</b>이라는 가장 흔한 “피트니스 앱 기본값” 조합입니다. 브랜드 개성이 없습니다.</li>
+<li><b>모서리가 거의 직각</b>인 박스에 <b>1px 테두리</b>를 모든 곳에 둘러, 입력칸·버튼·카드가 전부 같은 “표” 모양으로 보입니다.</li>
+<li><b>색이 한 가지뿐</b>이라 헬스/러닝, 완료/미완료, 강조/보조의 구분이 크기와 굵기에만 의존합니다. 감정(뿌듯함, 쉬는 시간의 여유)이 전달되지 않습니다.</li>
+<li>숫자는 크지만 <b>모든 정보가 같은 비중으로 나열</b>(홈의 3개 통계, 러닝의 거리/페이스)되어 “오늘 무엇을 하면 되나”가 안 보입니다.</li>
+<li>화면 사이 <b>일러스트·아이콘·모션 같은 즐거움 요소가 없고</b>, 빈 공간(러닝 화면 아래쪽)이 그대로 비어 있습니다.</li>
+</ul></div>
+<div class="tabs" id="tabs"></div>
+<p class="desc" id="desc"></p>
+</header>
+<div class="stage" id="stage"></div>
+<script>
+const ideas=[
+{n:"1. 종이 노트",d:"손으로 쓰는 운동 일지 느낌. 따뜻한 크림 바탕 + 테라코타, 숫자와 제목에 명조(세리프)를 써서 “기록을 남긴다”는 정서를 줍니다. 한 주는 도장(스탬프)으로 표시합니다.",c:"c1"},
+{n:"2. 말랑 파스텔",d:"둥글고 친근한 앱. 라벤더 바탕에 종류별 파스텔 색(헬스=노랑, 러닝=민트), 큼직한 둥근 모서리와 알약 버튼. 쓰기 부담이 적고 귀엽습니다.",c:"c2"},
+{n:"3. 나이트 그라데이션",d:"밤에 운동하는 사람을 위한 짙은 남색 + 주황→분홍 그라데이션, 반투명 유리 카드. 완료한 세트가 빛나듯 표시됩니다.",c:"c3"},
+{n:"4. 링 대시보드",d:"애플 피트니스처럼 “오늘/이번 주 얼마나 했나”를 색 링으로 먼저 보여 줍니다. 색마다 의미(코랄=헬스, 청록=러닝, 노랑=시간)를 부여해 정보 위계가 분명합니다.",c:"c4"},
+{n:"5. 컬러 블록",d:"선명한 코발트 바탕에 노랑·주황 큰 카드를 지갑처럼 겹쳐 쌓은 대담한 디자인. 포스터 같은 큰 글자, 사진 없이도 개성이 강합니다.",c:"c5"}];
+const nav=a=>`<div class="nav">${["홈","헬스","러닝","기록"].map((t,i)=>`<span class="${i==a?"a":""}"><i>${["⌂","🏋","🏃","▦"][i]}</i>${t}</span>`).join("")}</div>`;
+const dw=["일","월","화","수","목","금","토"];
+const T={
+c1:{home:()=>`<div class="kick">2026 · 12월 · 화요일</div><h2>12월 15일</h2><p class="hi">오늘도 한 세트부터 시작해요.</p>
+<div class="stamps">${dw.map((x,i)=>`<div><div class="stamp ${i<2?"d":i==2?"t":""}">${i<2?"✓":x}</div></div>`).join("")}</div>
+<div class="hero"><small>오늘의 루틴</small><h3>가슴 · 삼두</h3><small>종목 2개 · 8세트</small><span class="pill">운동 시작하기</span></div>
+<div class="two"><div class="tile"><span>이번 주 헬스</span><b>1회</b></div><div class="tile"><span>이번 주 러닝</span><b>8.2 km</b></div></div>
+<div class="kick">최근 기록</div><div class="rec"><div><b>하체 데이</b><span>12.14 · 1시간 8분</span></div><em>6,400kg</em></div><div class="rec"><div><b>자유 달리기</b><span>12.13 · 43분</span></div><em>8.2km</em></div>`+nav(0),
+ ses:()=>`<div class="kick">가슴 · 삼두 · 0:00</div><div class="ex">벤치프레스</div><div class="kick" style="margin:2px 0 8px">지난 운동 70kg×8 · 70kg×8</div>
+${[["1",80,8,1],["2",80,8,1],["3",70,8,0],["W",70,8,0]].map(r=>`<div class="setrow ${r[3]?"done":""}"><span class="n">${r[0]}</span><span class="v">${r[1]}<small> kg</small> × ${r[2]}<small> 회</small></span><span class="ck">✓</span></div>`).join("")}
+<div class="pill" style="background:#fffaf1;color:#2b2118;border:1.5px dashed #c9b99f;font-family:system-ui">＋ 세트 추가</div><div class="ex" style="margin-top:22px">바벨 로우</div>
+<div class="setrow"><span class="n">1</span><span class="v">100<small> kg</small> × 8</span><span class="ck">✓</span></div>
+<div class="rest"><span>휴식</span><b>1:30</b><span>건너뛰기</span></div>`+nav(1)},
+c2:{home:()=>`<div class="top"><div><h2>안녕하세요 👋</h2><p class="sub">12월 15일 화요일</p></div><div class="av">🙂</div></div>
+<div class="week">${dw.map((x,i)=>`<div class="col"><div class="bar ${i<2?"on":i==2?"t":""}" style="height:${[60,78,30,12,12,12,12][i]}px"></div><small>${x}</small></div>`).join("")}</div>
+<div class="go"><small>오늘의 루틴</small><h3>가슴 · 삼두</h3><small>종목 2개 · 8세트</small><br><b>시작하기</b></div>
+<div class="duo"><div class="t1"><i>🏋️</i><b>헬스<br><small>이번 주 1회</small></b></div><div class="t2"><i>🏃</i><b>러닝<br><small>이번 주 8.2km</small></b></div></div>
+<div class="li"><div class="ic">🏋️</div><div><b>하체 데이</b><small>12.14 · 1시간 8분</small></div><em>6,400kg</em></div>
+<div class="li"><div class="ic" style="background:#bdf0dc">🏃</div><div><b>자유 달리기</b><small>12.13 · 43분</small></div><em>8.2km</em></div>`+nav(0),
+ ses:()=>`<div class="top"><div><h2>가슴 · 삼두</h2><p class="sub">0:00 · 2세트 완료 · 1,280kg</p></div></div>
+<div class="card"><h4>벤치프레스 <small style="color:#7d79a0;font-weight:500">가슴</small></h4><div class="sets">
+${[[80,8,1],[80,8,1],[70,8,0],[70,8,0]].map((r,i)=>`<div class="s ${r[2]?"d":""}"><span class="t">${r[0]}<small> kg</small> · ${r[1]}<small> 회</small></span><span class="c">✓</span></div>`).join("")}
+<div class="s" style="justify-content:center;background:none;border:2px dashed #d7d2f5;color:#7b6bff;font-weight:700">＋ 세트 추가</div></div></div>
+<div class="card"><h4>바벨 로우 <small style="color:#7d79a0;font-weight:500">등</small></h4><div class="sets"><div class="s"><span class="t">100<small> kg</small> · 8<small> 회</small></span><span class="c">✓</span></div></div></div>
+<div class="rest"><div><small style="opacity:.7">휴식</small><br><b>1:30</b></div><span>건너뛰기</span></div>`+nav(1)},
+c3:{home:()=>{const r=(p,c,rad)=>`<circle cx="50" cy="50" r="${rad}" fill="none" stroke="#ffffff1a" stroke-width="9"/><circle cx="50" cy="50" r="${rad}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${2*Math.PI*rad*p} 999" transform="rotate(-90 50 50)"/>`;
+ return `<div class="k">12월 15일 화요일</div><h2>좋은 저녁이에요</h2>
+<div class="glass ring"><svg width="96" height="96" viewBox="0 0 100 100">${r(.33,"#ff8a4c",42)}${r(.7,"#ff3d81",30)}</svg><div><span class="k">이번 주</span><b>헬스 1회</b><b>러닝 8.2km</b></div></div>
+<div class="grad"><span style="opacity:.85;font-size:12px">오늘의 루틴</span><h3>가슴 · 삼두</h3><span style="opacity:.85">종목 2개 · 8세트</span><b>운동 시작</b></div>
+<div class="duo"><div class="glass"><span style="font-size:24px">🏋️</span><b>헬스</b></div><div class="glass"><span style="font-size:24px">🏃</span><b>러닝</b></div></div>
+<div class="li"><div><b>하체 데이</b><small>12.14 · 1시간 8분</small></div><em>6,400kg</em></div><div class="li"><div><b>자유 달리기</b><small>12.13 · 43분</small></div><em>8.2km</em></div>`+nav(0)},
+ ses:()=>`<div class="k">가슴 · 삼두 · 0:00</div><h2 style="margin-bottom:4px">벤치프레스</h2><div class="k" style="margin-bottom:10px">지난 운동 70kg×8 · 70kg×8</div>
+${[[80,8,1],[80,8,1],[70,8,0],[70,8,0]].map((r,i)=>`<div class="setr ${r[2]?"d":""}"><span class="k" style="width:16px">${i+1}</span><span class="v">${r[0]}<small> kg</small> × ${r[1]}</span><span class="c">✓</span></div>`).join("")}
+<div class="setr" style="justify-content:center;border:1px dashed #ffffff33;background:none;color:#ff9db8">＋ 세트 추가</div>
+<h2 style="margin:20px 0 6px">바벨 로우</h2><div class="setr"><span class="k" style="width:16px">1</span><span class="v">100<small> kg</small> × 8</span><span class="c">✓</span></div>
+<div class="rest"><svg width="44" height="44" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#ff3d81" stroke-width="10" stroke-linecap="round" stroke-dasharray="170 999" transform="rotate(-90 50 50)"/></svg><b>1:30</b><span class="k">건너뛰기</span></div>`+nav(1)},
+c4:{home:()=>{const r=(p,c,rad)=>`<circle cx="60" cy="60" r="${rad}" fill="none" stroke="${c}22" stroke-width="12"/><circle cx="60" cy="60" r="${rad}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${2*Math.PI*rad*p} 999" transform="rotate(-90 60 60)"/>`;
+ return `<h2>12월 15일 <span style="font-weight:400;color:#8a90a0">화</span></h2>
+<div class="card big"><svg width="120" height="120" viewBox="0 0 120 120">${r(.25,"#ff4d5e",52)}${r(.82,"#19c3a6",37)}${r(.6,"#ffb020",22)}</svg>
+<div class="lg"><div><i class="dot" style="background:#ff4d5e"></i>헬스 <b>1</b>/4회</div><div><i class="dot" style="background:#19c3a6"></i>러닝 <b>8.2</b>/10km</div><div><i class="dot" style="background:#ffb020"></i>시간 <b>1h 51m</b></div></div></div>
+<div class="card"><div class="hd"><div><small style="color:#8a90a0">오늘의 루틴</small><br><b>가슴 · 삼두</b></div><div style="background:#ff4d5e;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700">시작</div></div><small style="color:#8a90a0">종목 2개 · 8세트</small></div>
+<div class="btns"><div style="background:#ff4d5e"><span style="font-size:24px">🏋️</span>헬스 시작</div><div style="background:#19c3a6"><span style="font-size:24px">🏃</span>러닝 시작</div></div>
+<div class="card" style="margin-top:12px"><b>최근 기록</b><div class="li"><div class="ic" style="background:#ff4d5e">🏋</div><div><b>하체 데이</b><small>12.14 · 1시간 8분</small></div><b>6,400kg</b></div><div class="li"><div class="ic" style="background:#19c3a6">🏃</div><div><b>자유 달리기</b><small>12.13 · 43분</small></div><b>8.2km</b></div></div>`+nav(0)},
+ ses:()=>`<div class="card"><div class="hd"><div><small style="color:#8a90a0">가슴 · 삼두 · 0:00</small><br><b>2 / 8 세트</b></div><svg width="56" height="56" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#ff4d5e22" stroke-width="14"/><circle cx="60" cy="60" r="48" fill="none" stroke="#ff4d5e" stroke-width="14" stroke-linecap="round" stroke-dasharray="75 999" transform="rotate(-90 60 60)"/></svg></div>
+<div class="dots">${[1,1,0,0,0,0,0,0].map(x=>`<i class="${x?"d":""}"></i>`).join("")}</div><small style="color:#8a90a0">총 볼륨 1,280kg</small></div>
+<div class="card"><b style="font-size:19px">벤치프레스</b> <small style="color:#8a90a0">가슴</small>
+${[[80,8,1],[80,8,1],[70,8,0],[70,8,0]].map((r,i)=>`<div class="sr ${r[2]?"d":""}"><span style="width:16px;color:#8a90a0">${i+1}</span><span class="v">${r[0]}<small> kg</small> × ${r[1]}<small> 회</small></span><span class="c">✓</span></div>`).join("")}
+<div style="text-align:center;color:#ff4d5e;font-weight:700;padding:6px">＋ 세트 추가</div></div>
+<div class="card"><b style="font-size:19px">바벨 로우</b> <small style="color:#8a90a0">등</small><div class="sr"><span style="width:16px;color:#8a90a0">1</span><span class="v">100<small> kg</small> × 8</span><span class="c">✓</span></div></div>
+<div class="rest"><span style="opacity:.7">휴식</span><b>1:30</b><span style="background:#ffffff22;border-radius:999px;padding:8px 14px">건너뛰기</span></div>`+nav(1)},
+c5:{home:()=>`<div style="opacity:.8">화요일</div><h2>12.15</h2><p class="sub">이번 주 헬스 1회 · 러닝 8.2km</p>
+<div class="stack"><div class="blk b1"><small>오늘의 루틴</small><h3>가슴 · 삼두</h3><small>종목 2개 · 8세트</small><span class="go">→</span></div>
+<div class="blk b2"><small>러닝</small><h3>기록 시작</h3><small>자유 달리기 · 목표 설정</small><span class="go">→</span></div>
+<div class="blk b3"><small>최근 기록</small><div class="li"><div><b>하체 데이</b><small>12.14 · 1시간 8분</small></div><b>6,400kg</b></div><div class="li"><div><b>자유 달리기</b><small>12.13 · 43분</small></div><b>8.2km</b></div></div></div>`+nav(0),
+ ses:()=>`<div style="opacity:.8">가슴 · 삼두 · 0:00</div><div class="ex">벤치프레스</div>
+${[[80,8,1],[80,8,1],[70,8,0],[70,8,0]].map((r,i)=>`<div class="sr ${r[2]?"d":""}"><span style="width:14px;opacity:.7">${i+1}</span><span class="v">${r[0]}<small> kg</small> × ${r[1]}</span><span class="c">✓</span></div>`).join("")}
+<div class="sr" style="justify-content:center;background:none;border:2px dashed #ffffff55">＋ 세트 추가</div>
+<div class="ex" style="margin-top:20px">바벨 로우</div><div class="sr"><span style="width:14px;opacity:.7">1</span><span class="v">100<small> kg</small> × 8</span><span class="c">✓</span></div>
+<div class="rest"><span style="font-weight:700">휴식</span><b>1:30</b><span style="background:#111;color:#fff;border-radius:999px;padding:8px 14px">건너뛰기</span></div>`+nav(1)}
+};
+const tabs=document.getElementById("tabs"),stage=document.getElementById("stage"),desc=document.getElementById("desc");
+function show(i){[...tabs.children].forEach((b,j)=>b.classList.toggle("on",i==j));const k=ideas[i].c;desc.textContent=ideas[i].d;
+ stage.innerHTML=[["홈","home"],["운동 진행(헬스)","ses"]].map(([l,f])=>`<div><div class="phone ${k}"><div class="scr">${T[k][f]()}</div></div><div class="lbl">${l}</div></div>`).join("")}
+ideas.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x.n;b.onclick=()=>show(i);tabs.appendChild(b)});show(0);
+</script></body></html>

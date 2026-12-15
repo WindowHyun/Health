@@ -1,12 +1,22 @@
 package com.windowhyun.health.ui.gym
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -75,8 +85,9 @@ fun ExercisePickerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
+                .weight(1f, fill = false)
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -93,13 +104,21 @@ fun ExercisePickerSheet(
                         )
                     }
                 }
-                TextButton(onClick = onDismiss) { Text("완료") }
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
+                ) {
+                    Icon(Icons.Filled.Close, contentDescription = "닫기", modifier = Modifier.size(18.dp))
+                }
             }
 
-            OutlinedTextField(
+            TextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("종목 검색") },
+                placeholder = { Text("종목 검색") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 // 입력한 글자를 한 번에 지울 수 있게 한다(부위 필터와 함께 쓰다 목록이 비면 원인을 찾기 쉽다).
                 trailingIcon = if (query.isNotEmpty()) {
@@ -111,6 +130,13 @@ fun ExercisePickerSheet(
                 } else {
                     null
                 },
+                shape = RoundedCornerShape(14.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -120,6 +146,11 @@ fun ExercisePickerSheet(
                         selected = bodyPartFilter == null,
                         onClick = { bodyPartFilter = null },
                         label = { Text("전체") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                            selectedLabelColor = MaterialTheme.colorScheme.surface,
+                        ),
+
                     )
                 }
                 items(BodyPart.entries) { part ->
@@ -127,6 +158,10 @@ fun ExercisePickerSheet(
                         selected = bodyPartFilter == part,
                         onClick = { bodyPartFilter = if (bodyPartFilter == part) null else part },
                         label = { Text(part.label) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                            selectedLabelColor = MaterialTheme.colorScheme.surface,
+                        ),
                     )
                 }
             }
@@ -197,16 +232,30 @@ fun ExercisePickerSheet(
             Hairline()
 
             LazyColumn(
-                modifier = Modifier.heightIn(max = 360.dp),
+                modifier = Modifier.weight(1f, fill = false),
             ) {
                 items(filtered, key = { it.id }) { exercise ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onPick(exercise) }
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = exercise.bodyPart.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                        }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(text = exercise.name, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -220,9 +269,20 @@ fun ExercisePickerSheet(
                             Text(
                                 text = if (added == 1) "담음" else "담음 ×$added",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = MaterialTheme.colorScheme.surface,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp),
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.onSurface, CircleShape)
+                                    .padding(horizontal = 10.dp, vertical = 2.dp),
+                            )
+                        } else {
+                            Icon(
+                                Icons.Filled.Add,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                                    .padding(6.dp),
                             )
                         }
                         if (manager != null && !exercise.isBuiltIn) {
@@ -243,6 +303,16 @@ fun ExercisePickerSheet(
                 }
             }
         }
+
+        // 맨 아래에 고정된 완료 버튼. 목록을 아무리 내려도 바로 닫을 수 있다.
+        val total = addedCounts.values.sum()
+        Hairline()
+        HealthButton(
+            onClick = onDismiss,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+        ) { Text(if (total > 0) "완료 · ${total}개 담음" else "완료") }
     }
 
     val target = editing

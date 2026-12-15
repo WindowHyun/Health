@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health 앱 – 구글 플레이스토어 출시 준비 가이드</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1b1f;--mut:#605d66;--line:#e2e0e6;--acc:#d84315;--card:#fff;--ok:#2e7d32;--warn:#b26a00;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#141318;--fg:#e6e1e9;--mut:#a9a5b0;--line:#33313a;--acc:#ff8a65;--card:#1d1b22;--ok:#81c784;--warn:#ffb74d;--bad:#ef9a9a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:21px;margin:44px 0 12px;padding-top:12px;border-top:2px solid var(--line)}h3{font-size:17px;margin:22px 0 6px}
+p{margin:8px 0}.sub{color:var(--mut)}
+nav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 20px;margin:20px 0}
+nav ol{margin:4px 0;padding-left:22px}a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--card)}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}pre code{border:0;padding:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;margin-right:6px;color:#fff}
+.must{background:var(--bad)}.chk{background:var(--warn)}.ok{background:var(--ok)}
+.note{border-left:4px solid var(--warn);background:var(--card);padding:8px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+ul.todo{list-style:none;padding-left:0}ul.todo li{padding:3px 0}ul.todo li::before{content:"☐ ";color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Health 앱 – 구글 플레이스토어 출시 준비 가이드</h1>
+<p class="sub">현재 상태(v0.9.6, versionCode 26, <code>com.windowhyun.health</code>, targetSdk 35)를 기준으로 “무엇을 고쳐야 올릴 수 있는지”를 정리했습니다.
+지금까지는 개인용 APK 직접 설치(<code>docs/RELEASE.md</code>)였기 때문에, 스토어 출시에 필요한 항목이 여러 개 빠져 있습니다.</p>
+<div class="note"><b>확인 필요:</b> Play Console 정책(테스트 인원·기간, 목표 API 레벨, 선언 양식)은 자주 바뀝니다. 아래 수치는 작성 시점에 알고 있는 내용이며, 제출 직전에 Play Console 의 “앱 콘텐츠”·정책 센터 안내로 다시 확인하세요.</div>
+
+<nav><b>목차</b><ol>
+<li><a href="#s0">전체 로드맵</a></li>
+<li><a href="#s1">계정 · 사전 준비</a></li>
+<li><a href="#s2">빌드 · 서명 변경 (AAB)</a></li>
+<li><a href="#s3">코드 · 매니페스트 수정 사항</a></li>
+<li><a href="#s4">권한 · 민감 정보 선언</a></li>
+<li><a href="#s5">개인정보처리방침 · 데이터 보안 양식</a></li>
+<li><a href="#s6">스토어 등록정보 · 에셋</a></li>
+<li><a href="#s7">테스트 → 프로덕션 절차</a></li>
+<li><a href="#s8">출시 후 운영</a></li>
+<li><a href="#s9">최종 체크리스트</a></li></ol></nav>
+
+<h2 id="s0">1. 전체 로드맵</h2>
+<table>
+<tr><th>단계</th><th>내용</th><th>예상 소요</th></tr>
+<tr><td>A</td><td>개발자 계정 생성 · 본인 인증</td><td>며칠(인증 대기)</td></tr>
+<tr><td>B</td><td>코드/빌드 수정 (AAB, 서명, 권한 정리, 지도 키)</td><td>1~3일</td></tr>
+<tr><td>C</td><td>개인정보처리방침 · 스토어 에셋 · 선언 양식 작성</td><td>1~2일</td></tr>
+<tr><td>D</td><td>비공개 테스트(Closed testing) – 개인 계정은 테스터 모집 후 일정 기간 유지 필요</td><td>최소 2주 안팎</td></tr>
+<tr><td>E</td><td>프로덕션 신청 → 심사</td><td>수일~1주</td></tr>
+</table>
+<p>가장 오래 걸리는 것은 <b>D(비공개 테스트)</b>입니다. 계정을 먼저 만들고 테스트를 빨리 시작하는 것이 전체 일정을 줄입니다.</p>
+
+<h2 id="s1">2. 계정 · 사전 준비</h2>
+<ul class="todo">
+<li>Google Play Console 개발자 계정 등록 (1회 등록비 US$25, 본인 신원 확인 필요)</li>
+<li>계정 유형 결정: <b>개인</b> vs <b>조직</b>. 2023년 11월 이후 만든 <b>개인 계정</b>은 프로덕션 신청 전에 비공개 테스트를 일정 인원이 일정 기간 이상 유지해야 합니다(12명 · 14일 이상으로 알고 있음 – 제출 전 최신 기준 확인). 조직(사업자) 계정은 이 요건이 면제됩니다.</li>
+<li>개인 계정은 연락처 이메일·주소가 스토어에 노출될 수 있음 → 별도 지원용 이메일 준비</li>
+<li>앱 이름 확정: “Health”는 너무 일반적이라 중복·상표 이슈, 검색 노출 모두 불리합니다. 고유한 이름 권장.</li>
+<li><b>applicationId(<code>com.windowhyun.health</code>)는 한 번 올리면 영구 고정</b>입니다. 바꾸려면 지금이 마지막 기회입니다.</li>
+</ul>
+
+<h2 id="s2">3. 빌드 · 서명 변경 (APK → AAB)</h2>
+<p>플레이스토어는 신규 앱을 <b>AAB(Android App Bundle)</b>로만 받습니다. 현재 <code>RELEASE.md</code>는 APK 기준입니다.</p>
+<h3>3-1. Play 앱 서명(Play App Signing)</h3>
+<ul>
+<li>Google이 <b>앱 서명 키</b>를 보관하고, 내가 가진 키는 <b>업로드 키</b>가 됩니다. 업로드 키를 잃어도 재설정이 가능해 지금보다 안전합니다.</li>
+<li>기존 <code>health-release.jks</code>를 그대로 업로드 키로 써도 됩니다. 단, <b>직접 설치해 쓰던 APK와 스토어 설치본은 서명이 달라</b> 서로 덮어쓰기 업데이트가 안 됩니다(백업 후 재설치 필요).</li>
+</ul>
+<h3>3-2. 명령</h3>
+<pre><code># 릴리즈 AAB 생성
+./gradlew clean :app:testDebugUnitTest :app:lintRelease :app:bundleRelease
+# 결과: app/build/outputs/bundle/release/app-release.aab</code></pre>
+<h3>3-3. 빌드 설정 수정</h3>
+<ul>
+<li><code>versionCode</code>는 업로드마다 <b>반드시 증가</b>(현재 26). <code>versionName</code>은 사용자에게 보이는 값.</li>
+<li><code>enableV1Signing=false</code> 설정은 APK용입니다. AAB는 업로드 키로 서명되므로 문제 없지만, 로컬 APK 테스트용으로 유지해도 됩니다.</li>
+<li><b>targetSdk</b>: 현재 35. 신규·업데이트 앱은 Google이 정한 최신 API 레벨 요건이 있습니다(매년 8월경 상향). 제출 시점의 요건이 36 이상이면 <code>compileSdk/targetSdk 36 + AGP 8.9.1+ + Gradle 업그레이드</code>가 필요합니다. 이 업그레이드는 Health Connect 안정판(1.1.0)을 쓸 수 있게 해 주는 효과도 있습니다(현재는 호환 문제로 <code>1.1.0-beta01</code> 사용 중).</li>
+<li><b>네이버 지도 Client ID</b>: 지금은 <code>local.properties</code>/환경변수로만 주입됩니다. 릴리즈 빌드에도 반드시 들어가야 하고, 네이버 클라우드 콘솔에서 <b>패키지명(<code>com.windowhyun.health</code>)을 등록</b>해야 지도가 뜹니다. 키가 비면 지도가 “지도 키가 설정되지 않았습니다”로 나옵니다.</li>
+<li>난독화(<code>isMinifyEnabled=true</code>)가 이미 켜져 있으므로, <b>릴리즈 빌드를 실기기에서 전수 테스트</b>하세요. 특히 Room, Hilt, Health Connect, 네이버 지도 SDK(리플렉션) 쪽 크래시가 릴리즈에서만 나는 경우가 많습니다. 필요 시 <code>proguard-rules.pro</code>에 keep 규칙 추가.</li>
+<li>난독화 매핑 파일(<code>mapping.txt</code>)이 Play Console에 함께 올라가므로 크래시 리포트가 읽기 쉬워집니다(AAB 업로드 시 자동 포함).</li>
+</ul>
+
+<h2 id="s3">4. 코드 · 매니페스트 수정 사항</h2>
+<table>
+<tr><th>항목</th><th>현재</th><th>해야 할 일</th></tr>
+<tr><td>USE_EXACT_ALARM</td><td>휴식 타이머 알람용으로 선언</td><td><span class="tag must">위험</span>이 권한은 정책상 <b>알람·타이머·캘린더 핵심 기능 앱</b>에만 허용됩니다. 운동 앱의 휴식 타이머는 심사에서 거절될 수 있습니다. 대안: 정확한 알람을 포기하고 포그라운드 서비스/<code>setAndAllowWhileIdle</code>(부정확 알람)로 바꾸거나, <code>SCHEDULE_EXACT_ALARM</code>(사용자 허용 방식)으로 전환. 휴식 타이머가 화면이 꺼져도 정확해야 하는지 결정 필요.</td></tr>
+<tr><td>ACCESS_FINE_LOCATION + FOREGROUND_SERVICE_LOCATION</td><td>러닝 추적 서비스</td><td>Play Console의 <b>포그라운드 서비스 권한 선언</b> 양식과 <b>사용 시연 영상</b> 제출 필요. 백그라운드 위치(<code>ACCESS_BACKGROUND_LOCATION</code>)는 쓰지 않으니 선언하지 마세요(현재 미사용 – 좋음).</td></tr>
+<tr><td>위치 사용 고지</td><td>권한 요청 화면 있음</td><td>“앱이 닫혀 있거나 사용 중이 아닐 때도 러닝 기록을 위해 위치를 수집”한다는 <b>눈에 띄는 사전 고지(Prominent disclosure)</b> 화면을 권한 요청 <b>이전</b>에 표시. 동의/거부 버튼 필요.</td></tr>
+<tr><td>ACTIVITY_RECOGNITION</td><td>걸음/활동 감지</td><td>실제 사용처가 있는지 확인. 안 쓰면 제거(선언 부담 감소).</td></tr>
+<tr><td>Health Connect 권한 7개</td><td>쓰기 5 + 읽기 2</td><td>실제 쓰는 것만 남기기. Play Console의 <b>Health Connect 권한 선언</b> 양식에 각각 사유 작성. 개인정보 처리방침 화면(<code>HealthPermissionRationaleActivity</code>)이 이미 있음 – 방침 URL과 내용 일치 확인.</td></tr>
+<tr><td>android:allowBackup</td><td>true</td><td>의도한 것인지 확인. 위치 경로·건강 데이터가 구글 드라이브 백업에 들어갈 수 있으므로 <code>backup_rules.xml</code>/<code>data_extraction_rules.xml</code>로 제외 대상 점검.</td></tr>
+<tr><td>의료 면책 문구</td><td>없음(추정)</td><td>앱 안(설정/정보 화면)과 스토어 설명에 “의료 기기가 아니며 진단·치료 목적이 아님” 문구 추가. 건강 앱 심사에서 확인합니다.</td></tr>
+<tr><td>디버그 흔적</td><td>DEV 아이콘은 debug 소스셋에만 있음</td><td>release에 영향 없음. 로그(<code>Log.d</code>)에 위치·건강 수치가 찍히지 않는지 점검.</td></tr>
+<tr><td>오픈소스 고지</td><td>없음(추정)</td><td>사용 라이브러리 라이선스 화면 추가(Apache 2.0 등은 고지 의무). 네이버 지도 SDK <b>이용약관/무료 사용량·상용 조건</b>도 확인.</td></tr>
+<tr><td>접근성 · 화면 크기</td><td>-</td><td>태블릿/폴더블에서 레이아웃이 깨지지 않는지, 큰 글씨·TalkBack에서 사용 가능한지 확인(Play 사전 출시 보고서에서 점검 가능).</td></tr>
+</table>
+
+<h2 id="s4">5. 권한 · 민감 정보 선언 (Play Console → 앱 콘텐츠)</h2>
+<ul class="todo">
+<li><b>포그라운드 서비스 선언</b>(위치 유형): 사용 이유와 영상 링크</li>
+<li><b>Health Connect 선언</b>: 쓰는 데이터 유형별 사유, 사용자에게 어떻게 이득인지</li>
+<li><b>건강 앱 선언(Health apps)</b>: 앱 카테고리 선택(피트니스/운동 추적), 의료 기능 없음 명시</li>
+<li><b>정확한 알람 선언</b>: 3장의 결정에 따라(권장: 권한 자체를 없애 선언을 피함)</li>
+<li><b>광고 포함 여부</b>(현재 없음), <b>앱 접근 권한</b>(로그인 없음 → “특별한 접근 불필요”)</li>
+<li><b>콘텐츠 등급</b> 설문 · <b>타겟층</b>(성인/13세 이상 권장; 아동 대상으로 하면 추가 정책 적용) · <b>뉴스·정부·금융 앱 여부</b> 해당 없음</li>
+</ul>
+
+<h2 id="s5">6. 개인정보처리방침 · 데이터 보안 양식</h2>
+<p>위치와 건강 정보를 다루므로 <b>개인정보처리방침 URL은 필수</b>이며 앱 안에서도 접근 가능해야 합니다. 로그인·서버가 없는 오프라인 앱이라는 점이 큰 장점입니다.</p>
+<h3>방침에 반드시 들어갈 내용</h3>
+<ul>
+<li>수집 항목: 위치(러닝 경로), 운동 기록, 신체 정보(체중 등 입력 시), Health Connect 데이터(심박·체중 읽기, 운동·경로·거리·걸음·칼로리 쓰기)</li>
+<li>저장 위치: 기기 내부 DB(Room)에만 저장, 개발자 서버로 전송 없음(사실일 때만 기재)</li>
+<li><b>제3자 전송</b>: 네이버 지도 SDK가 지도 타일 요청 시 기기 정보·IP 등을 처리할 수 있음 → 네이버 약관 확인 후 기재</li>
+<li>삭제 방법: 앱 삭제 / 앱 내 데이터 삭제 기능 / Health Connect 데이터 삭제 방법</li>
+<li>Health Connect 데이터는 광고·판매·AI 학습에 사용하지 않는다는 명시(정책 요구)</li>
+<li>문의 이메일</li>
+</ul>
+<h3>호스팅</h3>
+<p>방침 문서를 GitHub Pages나 공개 노션 등 <b>누구나 접속 가능한 고정 URL</b>에 올립니다(로그인 필요한 URL은 거절됨).</p>
+<h3>데이터 보안(Data safety) 양식 작성 가이드</h3>
+<table>
+<tr><th>데이터</th><th>수집</th><th>공유</th><th>비고</th></tr>
+<tr><td>대략/정확한 위치</td><td>예(앱 기능)</td><td>아니오*</td><td>기기 내 처리·저장. *지도 SDK 처리는 네이버 약관에 따라 “공유” 해당 여부 판단</td></tr>
+<tr><td>건강·피트니스 정보</td><td>예</td><td>아니오</td><td>Health Connect는 사용자가 허용한 범위만</td></tr>
+<tr><td>전송 중 암호화</td><td colspan="3">서버 전송이 없으면 “데이터 수집/공유 없음” 기준으로 답변 – 단, 위치처럼 <b>기기에서 처리되는 데이터도 ‘수집’으로 신고해야 하는지</b> 양식 안내를 읽고 판단</td></tr>
+<tr><td>삭제 요청 방법</td><td colspan="3">앱 내 삭제 또는 앱 삭제로 처리된다고 기재</td></tr>
+</table>
+<p class="sub">양식 답변과 방침 내용, 실제 앱 동작이 서로 다르면 심사 거절·게시 중단 사유가 됩니다. 셋을 반드시 일치시키세요.</p>
+
+<h2 id="s6">7. 스토어 등록정보 · 에셋</h2>
+<table>
+<tr><th>항목</th><th>규격 / 규칙</th></tr>
+<tr><td>앱 이름</td><td>최대 30자. 고유한 이름 권장</td></tr>
+<tr><td>간단한 설명</td><td>최대 80자 – 예: “광고 없는 오프라인 헬스·러닝 기록 앱”</td></tr>
+<tr><td>자세한 설명</td><td>최대 4000자. 기능(헬스 루틴·템플릿·종목 296개·러닝 GPS·Health Connect 연동), 오프라인/무광고/로그인 없음, 의료 면책 문구</td></tr>
+<tr><td>앱 아이콘</td><td>512×512 PNG, 32비트, 알파 포함, 최대 1MB. (앱 내 어댑티브 아이콘과 별개로 업로드)</td></tr>
+<tr><td>그래픽 이미지(피처)</td><td>1024×500 PNG/JPG</td></tr>
+<tr><td>휴대전화 스크린샷</td><td>최소 2장(권장 4~8장), 한 변 320~3840px, 비율 16:9~9:16. 디버그 빌드의 “DEV” 아이콘/지도 키 없음 화면이 찍히지 않게 <b>릴리즈 빌드(지도 키 포함)</b>로 촬영</td></tr>
+<tr><td>태블릿 스크린샷</td><td>선택(대형 화면 지원 노출에 유리)</td></tr>
+<tr><td>카테고리 / 태그</td><td>건강 및 운동</td></tr>
+<tr><td>연락처</td><td>이메일 필수, 웹사이트/전화는 선택</td></tr>
+<tr><td>현지화</td><td>한국어(기본). 영어 설명도 추가하면 노출 확대</td></tr>
+</table>
+<div class="note"><b>정책 주의:</b> 설명에 타사 앱 이름 나열, “최고/1위” 같은 검증 불가 표현, 키워드 도배는 금지입니다. 경쟁앱 비교 문서(<code>COMPETITOR_COMPARISON.md</code>) 내용을 그대로 스토어 설명에 쓰지 마세요.</div>
+
+<h2 id="s7">8. 테스트 → 프로덕션 절차</h2>
+<ol>
+<li>Play Console에서 앱 만들기(이름·언어·앱/게임·무료/유료 – <b>무료→유료 전환은 불가</b>, 지금 정해야 함)</li>
+<li>앱 콘텐츠 섹션의 모든 선언 완료(4~5장)</li>
+<li><b>내부 테스트</b>: AAB 업로드 → 본인 계정으로 설치해 Play 서명 빌드 확인(지도, 위치, Health Connect, 알람 동작)</li>
+<li><b>비공개 테스트</b>: 테스터 이메일/구글 그룹 등록 → 인원 기준 충족 상태로 요구 기간 유지(개인 계정). 테스터에게 실제로 설치·사용해 달라고 요청하고 피드백 수집</li>
+<li>사전 출시 보고서(Pre-launch report)에서 크래시·접근성 확인</li>
+<li><b>프로덕션 액세스 신청</b> → 승인 후 프로덕션 트랙에 릴리즈 생성(단계적 출시 20%→100% 권장)</li>
+<li>심사 통과 후 공개. 첫 심사는 며칠~1주 이상 걸릴 수 있음</li>
+</ol>
+
+<h2 id="s8">9. 출시 후 운영</h2>
+<ul>
+<li>업데이트마다 <code>versionCode</code> 증가, 릴리즈 노트(<code>CHANGELOG.md</code> 요약) 작성</li>
+<li>Play Console의 <b>Android vitals</b>(ANR·크래시율) 모니터링. 임계치를 넘으면 노출이 줄어듭니다</li>
+<li>리뷰 응대, 크래시 스택은 mapping 파일로 해석</li>
+<li>매년 목표 API 레벨 상향 요건 대응(미준수 시 업데이트 불가·신규 사용자 노출 제한)</li>
+<li>정책 위반 통지 이메일은 등록한 연락처로 오므로 정기 확인</li>
+<li>업로드 키스토어(<code>health-release.jks</code>)와 비밀번호는 안전한 곳에 이중 백업</li>
+</ul>
+
+<h2 id="s9">10. 최종 체크리스트</h2>
+<h3>코드 · 빌드</h3>
+<ul class="todo">
+<li>앱 이름 · applicationId 확정</li>
+<li>USE_EXACT_ALARM 처리 방침 결정 및 반영</li>
+<li>사용하지 않는 권한 제거(ACTIVITY_RECOGNITION 등)</li>
+<li>위치 사전 고지 화면 추가</li>
+<li>의료 면책 문구 · 오픈소스 라이선스 · 개인정보처리방침 링크를 앱 안에 추가</li>
+<li>targetSdk 최신 요건 확인 후 필요하면 36 + AGP 업그레이드</li>
+<li>네이버 지도 Client ID를 릴리즈 빌드에 주입 + 패키지명 등록</li>
+<li>릴리즈(난독화) AAB를 실기기에서 전 기능 테스트</li>
+<li>백업 규칙 점검, 로그에 민감 정보 없는지 점검</li>
+</ul>
+<h3>Play Console</h3>
+<ul class="todo">
+<li>개발자 계정 · 본인 인증 완료</li>
+<li>개인정보처리방침 URL 게시</li>
+<li>데이터 보안 · 콘텐츠 등급 · 타겟층 · 건강 앱 · 포그라운드 서비스 · Health Connect 선언 완료</li>
+<li>스토어 설명 · 아이콘 512 · 피처 이미지 · 스크린샷(릴리즈 빌드) 업로드</li>
+<li>내부 테스트 → 비공개 테스트(요건 충족) → 프로덕션 신청</li>
+</ul>
+
+<div class="card"><b>권장 진행 순서</b><br>
+① 개발자 계정 만들기(인증 대기 때문에 가장 먼저) → ② 3장·4장 코드 수정(특히 알람 권한, 위치 고지, 지도 키) → ③ 방침 문서 작성·호스팅 → ④ AAB 업로드해 내부/비공개 테스트 시작 → ⑤ 테스트 기간 중 에셋·선언 마무리 → ⑥ 프로덕션 신청.<br>
+원하시면 ②(코드 수정)부터 바로 진행하고, 방침 문서 초안과 스토어 설명문도 작성해 드릴 수 있습니다.</div>
+</main>
+</body>
+</html>

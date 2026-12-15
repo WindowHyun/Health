@@ -1,5 +1,6 @@
 package com.windowhyun.health.ui.gym
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,7 +53,7 @@ import java.util.Locale
 /**
  * 헬스 탭: 루틴 목록. 여기서 바로 운동을 시작할 수 있다.
  *
- * 라임은 "지금 진행 중인 운동" 띠에만 쓴다. 시작 버튼이 모두 라임이면 어느 것이 중요한지 알 수 없고,
+ * 주황은 "지금 진행 중인 운동" 띠에만 쓴다. 시작 버튼이 모두 주황이면 어느 것이 중요한지 알 수 없고,
  * 진행 중인 운동이 있을 때는 새로 시작하는 버튼이 전부 막혀 있어서 그 이유를 한 줄로 알려 준다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,11 +101,10 @@ fun RoutineListScreen(
         topBar = { TopAppBar(title = { Text("헬스") }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            // 라임은 진행 중인 운동 띠가 쓴다. 둘이 나란히 라임이면 어느 쪽이 지금 할 일인지 흐려진다.
             ExtendedFloatingActionButton(
                 onClick = onCreateRoutine,
-                containerColor = MaterialTheme.colorScheme.inverseSurface,
-                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                 text = { Text("루틴 만들기") },
             )
@@ -212,9 +213,14 @@ private fun RoutineCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Hairline()
-        Column(modifier = Modifier.padding(vertical = 16.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(16.dp),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

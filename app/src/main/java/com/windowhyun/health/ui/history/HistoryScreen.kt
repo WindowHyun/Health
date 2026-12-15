@@ -1,5 +1,6 @@
 package com.windowhyun.health.ui.history
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.windowhyun.health.ui.components.healthSegmentedColors
 import com.windowhyun.health.ui.components.runTitle
 import com.windowhyun.health.ui.components.MetricValue
 import com.windowhyun.health.ui.components.Hairline
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,13 +86,14 @@ fun HistoryScreen(
                     SegmentedButton(
                         selected = mode == option,
                         onClick = { viewModel.setMode(option) },
-                        // 알약 모양 대신 각진 모서리로, 선택 표시(체크)는 검정 면으로 대신한다.
+                        // 선택 표시(체크) 대신 고른 칸의 면 색으로 구분한다.
                         shape = SegmentedButtonDefaults.itemShape(
                             index = index,
                             count = HistoryMode.entries.size,
-                            baseShape = MaterialTheme.shapes.small,
+                            baseShape = MaterialTheme.shapes.medium,
                         ),
                         icon = {},
+                        colors = healthSegmentedColors(),
                     ) { Text(option.label) }
                 }
             }
@@ -293,7 +297,7 @@ private fun RunEntryCard(
 }
 
 /**
- * 기록 한 줄. 카드 없이 위에 가는 선만 긋는다. 종류와 시각은 작은 글자로,
+ * 기록 한 줄. 한 단계 밝은 둥근 카드로 구분한다. 종류와 시각은 작은 글자로,
  * 그 기록을 대표하는 값(볼륨 · 거리)은 오른쪽에 크게 둔다.
  */
 @Composable
@@ -307,13 +311,14 @@ private fun EntryRow(
     memo: String?,
     onClick: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Hairline()
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(role = Role.Button, onClick = onClick)
-                .padding(vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {

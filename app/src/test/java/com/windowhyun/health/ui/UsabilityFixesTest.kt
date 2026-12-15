@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
@@ -135,7 +137,8 @@ class UsabilityFixesTest {
         }
 
         compose.onNodeWithText("담음 ×2").assertIsDisplayed()
-        compose.onNodeWithText("2개 담음", substring = true).assertIsDisplayed()
+        // 위쪽 안내 문구와 하단 고정 "완료 · 2개 담음" 버튼, 두 곳에 나온다.
+        compose.onAllNodesWithText("2개 담음", substring = true).assertCountEquals(2)
 
         compose.onNodeWithText("스쿼트").performClick()
         compose.onNodeWithText("벤치프레스").performClick()

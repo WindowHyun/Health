@@ -272,7 +272,7 @@ fun RunSetupScreen(
     }
 }
 
-/** 시작 전 점검 띠. 준비되면 라임, 막혀 있으면 오류색 면으로 알린다(글자도 함께 바뀐다). */
+/** 시작 전 점검 띠. 준비되면 주황, 막혀 있으면 오류색 면으로 알린다(글자도 함께 바뀐다). */
 @Composable
 internal fun GpsStatusCard(
     hasPermission: Boolean,
