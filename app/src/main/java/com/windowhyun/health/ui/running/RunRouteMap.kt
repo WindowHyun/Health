@@ -213,7 +213,7 @@ fun RunRouteMap(
         val displayed = route.downsample()
         displayed.toSegments().forEach { segment ->
             if (segment.size < 2) return@forEach
-            // 라임 선 둘레에 어두운 테두리를 둔다. 라임은 밝은 지도에서 혼자서는 안 보이지만
+            // 주황 선 둘레에 어두운 테두리를 둔다. 주황은 밝은 지도에서 혼자서는 안 보이지만
             // (흰 바탕 대비 1.3:1) 테두리가 있으면 라이트/다크 어느 지도에서도 또렷하다.
             layer.paths += PathOverlay(segment.map { LatLng(it.latitude, it.longitude) }).apply {
                 width = (LINE_WIDTH_DP * density).toInt()
@@ -525,7 +525,7 @@ private fun startDot(density: Float, ink: Int): Bitmap {
     }
 }
 
-/** 끝(기록 중에는 현재 위치) 점: 속이 찬 점(어두운 면 + 흰 테두리 + 라임 중심). 기록 중에는 둘레에 라임 후광. */
+/** 끝(기록 중에는 현재 위치) 점: 속이 찬 점(어두운 면 + 흰 테두리 + 주황 중심). 기록 중에는 둘레에 주황 후광. */
 private fun endDot(density: Float, accent: Int, ink: Int, halo: Boolean): Bitmap {
     val radius = END_RADIUS_DP * density
     val border = DOT_BORDER_DP * density
@@ -652,7 +652,7 @@ internal object NaverMapSetup {
 /** 러닝 중 기본 배율. 주변 길이 읽히는 정도. */
 private const val RUNNING_ZOOM = 17.0
 
-/** 경로 선 굵기(dp). 어두운 테두리가 라임 선보다 양쪽으로 2dp 씩 더 나온다. */
+/** 경로 선 굵기(dp). 어두운 테두리가 주황 선보다 양쪽으로 2dp 씩 더 나온다. */
 private const val LINE_WIDTH_DP = 5f
 private const val OUTLINE_WIDTH_DP = 2f
 

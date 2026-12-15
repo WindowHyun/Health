@@ -22,8 +22,8 @@ import com.windowhyun.health.core.util.formatPersonalRecordValue
 import com.windowhyun.health.core.util.formatWeight
 
 /**
- * 새 개인 기록 묶음. 기록마다 라임 상자를 따로 두면 많을 때 화면이 라임으로 가득 차서,
- * 라임 면 하나에 줄로 나열한다. 운동 결과와 운동 기록 상세가 함께 쓴다.
+ * 새 개인 기록 묶음. 기록마다 주황 상자를 따로 두면 많을 때 화면이 주황으로 가득 차서,
+ * 주황 면 하나에 줄로 나열한다. 운동 결과와 운동 기록 상세가 함께 쓴다.
  */
 @Composable
 fun PersonalRecordsPanel(

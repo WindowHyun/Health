@@ -230,7 +230,7 @@ private fun ViewToggle(showMap: Boolean, onChange: (Boolean) -> Unit) {
 /**
  * 멈춰 있다는 것을 숫자 화면에서도 한눈에 알 수 있게 하는 띠.
  * 숫자가 그대로 보여서 멈춘 줄 모르고 서 있는 일이 없도록 한다.
- * 저절로 멈춘 것은 라임, 직접 멈춘 것은 검정(다크에서는 흰색)으로 구분한다.
+ * 저절로 멈춘 것은 주황, 직접 멈춘 것은 검정(다크에서는 흰색)으로 구분한다.
  */
 @Composable
 private fun PauseBanner(autoPaused: Boolean, modifier: Modifier = Modifier) {
@@ -261,7 +261,7 @@ private fun PauseBanner(autoPaused: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-/** 목표 대비 진행. 가는 구분선 위에 라임 선을 굵게 얹는다. */
+/** 목표 대비 진행. 가는 구분선 위에 주황 선을 굵게 얹는다. */
 @Composable
 private fun GoalProgress(progress: Float, modifier: Modifier = Modifier) {
     Box(

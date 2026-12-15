@@ -280,7 +280,7 @@ private fun VerticalHairline() {
     )
 }
 
-/** 일주일을 칸 일곱으로. 운동한 날은 라임, 오늘은 테두리로 표시한다(색만으로 구분하지 않는다). */
+/** 일주일을 칸 일곱으로. 운동한 날은 주황, 오늘은 테두리로 표시한다(색만으로 구분하지 않는다). */
 @Composable
 private fun WeekStrip(today: LocalDate, activeDays: Set<LocalDate>) {
     val start = today.startOfWeek()
@@ -350,7 +350,7 @@ private fun TodayRoutine(routine: Routine, enabled: Boolean, onStart: () -> Unit
     }
 }
 
-/** 헬스 · 러닝을 바로 시작하는 큰 두 칸. 헬스는 라임 면, 러닝은 테두리. */
+/** 헬스 · 러닝을 바로 시작하는 큰 두 칸. 헬스는 주황 면, 러닝은 테두리. */
 @Composable
 private fun StartTiles(onOpenGym: () -> Unit, onOpenRunning: () -> Unit) {
     val colors = MaterialTheme.healthColors

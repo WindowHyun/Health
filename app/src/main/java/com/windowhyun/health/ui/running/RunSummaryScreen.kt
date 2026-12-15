@@ -111,7 +111,7 @@ fun RunSummaryScreen(
 
             if (state.personalBests.isLongestDistance || state.personalBests.isFastestAveragePace) {
                 item {
-                    // 기록 갱신은 라임 면으로. 이 화면에서 가장 눈에 띄어야 하는 소식이다.
+                    // 기록 갱신은 주황 면으로. 이 화면에서 가장 눈에 띄어야 하는 소식이다.
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

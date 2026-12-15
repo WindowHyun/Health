@@ -51,7 +51,7 @@ import java.util.Locale
 /**
  * 헬스 탭: 루틴 목록. 여기서 바로 운동을 시작할 수 있다.
  *
- * 라임은 "지금 진행 중인 운동" 띠에만 쓴다. 시작 버튼이 모두 라임이면 어느 것이 중요한지 알 수 없고,
+ * 주황은 "지금 진행 중인 운동" 띠에만 쓴다. 시작 버튼이 모두 주황이면 어느 것이 중요한지 알 수 없고,
  * 진행 중인 운동이 있을 때는 새로 시작하는 버튼이 전부 막혀 있어서 그 이유를 한 줄로 알려 준다.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,7 +99,7 @@ fun RoutineListScreen(
         topBar = { TopAppBar(title = { Text("헬스") }) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            // 라임은 진행 중인 운동 띠가 쓴다. 둘이 나란히 라임이면 어느 쪽이 지금 할 일인지 흐려진다.
+            // 주황은 진행 중인 운동 띠가 쓴다. 둘이 나란히 주황이면 어느 쪽이 지금 할 일인지 흐려진다.
             ExtendedFloatingActionButton(
                 onClick = onCreateRoutine,
                 containerColor = MaterialTheme.colorScheme.inverseSurface,

@@ -2,6 +2,7 @@ package com.windowhyun.health.ui.session
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -117,11 +118,11 @@ fun SetRow(
     var confirmRemove by remember(set.id) { mutableStateOf(false) }
 
     val isWarmup = set.setType == SetType.WARMUP
-    // 끝낸 세트는 라임을 옅게 깐다. 한눈에 "어디까지 했는지"가 보이되 입력칸 글자는 그대로 읽힌다.
+    // 끝낸 세트는 주황을 옅게 깐다. 한눈에 "어디까지 했는지"가 보이되 입력칸 글자는 그대로 읽힌다.
     val background = when {
         !showComplete -> Color.Transparent
         set.completed && isWarmup -> MaterialTheme.colorScheme.surfaceVariant
-        set.completed -> MaterialTheme.healthColors.accent.copy(alpha = 0.28f)
+        set.completed -> MaterialTheme.healthColors.accent.copy(alpha = 0.16f)
         else -> Color.Transparent
     }
     // 색을 깐 줄에서는 테두리가 묻히지 않게 한 단계 진한 색을 쓴다.
@@ -145,13 +146,14 @@ fun SetRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(background, MaterialTheme.shapes.small)
+            .background(background, MaterialTheme.shapes.medium)
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SetNumberChip(
             set = set,
+            highlighted = showComplete && set.completed,
             onSetTypeChange = onSetTypeChange,
             onRemove = { if (set.completed) confirmRemove = true else onRemove() },
         )
@@ -269,7 +271,7 @@ fun SetRow(
 
 /**
  * 세트 완료 버튼. 운동 중 가장 많이 누르는 버튼이라 크게(52dp) 두고,
- * 끝나면 라임 면에 검정 체크로 바뀐다(색 + 체크 표시 + 접근성 설명이 함께 바뀐다).
+ * 끝나면 주황 면에 검정 체크로 바뀐다(색 + 체크 표시 + 접근성 설명이 함께 바뀐다).
  *
  * 횟수(시간)를 아직 안 적었으면 옅게 보이지만 누를 수는 있다. 누르면 비어 있는 칸으로 가서
  * 무엇을 적어야 하는지 알려 준다. 화면 읽기 도구에도 같은 안내를 상태로 말해 준다.
@@ -285,8 +287,7 @@ private fun CompleteButton(completed: Boolean, ready: Boolean, missing: String, 
             .size(52.dp)
             .alpha(if (waiting) 0.6f else 1f)
             .clip(shape)
-            .background(if (completed) colors.accent else Color.Transparent)
-            .then(if (completed) Modifier else Modifier.border(1.dp, ink, shape))
+            .background(if (completed) colors.accent else MaterialTheme.colorScheme.surfaceContainerHigh)
             .semantics { if (waiting) stateDescription = "$missing 먼저 입력해 주세요" }
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -294,7 +295,7 @@ private fun CompleteButton(completed: Boolean, ready: Boolean, missing: String, 
         Icon(
             imageVector = Icons.Filled.Check,
             contentDescription = if (completed) "세트 완료 취소" else "세트 완료",
-            tint = if (completed) colors.onAccent else ink,
+            tint = if (completed) colors.onAccent else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(28.dp),
         )
     }
@@ -310,28 +311,35 @@ private val SetTypeChoices = listOf(SetType.NORMAL, SetType.WARMUP, SetType.DROP
 @Composable
 private fun SetNumberChip(
     set: WorkoutSet,
+    highlighted: Boolean,
     onSetTypeChange: ((SetType) -> Unit)?,
     onRemove: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val special = set.setType != SetType.NORMAL
     val label = set.setType.shortLabel.ifEmpty { "${set.setNumber}" }
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = if (highlighted) MaterialTheme.healthColors.accent else MaterialTheme.colorScheme.onSurface
+    // 웨이트 원판 모양. 끝낸 세트는 주황 테두리, 워밍업 · 드롭 · 실패는 글자(W · D · F)로 구분한다(색에만 기대지 않는다).
+    val ring = when {
+        highlighted -> MaterialTheme.healthColors.accent
+        special -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.surfaceContainerHighest
+    }
     val tag = Modifier
-        .size(30.dp)
-        .then(if (special) Modifier.border(1.dp, ink, MaterialTheme.shapes.extraSmall) else Modifier)
+        .size(36.dp)
+        .border(4.dp, ring, CircleShape)
 
     // W · D · F 한 글자만으로는 화면 읽기 도구가 무엇인지 알 수 없다. 번호와 종류, 누르면 메뉴가 열린다는 것을 말해 준다.
     val description = "${set.setNumber}번 세트, ${set.setType.label}. 누르면 메뉴가 열립니다"
     Box(
         modifier = Modifier
-            .size(width = 40.dp, height = 48.dp)
+            .size(width = 44.dp, height = 48.dp)
             .semantics { contentDescription = description }
             .clickable(role = Role.DropdownList) { menuOpen = true },
         contentAlignment = Alignment.Center,
     ) {
         Box(modifier = tag, contentAlignment = Alignment.Center) {
-            Text(text = label, style = MaterialTheme.typography.titleMedium, color = ink)
+            Text(text = label, style = MaterialTheme.typography.titleSmall, color = ink)
         }
 
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -415,10 +423,13 @@ private fun NumberField(
     )
     val suffixStyle = MaterialTheme.typography.labelMedium
     // 테두리는 배경과 3:1 이상이 되는 outline 을 쓴다(연한 구분선 색은 흰 바탕에서 1.3:1 이라 칸이 안 보인다).
+    // 테두리 대신 한 단계 밝은 면으로 칸을 구분한다(표처럼 보이지 않게). 포커스를 받으면 주황 테두리가 나타난다.
     val colors = OutlinedTextFieldDefaults.colors(
-        unfocusedBorderColor = if (strongBorder) scheme.onSurfaceVariant else scheme.outline,
-        focusedBorderColor = scheme.onSurface,
-        cursorColor = scheme.onSurface,
+        unfocusedBorderColor = Color.Transparent,
+        focusedBorderColor = MaterialTheme.healthColors.accent,
+        unfocusedContainerColor = scheme.surfaceContainerHigh,
+        focusedContainerColor = scheme.surfaceContainerHigh,
+        cursorColor = MaterialTheme.healthColors.accent,
     )
 
     BoxWithConstraints(modifier = modifier) {

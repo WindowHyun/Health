@@ -134,14 +134,13 @@ fun HealthOutlinedButton(
     compact: Boolean = false,
     body: @Composable RowScope.() -> Unit,
 ) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    // 테두리 대신 한 단계 밝은 면. 테두리 버튼이 줄지어 있으면 표처럼 딱딱해 보였다.
     HealthButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        container = Color.Transparent,
-        content = ink,
-        border = BorderStroke(1.dp, ink),
+        container = MaterialTheme.colorScheme.surfaceContainerHigh,
+        content = MaterialTheme.colorScheme.onSurface,
         compact = compact,
         body = body,
     )
@@ -173,7 +172,7 @@ fun AccentButton(
     BlockButton(text, onClick, colors.accent, colors.onAccent, modifier, enabled)
 }
 
-/** 어두운 패널 위나 라임 면 위에서 쓰는 단색 버튼. */
+/** 어두운 패널 위나 주황 면 위에서 쓰는 단색 버튼. */
 @Composable
 fun PanelButton(
     text: String,
@@ -193,11 +192,17 @@ fun OutlineBlockButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val ink = MaterialTheme.colorScheme.onSurface
-    BlockButton(text, onClick, Color.Transparent, ink, modifier, enabled, border = BorderStroke(1.dp, ink))
+    BlockButton(
+        text,
+        onClick,
+        MaterialTheme.colorScheme.surfaceContainerHigh,
+        MaterialTheme.colorScheme.onSurface,
+        modifier,
+        enabled,
+    )
 }
 
-/** 진행 중인 운동 · 러닝으로 돌아가는 띠. 라임 면이라 다른 어떤 것보다 눈에 띈다. */
+/** 진행 중인 운동 · 러닝으로 돌아가는 띠. 주황 면이라 다른 어떤 것보다 눈에 띈다. */
 @Composable
 fun StatusStrip(
     label: String,

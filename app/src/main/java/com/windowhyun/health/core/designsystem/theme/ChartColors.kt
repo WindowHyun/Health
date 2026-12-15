@@ -20,8 +20,9 @@ data class ChartColors(
     val run: Color,
 )
 
-private val LightChartColors = ChartColors(gym = Color(0xFF2A78D6), run = Color(0xFFEB6834))
-private val DarkChartColors = ChartColors(gym = Color(0xFF3987E5), run = Color(0xFFD95926))
+// 주황 하나 + 중립색 한 가지. 색이 아니라 밝기 차이로도 구분된다(색각 이상 시뮬레이션에서도 같은 결과).
+private val LightChartColors = ChartColors(gym = Color(0xFFC23F08), run = Color(0xFF3F4147))
+private val DarkChartColors = ChartColors(gym = Color(0xFFFF6A2B), run = Color(0xFFD4D4D8))
 
 /** 앱 테마 설정(시스템/라이트/다크)을 따르도록 실제 배경 밝기로 고른다. */
 @Composable

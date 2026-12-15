@@ -300,7 +300,7 @@ private fun LapRow(
     }
 }
 
-/** 가장 빠른 구간은 라임, 나머지는 회색. 막대 길이가 곧 상대 속도라 색을 못 봐도 읽힌다. */
+/** 가장 빠른 구간은 주황, 나머지는 회색. 막대 길이가 곧 상대 속도라 색을 못 봐도 읽힌다. */
 @Composable
 private fun PaceBar(ratio: Float, highlight: Boolean, modifier: Modifier = Modifier) {
     Box(

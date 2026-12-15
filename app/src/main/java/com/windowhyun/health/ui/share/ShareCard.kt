@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.windowhyun.health.core.designsystem.theme.HealthLime
+import com.windowhyun.health.core.designsystem.theme.HealthAccent
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import kotlinx.coroutines.Dispatchers
@@ -86,8 +86,8 @@ fun ShareCardSection(
     description: String,
     modifier: Modifier = Modifier,
     /**
-     * "공유"를 라임 버튼으로 강조할지. 같은 화면에 더 중요한 마무리 버튼("완료")이 있으면 끈다
-     * (라임이 둘이면 어느 쪽을 눌러야 끝나는지 흐려진다). 카드만 띄우는 창에서는 이것이 주인공이라 켠다.
+     * "공유"를 주황 버튼으로 강조할지. 같은 화면에 더 중요한 마무리 버튼("완료")이 있으면 끈다
+     * (주황이 둘이면 어느 쪽을 눌러야 끝나는지 흐려진다). 카드만 띄우는 창에서는 이것이 주인공이라 켠다.
      */
     emphasizeShare: Boolean = true,
     card: @Composable () -> Unit,
@@ -237,7 +237,7 @@ private fun CardHeader(date: String) {
         Text(
             text = "HEALTH",
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp),
-            color = HealthLime,
+            color = HealthAccent,
         )
         Text(text = date, style = MaterialTheme.typography.labelMedium, color = CardMuted)
     }
@@ -262,13 +262,13 @@ private fun CardBadge(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(HealthLime)
+            .background(HealthAccent)
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = Color(0xFF0A0A0A),
+            color = Color(0xFF0D0E10),
         )
     }
 }
@@ -416,7 +416,7 @@ private fun RouteCanvas(shape: RouteShape, modifier: Modifier = Modifier) {
             }
             drawPath(
                 path = path,
-                color = HealthLime,
+                color = HealthAccent,
                 style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
@@ -424,6 +424,6 @@ private fun RouteCanvas(shape: RouteShape, modifier: Modifier = Modifier) {
         val end = point(shape.segments.last().last())
         drawCircle(color = CardInk, radius = 5.dp.toPx(), center = start)
         drawCircle(color = CardBackground, radius = 7.dp.toPx(), center = end)
-        drawCircle(color = HealthLime, radius = 5.dp.toPx(), center = end)
+        drawCircle(color = HealthAccent, radius = 5.dp.toPx(), center = end)
     }
 }

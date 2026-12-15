@@ -39,7 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  * 운동 종료 요약. 새 PR 은 가장 눈에 띄게 보여 준다.
  *
  * 운동 기록은 종료할 때 이미 저장되어 있다. 여기서 남은 일은 메모를 붙이고 닫는 것뿐이라 버튼 이름은 "완료"이고,
- * 긴 화면 맨 아래로 내려가야 보이지 않도록 아래에 고정한다. 라임은 이 버튼 하나만 쓴다(공유는 테두리 버튼).
+ * 긴 화면 맨 아래로 내려가야 보이지 않도록 아래에 고정한다. 주황은 이 버튼 하나만 쓴다(공유는 테두리 버튼).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

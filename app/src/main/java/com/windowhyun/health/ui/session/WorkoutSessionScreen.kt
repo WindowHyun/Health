@@ -238,7 +238,7 @@ fun WorkoutSessionScreen(
             }
 
             item {
-                // 비어 있을 때는 이 화면에서 할 일이 이것 하나라 라임으로, 종목이 있으면 세트 기록이 주인공이라 테두리만.
+                // 비어 있을 때는 이 화면에서 할 일이 이것 하나라 주황으로, 종목이 있으면 세트 기록이 주인공이라 테두리만.
                 if (records.isEmpty()) {
                     HealthButton(
                         onClick = { showPicker = true },
