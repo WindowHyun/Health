@@ -368,9 +368,9 @@ private fun StartTiles(onOpenGym: () -> Unit, onOpenRunning: () -> Unit) {
         StartTile(
             title = "러닝",
             caption = "기록 시작",
-            container = Color.Transparent,
+            container = MaterialTheme.colorScheme.surfaceContainer,
             content = ink,
-            borderColor = ink,
+            borderColor = null,
             onClick = onOpenRunning,
             modifier = Modifier.weight(1f),
         )
@@ -387,7 +387,7 @@ private fun StartTile(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val shape = MaterialTheme.shapes.small
+    val shape = MaterialTheme.shapes.large
     Column(
         modifier = modifier
             .height(116.dp)
