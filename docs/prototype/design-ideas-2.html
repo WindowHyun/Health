@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health 앱 디자인 2차 – 절제된 피트니스 5안</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#dcdad7;color:#222;font:15px/1.5 system-ui,"Pretendard","Noto Sans KR",sans-serif}
+header{max-width:1100px;margin:0 auto;padding:26px 20px 6px}h1{margin:0 0 6px;font-size:25px}
+.note{background:#fff;border-radius:14px;padding:12px 18px;font-size:14px;margin:12px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{font:inherit;font-size:14px;border:0;border-radius:999px;padding:9px 16px;background:#fff;cursor:pointer}.tabs button.on{background:#222;color:#fff}
+.desc{font-size:14px;color:#555;max-width:780px;margin:0 0 10px}
+.stage{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;padding:12px 20px 60px}
+.lbl{text-align:center;font-size:13px;color:#666;margin-top:8px}
+.phone{width:340px;height:700px;border-radius:38px;border:9px solid #0a0a0a;overflow:hidden;position:relative;box-shadow:0 18px 40px #0004;
+ background:var(--bg);color:var(--tx)}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:40px 18px 96px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;justify-content:space-around;align-items:center;font-size:11px;background:var(--nav);border-top:1px solid var(--ln)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mu)}.nav span.a{color:var(--tx);font-weight:700}.nav span.a i{color:var(--ac)}.nav i{font-style:normal;font-size:19px}
+/* themes */
+.d1{--bg:#0e0f11;--sf:#181a1e;--sf2:#22252a;--tx:#f4f4f5;--mu:#8d9199;--ac:#ff5a1f;--acx:#fff;--ln:#25282d;--nav:#0e0f11;--r:16px;--num:italic 800 ;}
+.d2{--bg:#000;--sf:#0f1113;--sf2:#1a1d20;--tx:#eef1f3;--mu:#7b8288;--ac:#3de0ff;--acx:#001418;--ln:#1c2024;--nav:#000;--r:10px}
+.d3{--bg:#f1f2f4;--sf:#fff;--sf2:#eceef1;--tx:#15171c;--mu:#6b7280;--ac:#0f7a4f;--acx:#fff;--ln:#e3e5e9;--nav:#fff;--r:14px}
+.d4{--bg:#1c1f24;--sf:#262a31;--sf2:#31363e;--tx:#f1f1ee;--mu:#9a9fa8;--ac:#ff7a1a;--acx:#1b0d00;--ln:#343942;--nav:#1c1f24;--r:12px}
+.d5{--bg:#0a111e;--sf:#121c2e;--sf2:#1b2840;--tx:#eaf1fb;--mu:#7f8da6;--ac:#7cc4ff;--acx:#04182c;--ln:#1d2a42;--nav:#0a111e;--r:18px}
+.scr h2{margin:0;font-size:30px;letter-spacing:-.02em}.k{font-size:12px;color:var(--mu)}
+.card{background:var(--sf);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.d3 .card{box-shadow:0 1px 2px #0001}
+.btn{display:block;text-align:center;background:var(--ac);color:var(--acx);border-radius:calc(var(--r) - 2px);padding:14px;font-weight:800;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.li{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--ln)}.li:last-child{border:0}.li small{display:block;color:var(--mu)}.li em{font-style:normal;font-weight:800;font-size:19px}
+.wk{display:flex;gap:6px;align-items:flex-end;height:46px;margin-top:12px}.wk i{flex:1;border-radius:4px;background:var(--sf2)}.wk i.d{background:var(--ac)}.wk i.t{outline:1.5px solid var(--ac);outline-offset:-1.5px;background:none}
+.d1 .big,.d4 .big{font-weight:800;font-style:italic;letter-spacing:-.02em}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat div{background:var(--sf);border-radius:var(--r);padding:12px}.stat b{display:block;font-size:20px;margin-top:2px}
+.d2 .stat div,.d2 .card{border:1px solid var(--ln)}.d2 .k{text-transform:uppercase;letter-spacing:.08em;font-size:10px}.d2 .scr{font-feature-settings:"tnum"}
+.gauge{display:flex;justify-content:center;position:relative;margin:6px 0}.gauge .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.gauge b{font-size:38px;letter-spacing:-.03em}
+/* session */
+.ex{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 8px}.ex b{font-size:20px}
+.sr{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:calc(var(--r) - 4px);padding:9px 12px;margin:7px 0}
+.sr .n{width:20px;color:var(--mu);font-weight:700;font-size:13px}.sr .v{flex:1;font-size:20px;font-weight:800}.sr .v small{font-size:12px;font-weight:500;color:var(--mu)}
+.sr .c{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--sf2);color:var(--mu)}
+.sr.d{background:color-mix(in srgb,var(--ac) 14%,var(--sf))}.sr.d .c{background:var(--ac);color:var(--acx)}.sr.d .n{color:var(--ac)}
+.d3 .sr{box-shadow:0 1px 2px #0001}.d3 .sr.d{background:#e4f3ec}
+.add{text-align:center;color:var(--mu);border:1.5px dashed var(--ln);border-radius:calc(var(--r) - 4px);padding:10px;margin:8px 0;font-weight:600}
+.tbl{border-top:1px solid var(--ln)}.tbl .sr{background:none;border-radius:0;border-bottom:1px solid var(--ln);margin:0;padding:10px 2px}.tbl .sr.d{background:none}.tbl .sr.d .v{color:var(--ac)}
+.tbl .sr .c{background:none;border:1.5px solid var(--ln);border-radius:50%}.tbl .sr.d .c{background:var(--ac);border:0}
+.plate{width:40px;height:40px;border-radius:50%;border:5px solid var(--sf2);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--mu);position:relative;flex:none}
+
+.d4 .sr.d .plate{border-color:var(--ac);color:var(--ac)}
+.rest{position:absolute;left:14px;right:14px;bottom:76px;background:var(--sf2);border-radius:calc(var(--r) + 2px);padding:10px 12px 10px 18px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px #0006}
+.rest b{font-size:28px;letter-spacing:-.02em;color:var(--ac)}.d3 .rest{background:#15171c;color:#fff}.d3 .rest b{color:#7fe0b3}
+.rest i{font-style:normal;background:var(--ac);color:var(--acx);padding:9px 16px;border-radius:calc(var(--r) - 4px);font-weight:800;font-size:14px}
+.prog{height:6px;border-radius:3px;background:var(--sf2);overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--ac)}
+.tag{display:inline-block;font-size:10px;letter-spacing:.1em;font-weight:800;padding:3px 8px;border-radius:4px;background:var(--sf2);color:var(--mu)}
+.d4 .card{border-top:3px solid #3a4049}
+</style></head><body>
+<header>
+<h1>Health 앱 디자인 2차 – 절제된 피트니스 5안</h1>
+<div class="note"><b>방향 수정:</b> 1차는 색이 너무 많았습니다. 이번에는 <b>색은 딱 하나(강조색)</b>만 쓰고, 나머지는 무채색 계열로 두되 <b>네모난 표 느낌은 줄이고</b> 깊이(그림자 · 면의 단계) · 둥근 정도 · 숫자 글꼴 · 게이지로 “운동 기기/스포츠 워치” 느낌을 냈습니다. 강조색은 <b>완료 · 진행 · 주 행동</b>에만 씁니다.</div>
+<div class="tabs" id="tabs"></div><p class="desc" id="desc"></p>
+</header>
+<div class="stage" id="stage"></div>
+<script>
+const ideas=[
+{n:"A. 다크 퍼포먼스",c:"d1",h:"hero",s:"rows",d:"검은 면의 단계(배경<카드<입력)로 깊이를 주고, 주황 하나만 씁니다. 숫자는 기울인 굵은 글씨로 속도감을 냅니다. 완료한 세트는 주황이 은은하게 번집니다."},
+{n:"B. 스포츠 워치",c:"d2",h:"gauge",s:"table",d:"순흑 배경에 청록 하이라이트 하나. 가는 선 게이지와 대문자 작은 라벨, 숫자 칸 정렬로 Garmin · Whoop 같은 계기판 느낌입니다. 세트는 표 형태로 촘촘하게 봅니다."},
+{n:"C. 라이트 프로",c:"d3",h:"clean",s:"rows",d:"밝은 회색 바탕에 흰 카드와 은은한 그림자, 진한 숲색(초록) 하나. 가장 차분하고 읽기 편합니다. 낮에 쓰는 사람에게 좋은 라이트 중심 안입니다."},
+{n:"D. 스틸 & 오렌지",c:"d4",h:"hero",s:"plates",d:"건메탈 회색에 주황. 세트 번호를 원판(웨이트 플레이트) 모양으로 표현해 “헬스장”이 바로 떠오릅니다. 카드 위쪽에 굵은 선, 대문자 태그를 씁니다."},
+{n:"E. 딥 네이비 + 아이스블루",c:"d5",h:"gauge",s:"rows",d:"짙은 남색과 얼음색 하나. 차갑고 프로페셔널한 회복/기록 앱 느낌(Whoop 계열). 둥근 모서리를 크게 해 딱딱함을 줄였습니다."}];
+const nav=a=>`<div class="nav">${["홈","헬스","러닝","기록"].map((t,i)=>`<span class="${i==a?"a":""}"><i>${["⌂","◉","➤","▦"][i]}</i>${t}</span>`).join("")}</div>`;
+const arc=(p,r,w,col)=>`<circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--sf2)" stroke-width="${w}"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${2*Math.PI*r*p} 999" transform="rotate(-90 70 70)"/>`;
+const wk=()=>`<div class="wk">${[60,80,32,14,14,14,14].map((h,i)=>`<i class="${i<2?"d":i==2?"t":""}" style="height:${h}%"></i>`).join("")}</div>`;
+const recent=`<div class="card"><div class="k" style="margin-bottom:4px">최근 기록</div><div class="li"><div><b>하체 데이</b><small>12.14 · 1시간 8분 · 8세트</small></div><em>6,400kg</em></div><div class="li"><div><b>자유 달리기</b><small>12.13 · 43분 · 5'15"/km</small></div><em>8.2km</em></div></div>`;
+const home={
+ hero:()=>`<div class="k">12.15 화요일</div><h2 class="big">오늘의 운동</h2>
+<div class="card" style="margin-top:14px;background:linear-gradient(160deg,var(--sf2),var(--sf))"><span class="tag">CHEST · TRICEPS</span><div class="big" style="font-size:30px;margin:10px 0 2px">가슴 · 삼두</div><div class="k">종목 2개 · 8세트 · 예상 35분</div><div class="btn">운동 시작</div></div>
+<div class="stat"><div><span class="k">헬스</span><b>1회</b></div><div><span class="k">러닝</span><b>8.2km</b></div><div><span class="k">시간</span><b>1h 51m</b></div></div>
+<div class="card"><div class="row"><b>이번 주</b><span class="k">2 / 4일</span></div>${wk()}</div>${recent}`+nav(0),
+ gauge:()=>`<div class="k">12.15 TUE</div><h2>오늘</h2>
+<div class="gauge"><svg width="190" height="190" viewBox="0 0 140 140">${arc(.5,60,5,"var(--ac)")}${arc(.82,48,5,"color-mix(in srgb,var(--ac) 45%,transparent)")}</svg><div class="mid"><span class="k">이번 주 달성</span><b>2<small style="font-size:16px;color:var(--mu)">/4일</small></b></div></div>
+<div class="stat"><div><span class="k">헬스</span><b>1회</b></div><div><span class="k">러닝</span><b>8.2km</b></div><div><span class="k">시간</span><b>1h51</b></div></div>
+<div class="card"><div class="row"><div><span class="k">오늘의 루틴</span><br><b style="font-size:21px">가슴 · 삼두</b><br><span class="k">종목 2개 · 8세트</span></div><div class="btn" style="margin:0;padding:11px 22px">시작</div></div></div>${recent}`+nav(0),
+ clean:()=>`<div class="k">2026년 12월 15일 화요일</div><h2>안녕하세요</h2>
+<div class="card" style="margin-top:14px"><div class="k">오늘의 루틴</div><div style="font-size:26px;font-weight:800;margin:2px 0">가슴 · 삼두</div><div class="k">종목 2개 · 8세트</div><div class="btn">운동 시작</div></div>
+<div class="stat"><div><span class="k">헬스</span><b>1회</b></div><div><span class="k">러닝</span><b>8.2km</b></div><div><span class="k">시간</span><b>1h 51m</b></div></div>
+<div class="card"><div class="row"><b>이번 주</b><span class="k">2 / 4일</span></div>${wk()}</div>${recent}`+nav(0)};
+const S=[[80,8,1],[80,8,1],[70,8,0],[70,8,0]];
+const head=`<div class="k">가슴 · 삼두</div><div class="row"><h2 class="big" style="font-size:34px">0:00</h2><div style="background:var(--sf2);padding:9px 14px;border-radius:12px;font-weight:700;font-size:13px">운동 종료</div></div>
+<div class="prog"><i style="width:25%"></i></div><div class="k" style="margin-bottom:12px">2 / 8 세트 · 1,280kg</div>`;
+const sess={
+ rows:()=>head+`<div class="ex"><b>벤치프레스</b><span class="k">지난 70kg×8</span></div>${S.map((r,i)=>`<div class="sr ${r[2]?"d":""}"><span class="n">${i+1}</span><span class="v">${r[0]}<small> kg</small> × ${r[1]}<small> 회</small></span><span class="c">✓</span></div>`).join("")}<div class="add">＋ 세트 추가</div>
+<div class="ex" style="margin-top:18px"><b>바벨 로우</b><span class="k">지난 100kg×8</span></div><div class="sr"><span class="n">1</span><span class="v">100<small> kg</small> × 8<small> 회</small></span><span class="c">✓</span></div>
+<div class="rest"><div><span class="k">휴식</span><br><b>1:30</b></div><i>건너뛰기</i></div>`+nav(1),
+ table:()=>head+`<div class="ex"><b>벤치프레스</b><span class="k">지난 70kg×8</span></div><div class="tbl"><div class="row k" style="padding:6px 2px"><span style="width:30px">SET</span><span style="flex:1">KG × 회</span><span>완료</span></div>${S.map((r,i)=>`<div class="sr ${r[2]?"d":""}"><span class="n">${i+1}</span><span class="v">${r[0]}<small> kg</small> × ${r[1]}</span><span class="c">${r[2]?"✓":""}</span></div>`).join("")}</div><div class="add" style="margin-top:12px">＋ 세트 추가</div>
+<div class="ex" style="margin-top:18px"><b>바벨 로우</b></div><div class="tbl"><div class="sr"><span class="n">1</span><span class="v">100<small> kg</small> × 8</span><span class="c"></span></div></div>
+<div class="rest"><div><span class="k">휴식</span><br><b>1:30</b></div><i>건너뛰기</i></div>`+nav(1),
+ plates:()=>head+`<div class="ex"><b>벤치프레스</b><span class="k">지난 70kg×8</span></div>${S.map((r,i)=>`<div class="sr ${r[2]?"d":""}"><span class="plate">${i+1}</span><span class="v">${r[0]}<small> kg</small> × ${r[1]}<small> 회</small></span><span class="c">✓</span></div>`).join("")}<div class="add">＋ 세트 추가</div>
+<div class="ex" style="margin-top:18px"><b>바벨 로우</b></div><div class="sr"><span class="plate">1</span><span class="v">100<small> kg</small> × 8</span><span class="c">✓</span></div>
+<div class="rest"><div><span class="k">휴식</span><br><b>1:30</b></div><i>건너뛰기</i></div>`+nav(1)};
+const tabs=document.getElementById("tabs"),stage=document.getElementById("stage"),desc=document.getElementById("desc");
+function show(i){[...tabs.children].forEach((b,j)=>b.classList.toggle("on",i==j));const x=ideas[i];desc.textContent=x.d;
+stage.innerHTML=[["홈",home[x.h]],["운동 진행(헬스)",sess[x.s]]].map(([l,f])=>`<div><div class="phone ${x.c}"><div class="scr">${f()}</div></div><div class="lbl">${l}</div></div>`).join("")}
+ideas.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x.n;b.onclick=()=>show(i);tabs.appendChild(b)});show(0);
+</script></body></html>
