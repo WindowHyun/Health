@@ -68,6 +68,8 @@ class WorkoutSessionViewModel internal constructor(
      * 테스트에서는 직접 넣는다.
      */
     private val clock: () -> Long,
+    /** 화면을 나갔다 와도 휴식 타이머를 이어 보여 주기 위한 보관소. 테스트는 기본값(새 보관소)을 쓴다. */
+    private val restStore: RestTimerStore = RestTimerStore(),
 ) : ViewModel() {
 
     @Inject
@@ -77,6 +79,7 @@ class WorkoutSessionViewModel internal constructor(
         settingsRepository: SettingsRepository,
         restTimerNotifier: RestTimerNotifier,
         savedStateHandle: SavedStateHandle,
+        restStore: RestTimerStore = RestTimerStore(),
     ) : this(
         workoutRepository,
         exerciseRepository,
@@ -84,6 +87,7 @@ class WorkoutSessionViewModel internal constructor(
         restTimerNotifier,
         savedStateHandle,
         SystemClock::elapsedRealtime,
+        restStore,
     )
 
     private val workoutId: Long = savedStateHandle[Routes.ARG_WORKOUT_ID] ?: 0L
@@ -261,14 +265,64 @@ class WorkoutSessionViewModel internal constructor(
     private var restPausedLeftMillis = 0L
     private var restDoneSince: Long? = null
 
+    // 위의 상태 변수들이 초기화된 뒤에 복원해야 한다(선언 순서대로 초기화되므로 앞쪽 init 에 두면 0 으로 덮인다).
+    init {
+        restoreRestTimer()
+    }
+
     fun startRestTimer(seconds: Int) {
         val total = seconds.coerceAtLeast(1)
         restTimerNotifier.cancel()
         restEndsAt = clock() + total * 1_000L
         restDoneSince = null
         _restTimer.value = RestTimerState(visible = true, totalSeconds = total, remainingSeconds = total)
+        persistRest()
         scheduleRestAlarm()
         runRestLoop()
+    }
+
+    /** 휴식 중이면 끝나는 시각을 보관소에 적어 둔다. 끝났거나 멈췄으면 지운다. */
+    private fun persistRest() {
+        val state = _restTimer.value
+        restStore.saved = if (state.visible) {
+            RestTimerStore.Saved(
+                workoutId = workoutId,
+                endsAt = restEndsAt,
+                pausedLeftMillis = restPausedLeftMillis,
+                totalSeconds = state.totalSeconds,
+                paused = state.paused,
+            )
+        } else {
+            null
+        }
+    }
+
+    /** 다른 화면에 다녀온 뒤라면 보관해 둔 휴식 타이머를 이어서 보여 준다. 그사이 끝났다면 버린다. */
+    private fun restoreRestTimer() {
+        val saved = restStore.saved ?: return
+        if (saved.workoutId != workoutId) return
+        val now = clock()
+        if (saved.paused) {
+            restEndsAt = saved.endsAt
+            restPausedLeftMillis = saved.pausedLeftMillis
+            _restTimer.value = RestTimerState(
+                visible = true,
+                totalSeconds = saved.totalSeconds,
+                remainingSeconds = ceilSeconds(saved.pausedLeftMillis),
+                paused = true,
+            )
+        } else if (saved.endsAt > now) {
+            restEndsAt = saved.endsAt
+            _restTimer.value = RestTimerState(
+                visible = true,
+                totalSeconds = saved.totalSeconds,
+                remainingSeconds = ceilSeconds(saved.endsAt - now),
+            )
+            runRestLoop()
+        } else {
+            // 나가 있는 동안 끝났다. 끝났다는 알림은 이미 울렸으므로 바를 다시 띄우지 않는다.
+            restStore.saved = null
+        }
     }
 
     /** 화면에 보이는 숫자만 갱신한다. 알림과 진동은 알람이 맡는다. */
@@ -291,6 +345,7 @@ class WorkoutSessionViewModel internal constructor(
                     _restTimer.update { it.copy(remainingSeconds = 0) }
                     if (now - since >= REST_AFTERGLOW_MILLIS) {
                         _restTimer.update { it.copy(visible = false) }
+                        persistRest()
                         return@launch
                     }
                 }
@@ -333,6 +388,7 @@ class WorkoutSessionViewModel internal constructor(
                 totalSeconds = maxOf(it.totalSeconds, remainingSeconds),
             )
         }
+        persistRest()
     }
 
     fun toggleRestPause() {
@@ -350,6 +406,7 @@ class WorkoutSessionViewModel internal constructor(
             _restTimer.update { it.copy(paused = false) }
             scheduleRestAlarm()
         }
+        persistRest()
     }
 
     fun stopRestTimer() {
@@ -357,6 +414,7 @@ class WorkoutSessionViewModel internal constructor(
         restTimerJob = null
         restTimerNotifier.cancel()
         _restTimer.value = RestTimerState()
+        restStore.saved = null
     }
 
     private fun ceilSeconds(millis: Long): Int = ((millis + 999) / 1_000).toInt()
