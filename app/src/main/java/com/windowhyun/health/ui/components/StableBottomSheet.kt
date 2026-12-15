@@ -3,8 +3,24 @@ package com.windowhyun.health.ui.components
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -46,19 +62,41 @@ fun StableBottomSheet(
                 setGravity(Gravity.BOTTOM)
                 setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                setWindowAnimations(0)
                 setDimAmount(DIM_AMOUNT)
             }
         }
         val maxHeight = (LocalConfiguration.current.screenHeightDp * MAX_HEIGHT_FRACTION).dp
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = maxHeight),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            tonalElevation = 1.dp,
+        // 올라올 때 부드럽게 미끄러져 올라오게 한다(창 기본 애니메이션은 페이드뿐이라 갑자기 튀어나온다).
+        var shown by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { shown = true }
+        AnimatedVisibility(
+            visible = shown,
+            enter = slideInVertically(tween(260)) { it } + fadeIn(tween(160)),
         ) {
-            Column(modifier = Modifier.navigationBarsPadding().imePadding(), content = content)
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxHeight),
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                tonalElevation = 1.dp,
+                shadowElevation = 8.dp,
+            ) {
+                Column(modifier = Modifier.navigationBarsPadding().imePadding()) {
+                    // 손잡이 모양은 "여기가 시트"라는 표시일 뿐이다. 끌어도 아무 일도 일어나지 않는다.
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(top = 12.dp, bottom = 12.dp)
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                    )
+                    content()
+                }
+            }
         }
     }
 }
