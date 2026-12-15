@@ -228,3 +228,17 @@ fun StatusStrip(
         PanelButton(text = action, onClick = onClick)
     }
 }
+
+/**
+ * 구분 막대(숫자 | 지도, 목록 | 달력 …) 색. 테두리 없이 면의 단계로만 구분한다.
+ * 고른 칸은 가장 대비가 큰 면(라이트는 검정, 다크는 흰색)이다.
+ */
+@Composable
+fun healthSegmentedColors() = androidx.compose.material3.SegmentedButtonDefaults.colors(
+    activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+    activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    inactiveContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    activeBorderColor = Color.Transparent,
+    inactiveBorderColor = Color.Transparent,
+)

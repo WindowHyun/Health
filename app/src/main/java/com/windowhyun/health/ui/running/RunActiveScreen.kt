@@ -57,6 +57,7 @@ import com.windowhyun.health.core.util.formatDistanceValue
 import com.windowhyun.health.core.util.formatDuration
 import com.windowhyun.health.core.util.formatPace
 import com.windowhyun.health.domain.model.RunStatus
+import com.windowhyun.health.ui.components.healthSegmentedColors
 import com.windowhyun.health.ui.components.FitMetricValue
 import com.windowhyun.health.ui.components.FitText
 import com.windowhyun.health.ui.components.Hairline
@@ -219,9 +220,10 @@ private fun ViewToggle(showMap: Boolean, onChange: (Boolean) -> Unit) {
                 shape = SegmentedButtonDefaults.itemShape(
                     index = index,
                     count = options.size,
-                    baseShape = MaterialTheme.shapes.small,
+                    baseShape = MaterialTheme.shapes.medium,
                 ),
                 icon = {},
+                colors = healthSegmentedColors(),
             ) { Text(label) }
         }
     }

@@ -1,5 +1,6 @@
 package com.windowhyun.health.ui.home
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,7 +37,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -169,7 +174,6 @@ fun HomeScreen(
                 Spacer(Modifier.height(40.dp))
                 SectionLabel("최근 기록")
                 Spacer(Modifier.height(10.dp))
-                Hairline()
             }
 
             if (recent.isEmpty()) {
@@ -194,7 +198,7 @@ fun HomeScreen(
                             }
                         },
                     )
-                    Hairline()
+                    Spacer(Modifier.height(8.dp))
                 }
             }
         }
@@ -238,23 +242,59 @@ private fun WeekSummary(state: HomeUiState) {
     Column {
         SectionLabel("이번 주")
         Spacer(Modifier.height(10.dp))
-        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            WeekMetric("헬스", Modifier.weight(1f)) { MetricValue("${weekly.workoutCount}", "회") }
-            VerticalHairline()
-            WeekMetric("러닝", Modifier.weight(1.2f).padding(start = 14.dp)) { MetricValue(distance, distanceUnit) }
-            VerticalHairline()
-            WeekMetric("운동 시간", Modifier.weight(1.4f).padding(start = 14.dp)) {
-                Row {
-                    if (hours > 0) {
-                        MetricValue("$hours", "시간")
-                        Spacer(Modifier.width(6.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(16.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                WeekRing(activeCount = weekly.activeDays.size, modifier = Modifier.size(104.dp))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WeekMetric("헬스", Modifier) { MetricValue("${weekly.workoutCount}", "회") }
+                    WeekMetric("러닝", Modifier) { MetricValue(distance, distanceUnit) }
+                    WeekMetric("운동 시간", Modifier) {
+                        Row {
+                            if (hours > 0) {
+                                MetricValue("$hours", "시간")
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            MetricValue("$minutes", "분")
+                        }
                     }
-                    MetricValue("$minutes", "분")
                 }
             }
+            Spacer(Modifier.height(18.dp))
+            WeekStrip(today = state.today, activeDays = weekly.activeDays)
         }
-        Spacer(Modifier.height(20.dp))
-        WeekStrip(today = state.today, activeDays = weekly.activeDays)
+    }
+}
+
+/**
+ * 이번 주 운동한 날 수를 가는 링으로 보여 준다(7일 중 며칠). 가운데에 날 수를 크게 둔다.
+ * 링은 장식에 가깝고 같은 정보가 아래 요일 막대와 글자로도 있으므로 화면 읽기 도구에는 숨긴다.
+ */
+@Composable
+private fun WeekRing(activeCount: Int, modifier: Modifier = Modifier) {
+    val accent = MaterialTheme.healthColors.accent
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val progress = (activeCount / 7f).coerceIn(0f, 1f)
+    Box(modifier = modifier.clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val stroke = 10.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            val topLeft = androidx.compose.ui.geometry.Offset(inset, inset)
+            drawArc(track, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+            if (progress > 0f) {
+                drawArc(accent, -90f, 360f * progress, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$activeCount", style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp, lineHeight = 32.sp))
+            Text("/ 7일", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -333,8 +373,8 @@ private fun TodayRoutine(routine: Routine, enabled: Boolean, onStart: () -> Unit
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(colors.panel)
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(colors.onPanel.copy(alpha = 0.10f).compositeOver(colors.panel), colors.panel)))
             .padding(20.dp),
     ) {
         Text("오늘의 루틴", style = MaterialTheme.typography.labelMedium, color = colors.onPanel.copy(alpha = 0.6f))
@@ -494,8 +534,10 @@ private fun RecentRow(record: RecentRecord, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
