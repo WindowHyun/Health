@@ -65,6 +65,8 @@ class ExerciseIllustration(
     val endLabel: String,
     val shoeDirection: Offset = Offset(1f, 0f),
     val bigPlate: Boolean = false,
+    /** 그림에서 보여 줄 영역. 몸이 낮게 누운 자세는 위쪽 빈 곳을 잘라 몸을 크게 보여 준다. */
+    val viewport: androidx.compose.ui.geometry.Rect = androidx.compose.ui.geometry.Rect(28f, 6f, 216f, 196f),
 ) {
     val primary: Set<MuscleGroup> get() = activity.filter { it.value.first >= 0.85f }.keys
     val secondary: Set<MuscleGroup> get() = activity.filter { it.value.first < 0.85f }.keys
@@ -84,6 +86,7 @@ object ExerciseIllustrations {
         start = pose(48f to 136f, 74f to 140f, 100f to 126f, 76f to 120f, 142f to 142f, 176f to 136f, 178f to 188f),
         end = pose(48f to 136f, 74f to 140f, 76f to 108f, 76f to 76f, 142f to 142f, 176f to 136f, 178f to 188f),
         face = Offset(0f, -1f), prop = Prop.BENCH, plate = PlateAt.WRIST,
+        viewport = androidx.compose.ui.geometry.Rect(28f, 54f, 218f, 196f),
         activity = mapOf(
             MuscleGroup.CHEST to (1f to Effort.UP),
             MuscleGroup.FRONT_DELTOIDS to (0.55f to Effort.UP),
@@ -137,6 +140,7 @@ object ExerciseIllustrations {
         start = pose(48f to 122f, 70f to 130f, 72f to 174f, 104f to 178f, 146f to 146f, 180f to 160f, 214f to 178f),
         end = pose(48f to 120f, 70f to 128f, 72f to 174f, 104f to 178f, 146f to 140f, 180f to 156f, 214f to 178f),
         face = Offset(0f, 1f), prop = Prop.NONE, plate = PlateAt.NONE,
+        viewport = androidx.compose.ui.geometry.Rect(28f, 98f, 224f, 196f),
         activity = mapOf(
             MuscleGroup.ABS to (1f to Effort.HOLD),
             MuscleGroup.OBLIQUES to (0.6f to Effort.HOLD),
@@ -295,22 +299,18 @@ fun PoseIllustration(
     val label = if (phase < 0.5f) illustration.startLabel else illustration.endLabel
     Canvas(
         modifier = modifier
-            .aspectRatio(VIEW_W / VIEW_H)
+            .aspectRatio(illustration.viewport.width / illustration.viewport.height)
             .semantics { contentDescription = "${illustration.name} $label 자세 그림" },
     ) {
-        val k = size.width / VIEW_W
+        val view = illustration.viewport
+        val k = size.width / view.width
         scale(k, k, pivot = Offset.Zero) {
-            translate(-VIEW_X, -VIEW_Y) {
+            translate(-view.left, -view.top) {
                 drawIllustration(illustration, phase.coerceIn(0f, 1f), accent)
             }
         }
     }
 }
-
-private const val VIEW_X = 28f
-private const val VIEW_Y = 6f
-private const val VIEW_W = 188f
-private const val VIEW_H = 190f
 
 private fun DrawScope.drawIllustration(e: ExerciseIllustration, phase: Float, accent: Color) {
     val j = lerp(e.start, e.end, phase)

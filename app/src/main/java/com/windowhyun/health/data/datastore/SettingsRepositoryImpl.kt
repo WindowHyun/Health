@@ -43,6 +43,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val LAST_AUTO_BACKUP_AT = longPreferencesKey("last_auto_backup_at")
         val LAST_AUTO_BACKUP_ERROR = stringPreferencesKey("last_auto_backup_error")
         val HEALTH_CONNECT_AUTO_SYNC = booleanPreferencesKey("health_connect_auto_sync")
+        val EXERCISE_GUIDE_EXPANDED = booleanPreferencesKey("exercise_guide_expanded")
     }
 
     override val settings: Flow<AppSettings> = dataStore.data.map { it.toSettings() }
@@ -73,6 +74,7 @@ class SettingsRepositoryImpl @Inject constructor(
             lastAutoBackupAt = prefs[Keys.LAST_AUTO_BACKUP_AT] ?: defaults.lastAutoBackupAt,
             lastAutoBackupError = prefs[Keys.LAST_AUTO_BACKUP_ERROR],
             healthConnectAutoSync = prefs[Keys.HEALTH_CONNECT_AUTO_SYNC] ?: defaults.healthConnectAutoSync,
+            exerciseGuideExpanded = prefs[Keys.EXERCISE_GUIDE_EXPANDED] ?: defaults.exerciseGuideExpanded,
         )
     }
 
@@ -108,6 +110,7 @@ class SettingsRepositoryImpl @Inject constructor(
             prefs[Keys.LAST_AUTO_BACKUP_AT] = updated.lastAutoBackupAt
             prefs.putOrRemove(Keys.LAST_AUTO_BACKUP_ERROR, updated.lastAutoBackupError)
             prefs[Keys.HEALTH_CONNECT_AUTO_SYNC] = updated.healthConnectAutoSync
+            prefs[Keys.EXERCISE_GUIDE_EXPANDED] = updated.exerciseGuideExpanded
         }
     }
 }

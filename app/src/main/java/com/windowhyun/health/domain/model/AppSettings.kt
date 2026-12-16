@@ -38,6 +38,8 @@ data class AppSettings(
     // Health Connect. 권한도 기기마다 다르므로 백업 파일에는 넣지 않는다.
     /** 끝난 운동 · 러닝을 Health Connect 로 자동으로 보낸다. */
     val healthConnectAutoSync: Boolean = false,
+    // 운동 화면의 자세 · 근육 칸을 펼쳐 둘지. 기기마다 취향이라 백업 파일에는 넣지 않는다.
+    val exerciseGuideExpanded: Boolean = true,
 ) {
     val autoBackupEnabled: Boolean get() = autoBackupFolderUri != null
 }

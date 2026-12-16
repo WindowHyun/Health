@@ -62,6 +62,7 @@ import com.windowhyun.health.ui.components.AskNotificationPermissionOnce
 import com.windowhyun.health.ui.components.ConfirmDialog
 import com.windowhyun.health.ui.components.EmptyMessage
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.guide.ExerciseGuidePanel
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.MetricValue
@@ -208,6 +209,8 @@ fun WorkoutSessionScreen(
                     lastSets = state.lastPerformance[record.exercise.id].orEmpty(),
                     weightUnit = state.settings.weightUnit,
                     defaultRestSeconds = state.settings.defaultRestSeconds,
+                    guideExpanded = state.settings.exerciseGuideExpanded,
+                    onToggleGuide = viewModel::setGuideExpanded,
                     onValuesChange = viewModel::updateSetValues,
                     onToggleCompleted = { set, weightKg, reps, duration ->
                         viewModel.toggleSetCompleted(set, weightKg, reps, duration, record.restSeconds)
@@ -430,6 +433,8 @@ private fun ExerciseBlock(
     lastSets: List<WorkoutSet>,
     weightUnit: WeightUnit,
     defaultRestSeconds: Int,
+    guideExpanded: Boolean,
+    onToggleGuide: (Boolean) -> Unit,
     onValuesChange: (WorkoutSet, Double, Int, Int) -> Unit,
     onToggleCompleted: (WorkoutSet, Double, Int, Int) -> Unit,
     onSetTypeChange: (WorkoutSet, SetType) -> Unit,
@@ -480,6 +485,14 @@ private fun ExerciseBlock(
                 onRemoveExercise = onRemoveExercise,
             )
         }
+
+        // 어느 근육을 쓰는지, 어떤 자세인지. 운동 중에는 접어 두고 세트 입력만 볼 수도 있다(접은 상태를 기억한다).
+        ExerciseGuidePanel(
+            exercise = record.exercise,
+            expanded = guideExpanded,
+            onToggle = onToggleGuide,
+            modifier = Modifier.padding(top = 10.dp),
+        )
 
         LastPerformanceBlock(
             lastSets = lastSets,

@@ -257,6 +257,11 @@ class WorkoutSessionViewModel internal constructor(
         viewModelScope.launch { workoutRepository.removeWorkoutExercise(workoutExerciseId) }
     }
 
+    /** 운동 화면의 자세 · 근육 칸을 펼치거나 접는다. 다음 운동에도 그대로 기억한다. */
+    fun setGuideExpanded(expanded: Boolean) {
+        viewModelScope.launch { settingsRepository.update { it.copy(exerciseGuideExpanded = expanded) } }
+    }
+
     // ---------- 휴식 타이머 ----------
 
     // 남은 시간을 1초씩 빼며 세면 화면이 꺼져 기기가 잠든 동안 멈춘다. 끝나는 시각을 정해 두고
