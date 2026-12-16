@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>운동 화면 + 움직이는 근육 안내 목업</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#d9d7d4;font:15px/1.5 system-ui,"Pretendard","Noto Sans KR",sans-serif;color:#222;padding:20px}
+.w{max-width:1000px;margin:0 auto}h1{font-size:23px;margin:0 0 6px}
+.row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin-top:14px}
+.note{background:#fff;border-radius:14px;padding:14px 18px;max-width:420px;font-size:14px}.note li{margin:4px 0}
+.phone{width:380px;height:780px;border-radius:40px;border:10px solid #0a0a0a;overflow:hidden;position:relative;background:var(--bg);color:var(--tx);box-shadow:0 18px 40px #0005}
+.dark{--bg:#0d0e10;--sf:#17191d;--sf2:#22252b;--sf3:#2c3037;--tx:#f3f3f4;--mu:#a6abb4;--ac:#ff6a2b;--acx:#0d0e10;--ln:#24272c}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 110px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.k{font-size:12px;color:var(--mu)}.big{font-weight:800;font-style:italic;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.row2{display:flex;justify-content:space-between;align-items:center}
+.ex{margin:14px 0 8px}.ex b{font-size:21px;letter-spacing:-.02em}
+.vid{background:#000;border-radius:20px;position:relative;overflow:hidden;height:250px;transition:height .25s}
+.vid.min{height:46px}.vid svg{width:100%;height:100%;display:block}
+.vid .bar{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;z-index:2;justify-content:space-between}
+.vid .bar span{background:#ffffff1f;backdrop-filter:blur(8px);color:#fff;border-radius:12px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.vid .bar span.a{background:var(--ac);color:var(--acx)}
+.vid .cap{position:absolute;left:12px;bottom:10px;z-index:2;font-size:12px;font-weight:700;color:#fff;background:#0009;padding:4px 10px;border-radius:10px}
+.legend{display:flex;gap:10px;align-items:center;margin:8px 0 2px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--sf2);color:var(--mu)}.tag.a{background:#ff6a2b26;color:var(--ac)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px -18px 0;padding:0 18px;scrollbar-width:none}.chips button{flex:none;border:0;background:var(--sf);color:var(--tx);border-radius:999px;padding:7px 14px;font:600 13px system-ui;cursor:pointer}.chips button.on{background:var(--tx);color:var(--bg)}
+.sr{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:16px;padding:8px 10px;margin:7px 0}
+.sr.d{background:linear-gradient(90deg,#ff6a2b29,var(--sf) 70%)}
+.plate{width:38px;height:38px;border-radius:50%;border:4px solid var(--sf3);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--mu);flex:none}
+.sr.d .plate{border-color:var(--ac);color:var(--ac)}
+.f{flex:1;background:var(--sf2);border-radius:12px;text-align:center;padding:9px 0;font-size:20px;font-weight:800;font-style:italic}.f small{font-size:11px;font-weight:600;font-style:normal;color:var(--mu)}
+.c{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sf2);color:var(--mu)}.sr.d .c{background:var(--ac);color:var(--acx)}
+.add{text-align:center;background:var(--sf2);color:var(--tx);border-radius:14px;padding:11px;font-weight:700;margin:8px 0}
+.rest{position:absolute;left:12px;right:12px;bottom:16px;background:var(--sf3);border-radius:22px;padding:12px 14px;box-shadow:0 8px 24px #0007}
+.rest .t{font-size:30px;color:var(--ac)}.prog{height:5px;border-radius:3px;background:var(--sf);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;width:45%;background:var(--ac)}
+.rest .rb{display:flex;gap:6px}.rest .rb span{flex:1;text-align:center;background:var(--sf);border-radius:11px;padding:8px 0;font:700 13px system-ui}.rest .rb span.p{background:var(--ac);color:var(--acx)}
+.tip{background:var(--sf);border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14px}
+</style></head><body><div class="w">
+<h1>운동 화면 + 움직이는 근육 안내 (목업)</h1>
+<p>종목 이름 아래에 짧은 동작 영상 칸이 있고, 동작에 맞춰 <b>힘을 쓰는 근육이 주황으로 밝아졌다 어두워집니다.</b> 칸은 접을 수 있습니다. 종목 칩을 눌러 바꿔 보세요.</p>
+<div class="row">
+<div><div class="phone dark"><div class="scr" id="scr"></div>
+ <div class="rest"><div class="row2"><span class="k">휴식 · 권장 1:30</span><span class="k">⚙ 시간 변경</span></div><div class="row2"><b class="t big">1:25</b><span class="k">⏸ &nbsp; ✕</span></div><div class="prog"><i></i></div><div class="rb"><span>−10초</span><span>+10초</span><span>일시정지</span><span class="p">건너뛰기</span></div></div></div></div>
+<div class="note"><b>구성</b><ul>
+<li><b>영상 칸:</b> 반복 재생(소리 없음), 누르면 접힘/펼침. 오른쪽 위 버튼으로 "전체 설명"(방법 · 팁 시트)과 "접기".</li>
+<li><b>근육 표시:</b> 힘을 쓰는 순간(예: 풀업은 올라갈 때) 해당 근육이 주황으로 강해집니다. 색과 밝기 변화라 소리나 글 없이도 이해됩니다.</li>
+<li><b>아래 줄:</b> 주동근 · 보조근 태그. 세트 입력은 그대로.</li>
+<li>이 목업의 그림은 코드로 그린 <b>단순한 선 그림</b>입니다. 실제 앱에서는 더 다듬거나, 라이선스를 받은 3D 영상으로 같은 자리를 바꿔 끼울 수 있게 만들면 됩니다.</li>
+<li>영상 칸은 접은 상태를 기억합니다(운동 중에는 접어 두고 세트 입력만 보고 싶을 때가 많기 때문).</li></ul></div>
+</div></div>
+<script>
+// 관절(viewBox 240x200): head, sh, el, wr, hip, kn, an. a=시작 b=끝(힘을 쓰는 방향)
+const X={
+ '풀업':{title:'풀업 뉴트럴 그립',p1:['광배근','이두근'],p2:['승모근','전완'],cap:['매달리기','당기기'],
+  a:{head:[120,92],sh:[120,104],el:[132,78],wr:[120,36],hip:[120,152],kn:[120,172],an:[116,194]},
+  b:{head:[120,48],sh:[120,62],el:[142,82],wr:[120,36],hip:[120,112],kn:[120,134],an:[116,156]},
+  bar:'<rect x="70" y="32" width="100" height="6" rx="3" fill="#8b9099"/><rect x="66" y="32" width="6" height="168" fill="#2c3037"/><rect x="168" y="32" width="6" height="168" fill="#2c3037"/>',
+  m:[['sh','hip',.0,.85,15,'lat'],['sh','el',.0,1,10,'bi'],['sh','el',.0,.35,12,'trap']],hot:{lat:1,bi:1,trap:.6},contract:t=>t},
+ '스쿼트':{title:'바벨 스쿼트',p1:['대퇴사두','둔근'],p2:['햄스트링','복근'],cap:['서기','앉기'],
+  a:{head:[120,36],sh:[120,52],el:[134,62],wr:[120,52],hip:[120,104],kn:[122,148],an:[120,190]},
+  b:{head:[96,76],sh:[104,92],el:[120,100],wr:[104,92],hip:[84,142],kn:[140,146],an:[122,190]},
+  bar:'',m:[['hip','kn',0,1,17,'quad'],['sh','hip',.55,1,14,'glute'],['kn','an',0,.5,9,'ham']],hot:{quad:1,glute:.9,ham:.4},contract:t=>1-Math.abs(t-.5)*2*0+ (t<.5?t*2:2-2*t)*0 + t},
+ '벤치프레스':{title:'벤치프레스',p1:['가슴'],p2:['어깨','삼두'],cap:['내리기','밀기'],
+  a:{head:[54,128],sh:[78,126],el:[98,134],wr:[78,104],hip:[140,126],kn:[172,142],an:[176,186]},
+  b:{head:[54,128],sh:[78,126],el:[80,102],wr:[78,70],hip:[140,126],kn:[172,142],an:[176,186]},
+  bar:'<rect x="46" y="138" width="130" height="10" rx="4" fill="#2c3037"/>',
+  m:[['sh','hip',0,.25,16,'chest'],['sh','el',0,1,10,'tri'],['sh','sh',0,0,0,'x']],hot:{chest:1,tri:.7},contract:t=>t},
+ '플랭크':{title:'플랭크',p1:['복근'],p2:['어깨','둔근'],cap:['유지','유지'],
+  a:{head:[48,118],sh:[68,126],el:[70,170],wr:[100,172],hip:[142,142],kn:[176,152],an:[210,170]},
+  b:{head:[48,116],sh:[68,124],el:[70,170],wr:[100,172],hip:[142,136],kn:[176,148],an:[210,170]},
+  bar:'',m:[['sh','hip',.1,.9,14,'abs'],['hip','kn',0,.5,10,'glute']],hot:{abs:1,glute:.5},contract:t=>.6+.4*t}};
+let cur='풀업',min=false,ts0=0;
+const JK=['head','sh','el','wr','hip','kn','an'];
+function seg(j,a,b){return [j[a],j[b]]}
+function lerp(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function figure(n,ts){const e=X[n];const ph=(Math.sin(ts/650-1.2)+1)/2; // 0~1
+ const j={};for(const k of JK)j[k]=lerp(e.a[k],e.b[k],ph);
+ const c=Math.min(1,Math.max(0,e.contract(ph)));
+ const L=(p,q,w,col,op=1)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;
+ let s=e.bar;
+ // 몸통 · 팔다리 (둥근 굵은 선)
+ const skin='#3a3f47';
+ s+=L(j.hip,j.kn,15,skin)+L(j.kn,j.an,11,skin)+L(j.sh,j.hip,26,skin)+L(j.sh,j.el,11,skin)+L(j.el,j.wr,9,skin);
+ s+=`<circle cx="${j.head[0]}" cy="${j.head[1]}" r="12" fill="#4a505a"/>`;
+ // 근육(주황): 구간 a~b 비율로 선분 위에 덧그림, 밝기 = 수축
+ for(const [a,b,f,t,w,id] of e.m){ if(!j[a]||!j[b]||w==0||a==b)continue;
+  const p=lerp(j[a],j[b],f),q=lerp(j[a],j[b],t);const hot=(e.hot[id]||.5);
+  s+=L(p,q,w,'#ff6a2b',.22+.78*c*hot);}
+ if(e.bar&&n!='풀업')s+=`<line x1="${j.wr[0]-30}" y1="${j.wr[1]}" x2="${j.wr[0]+30}" y2="${j.wr[1]}" stroke="#d0d3d9" stroke-width="5" stroke-linecap="round"/><circle cx="${j.wr[0]-30}" cy="${j.wr[1]}" r="9" fill="#8b9099"/><circle cx="${j.wr[0]+30}" cy="${j.wr[1]}" r="9" fill="#8b9099"/>`;
+ return [`<svg viewBox="0 0 240 200" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="g" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#1a1c20"/><stop offset="1" stop-color="#000"/></radialGradient></defs><rect width="240" height="200" fill="url(#g)"/><line x1="0" y1="196" x2="240" y2="196" stroke="#2c3037" stroke-width="3"/>${s}</svg>`,ph];}
+function draw(ts){const e=X[cur];const [svg,ph]=figure(cur,ts);
+ const v=document.getElementById('v');if(v){v.querySelector('.fig').innerHTML=svg;v.querySelector('.cap').textContent=ph<.5?e.cap[0]:e.cap[1];}
+ requestAnimationFrame(draw)}
+function build(){const e=X[cur];
+ document.getElementById('scr').innerHTML=`<div class="row2"><div><div class="k">가슴 · 삼두</div><div class="big" style="font-size:34px">12:41</div></div><span class="tag">운동 종료</span></div>
+ <div class="chips">${Object.keys(X).map(n=>`<button class="${n==cur?'on':''}" onclick="cur='${n}';build()">${n}</button>`).join('')}</div>
+ <div class="ex row2"><div><b>${e.title}</b><div class="k">지난 72kg×8</div></div><span style="color:var(--mu)">⋮</span></div>
+ <div class="vid ${min?'min':''}" id="v"><div class="bar"><span class="a" onclick="sheetToggle()">전체 설명</span><span onclick="min=!min;build()">${min?'펼치기':'접기'}</span></div><div class="fig" style="${min?'display:none':''}"></div><div class="cap" style="${min?'display:none':''}"></div></div>
+ ${min?'':`<div class="legend"><span class="tag a">● 주동근 ${e.p1.join(' · ')}</span><span class="tag">보조 ${e.p2.join(' · ')}</span></div>`}
+ <div class="tip" id="tip" style="display:none"><b>전체 설명 (시트로 열림)</b><br>① 시작 자세를 잡습니다 ② 천천히 동작합니다 ③ 반동 없이 돌아옵니다. <span class="k">— 방법·팁은 앞서 본 상세 화면과 같은 내용</span></div>
+ <div class="sr d"><div class="plate">1</div><div class="f">72<small> kg</small></div><div class="f">8<small> 회</small></div><div class="c">✓</div></div>
+ <div class="sr d"><div class="plate">2</div><div class="f">72<small> kg</small></div><div class="f">8<small> 회</small></div><div class="c">✓</div></div>
+ <div class="sr"><div class="plate">3</div><div class="f">72<small> kg</small></div><div class="f">8<small> 회</small></div><div class="c">✓</div></div>
+ <div class="add">＋ 세트 추가</div>`}
+function sheetToggle(){const t=document.getElementById('tip');t.style.display=t.style.display=='none'?'block':'none'}
+build();requestAnimationFrame(draw);
+</script></body></html>
