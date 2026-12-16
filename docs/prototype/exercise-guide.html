@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>종목 상세 – 운동 부위 · 방법 안내 목업</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#d9d7d4;font:15px/1.55 system-ui,"Pretendard","Noto Sans KR",sans-serif;color:#222;padding:20px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:30px 0 8px}
+.card{background:#fff;border-radius:16px;padding:16px 20px;margin:12px 0}
+.row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #ddd;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f4f4f2}
+.ok{color:#1b7f3b;font-weight:700}.no{color:#b3261e;font-weight:700}.mid{color:#a86400;font-weight:700}
+code{background:#eee;border-radius:4px;padding:0 4px;font-size:13px}
+pre{background:#1c1d20;color:#e8e8e8;border-radius:12px;padding:14px;overflow:auto;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.flow span{background:#222;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px}.flow i{font-style:normal;color:#777}
+.lbl{text-align:center;font-size:13px;color:#555;margin-top:8px}
+/* phone */
+.phone{width:372px;height:760px;border-radius:40px;border:10px solid #0a0a0a;overflow:hidden;position:relative;background:var(--bg);color:var(--tx);box-shadow:0 18px 40px #0005}
+.dark{--bg:#0d0e10;--sf:#17191d;--sf2:#22252b;--sf3:#2c3037;--tx:#f3f3f4;--mu:#a6abb4;--ac:#ff6a2b;--acx:#0d0e10;--ln:#24272c}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:44px 18px 24px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.k{font-size:12px;color:var(--mu)}.big{font-weight:800;font-style:italic;letter-spacing:-.03em}
+.p{background:var(--sf);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--sf2);color:var(--mu);margin:0 6px 6px 0}
+.tag.a{background:#ff6a2b26;color:var(--ac)}
+.back{color:var(--mu);font-weight:600;margin:-4px 0 8px;font-size:14px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--sf2);color:var(--tx);border-radius:14px;padding:13px;font-weight:800;width:100%;border:0;font:inherit;font-weight:800;cursor:pointer}
+.btn.pri{background:var(--ac);color:var(--acx)}
+.seg{display:flex;background:var(--sf);border-radius:14px;padding:3px;margin:0 0 12px}.seg button{flex:1;border:0;background:none;color:var(--mu);font:700 13px system-ui;padding:9px 0;border-radius:11px;cursor:pointer}.seg button.on{background:var(--tx);color:var(--bg)}
+.body{display:flex;justify-content:center;gap:10px}.body svg{width:44%}
+.m{fill:var(--sf3);transition:.2s}.m.p1{fill:var(--ac)}.m.p2{fill:#ff6a2b66}
+.sil{fill:var(--sf2)}
+.step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}.step:last-child{border:0}.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sf2);display:grid;place-items:center;font-size:12px;color:var(--ac)}
+.img2{display:flex;gap:8px}.img2 div{flex:1;height:128px;border-radius:14px;background:linear-gradient(160deg,var(--sf3),var(--sf2));position:relative;overflow:hidden;display:grid;place-items:center}
+.img2 svg{width:90%;height:90%}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -18px 12px;padding:0 18px;scrollbar-width:none}.chips button{flex:none;border:0;background:var(--sf);color:var(--tx);border-radius:999px;padding:7px 14px;font:600 13px system-ui;cursor:pointer}.chips button.on{background:var(--tx);color:var(--bg)}
+.foot{font-size:11px;color:var(--mu);margin:10px 0 0;line-height:1.5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-radius:28px 28px 0 0;padding:10px 20px 22px;box-shadow:0 -8px 30px #000a}
+.hd{width:36px;height:4px;border-radius:2px;background:var(--mu);opacity:.4;margin:4px auto 12px}
+.dim{position:absolute;inset:0;background:#000a}
+.row2{display:flex;justify-content:space-between;align-items:center}
+.sr{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:16px;padding:8px 10px;margin:7px 0}
+.plate{width:36px;height:36px;border-radius:50%;border:4px solid var(--sf3);display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--mu)}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--sf3);border-top-color:var(--ac);animation:s 1s linear infinite;margin:20px auto}@keyframes s{to{transform:rotate(360deg)}}
+.pill{display:inline-block;background:#ff6a2b26;color:var(--ac);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+</style></head><body><div class="wrap">
+<h1>종목 상세 – 운동 부위 · 방법 안내 (목업 + 구현 방식)</h1>
+<p>종목마다 "어느 근육을 쓰는지", "어떻게 하는지(단계별 설명)", "자세 사진"을 보여 주는 화면입니다. 아래 화면은 누르면 바뀝니다.</p>
+
+<div class="card"><b>결론: 됩니다.</b> 다만 <b>실시간으로 API를 부르는 방식은 권하지 않습니다.</b> 이 앱은 오프라인 우선이고, 운동 중(지하 헬스장 등)에 네트워크가 없으면 화면이 비기 때문입니다.
+대신 <b>한 번 내려받아 기기에 저장</b>해 두고, 이후에는 오프라인으로 보여 주는 방식을 권합니다.</div>
+
+<div class="row" id="phones"></div>
+
+<h2>1. 어떤 API를 쓸 수 있나 (직접 확인한 결과)</h2>
+<div class="card"><table>
+<tr><th></th><th>free-exercise-db (추천)</th><th>wger</th><th>ExerciseDB · API Ninjas 등</th></tr>
+<tr><td>종류</td><td>GitHub 에 공개된 JSON 파일(키 · 서버 없음)</td><td>공개 REST API (wger.de)</td><td>상용 API(키 필요, 무료 한도 · 약관 제한)</td></tr>
+<tr><td>종목 수</td><td>887개 (사진 있는 것 873개)</td><td>986개 (사진 있는 것 약 290개)</td><td>종목마다 다름</td></tr>
+<tr><td>정보</td><td>주동근 · 보조근 · 장비 · 난이도 · 단계별 설명 · 사진 2장</td><td>근육(그림 SVG 포함) · 장비 · 설명 · 일부 사진</td><td>GIF 영상 제공 등</td></tr>
+<tr><td>한국어</td><td class="no">없음(영어)</td><td class="no">없음 – 한국어 번역 0건 확인</td><td class="no">대부분 영어</td></tr>
+<tr><td>라이선스</td><td class="ok">퍼블릭 도메인(Unlicense) – 자유롭게 사용</td><td class="mid">CC-BY-SA 4.0 – 출처 표시 + 동일 조건 공개 의무</td><td class="mid">약관 확인 필요(유료일 수 있음)</td></tr>
+<tr><td>앱에 넣는 법</td><td>JSON(약 1MB)을 받아 저장</td><td>페이지 단위로 여러 번 호출</td><td>호출마다 키 · 한도 소모</td></tr>
+</table>
+<p class="k" style="color:#555">※ 위 수치는 오늘 직접 호출해서 확인했습니다. 사용 약관은 변경될 수 있으니 출시 전 다시 확인하세요.</p></div>
+
+<h2>2. 가장 큰 문제: 한국어</h2>
+<div class="card">두 API 모두 <b>한국어 설명이 없습니다</b>. 선택지는 세 가지입니다.
+<ul>
+<li><b>A. 미리 번역해서 앱에 넣기(추천)</b> – 우리 앱의 종목(약 300개) 설명을 한 번 번역해 JSON 으로 앱에 포함합니다. 오프라인에서 되고 품질을 제가 손볼 수 있습니다. 번역은 1회 작업이며 종목을 추가하면 그때 보충합니다.</li>
+<li><b>B. 기기 안에서 번역</b> – ML Kit 번역으로 영어→한국어를 기기에서 바꿉니다. 모델(약 30MB)을 한 번 받아야 하고, 운동 용어 번역이 어색할 수 있습니다.</li>
+<li><b>C. 영어 그대로</b> – 가장 쉽지만 앱 전체가 한국어라 어색합니다.</li>
+</ul></div>
+
+<h2>3. 동작 방식 (추천안)</h2>
+<div class="flow"><span>종목 상세 처음 열기</span><i>→</i><span>기기에 정보 있나?</span><i>→ 없음 →</i><span>[자세 정보 받기] 버튼</span><i>→</i><span>JSON 1회 다운로드(약 1MB)</span><i>→</i><span>Room 테이블 저장</span><i>→</i><span>이후 오프라인 표시</span></div>
+<ul>
+<li><b>종목 연결:</b> 우리 종목 이름 ↔ 외부 종목 id 매핑표를 앱에 넣습니다(예: 벤치프레스 → <code>Barbell_Bench_Press_-_Medium_Grip</code>). 직접 만든 종목은 안내가 없다고 표시하고 직접 메모를 쓸 수 있게 합니다.</li>
+<li><b>근육 그림:</b> 외부 그림을 쓰지 않고 앱 안에 앞 · 뒷모습 실루엣을 벡터로 그려 근육 영역만 색칠합니다(주동근 진한 주황, 보조근 옅은 주황). 라이선스 문제가 없고 오프라인에서 됩니다.</li>
+<li><b>사진:</b> 용량(수백 MB 가능) 때문에 앱에 넣지 않고, 열 때 내려받아 캐시합니다(Coil 디스크 캐시). 오프라인이면 사진 칸만 비고 글과 근육 그림은 그대로 나옵니다.</li>
+<li><b>새 권한 필요 없음:</b> INTERNET 권한은 이미 있습니다(지도). 서버 · 로그인 · 키 모두 불필요합니다. 개인정보를 보내지 않습니다(내려받기만 함).</li>
+<li><b>진입점:</b> ① 기록 → 종목 → 종목 상세, ② 운동 중 종목 이름 옆 ⓘ 버튼(시트로 간단히), ③ 종목 추가 목록에서 길게 누르기.</li>
+</ul>
+<pre>// 데이터 구조(안)
+exercise_guide(exerciseId, externalId, primaryMuscles, secondaryMuscles,
+               equipment, level, stepsKo, tipsKo, imageUrls, updatedAt)</pre>
+
+<h2>4. 작업량 · 위험</h2>
+<div class="card"><table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>작업 순서</td><td>① 매핑표 + 번역 JSON 만들기 ② Room 테이블 · 다운로드/저장 ③ 근육 그림 벡터 ④ 종목 상세 화면 · 운동 중 ⓘ 시트 ⑤ 테스트</td></tr>
+<tr><td>가장 큰 일</td><td>종목 약 300개의 <b>외부 종목 매핑 + 한국어 번역</b>(내용 검수 포함). 코드보다 데이터 작업이 큽니다.</td></tr>
+<tr><td>위험</td><td>번역 품질 / 일부 종목은 대응되는 외부 종목이 없음 / 외부 JSON 위치(GitHub 주소)가 바뀔 수 있음 → 앱에 초기본을 함께 넣고 업데이트만 받게 하면 해결</td></tr>
+<tr><td>출처 표시</td><td>free-exercise-db 는 의무가 없지만 설정 화면에 "운동 정보: free-exercise-db" 정도로 적는 것을 권합니다. wger 를 쓰면 출처 표시 + 동일 조건 공개(CC-BY-SA) 의무가 생깁니다.</td></tr>
+<tr><td>의료 면책</td><td>"전문가의 지도를 대체하지 않으며 통증이 있으면 중단" 문구를 상세 화면에 넣습니다.</td></tr>
+</table></div>
+</div>
+<script>
+const D={
+ '벤치프레스':{part:'가슴',eq:'바벨',lv:'초보',p1:['chest'],p2:['shoulder','tricep'],steps:['벤치에 누워 눈이 바 바로 아래에 오게 합니다. 발은 바닥에 단단히 붙입니다.','어깨너비보다 조금 넓게 바를 잡고 랙에서 들어 올려 가슴 위에 둡니다.','숨을 들이마시며 바를 가슴 중간까지 천천히 내립니다. 팔꿈치는 몸에서 약 45도로 둡니다.','가슴을 쥐어짜는 느낌으로 바를 밀어 올리며 숨을 내쉽니다.','원하는 횟수만큼 반복한 뒤 바를 랙에 걸어 둡니다.'],tip:'어깨뼈를 모아 내리고 엉덩이는 벤치에 붙입니다. 무거울수록 보조자(스포터)를 두세요.'},
+ '스쿼트':{part:'하체',eq:'바벨',lv:'초보',p1:['quad','glute'],p2:['ham','calf','abs'],steps:['바를 승모근 위에 얹고 발을 어깨너비로 벌립니다. 발끝은 약간 바깥을 향하게 합니다.','가슴을 펴고 시선은 정면. 엉덩이를 뒤로 빼며 앉기 시작합니다.','허벅지가 바닥과 평행해지거나 그 아래까지 내려갑니다. 무릎은 발끝 방향으로 밉니다.','발바닥 전체로 바닥을 밀며 일어섭니다.'],tip:'허리가 말리지 않도록 복압을 유지하세요. 무릎이 안쪽으로 모이면 무게를 낮춥니다.'},
+ '풀업':{part:'등',eq:'맨몸',lv:'중급',p1:['lat'],p2:['bicep','trap'],steps:['어깨너비보다 넓게 철봉을 오버핸드로 잡고 매달립니다.','어깨뼈를 아래로 당긴 뒤 가슴을 봉 쪽으로 끌어올립니다.','턱이 봉 위로 올라오면 잠깐 멈춥니다.','천천히 팔이 펴질 때까지 내려옵니다.'],tip:'반동을 쓰지 말고 팔이 아니라 등으로 당긴다는 느낌을 가집니다.'},
+ '플랭크':{part:'복근',eq:'맨몸',lv:'초보',p1:['abs'],p2:['shoulder','glute'],steps:['팔꿈치를 어깨 바로 아래에 두고 엎드립니다.','발끝으로 몸을 들어 머리부터 발끝까지 일직선을 만듭니다.','배에 힘을 주고 엉덩이가 처지거나 솟지 않게 유지합니다.','정해진 시간 동안 자연스럽게 호흡하며 버팁니다.'],tip:'허리가 아프면 시간을 줄이고 무릎을 대고 시작하세요.'}};
+const MUS={ // id: [front?, path]
+ chest:['f','<path d="M38 52c4-6 14-6 18 0l-2 12c-6 3-12 3-16 0z"/><path d="M62 52c4-6 14-6 18 0l-2 12c-6 3-12 3-16 0z"/>'],
+ shoulder:['f','<circle cx="30" cy="50" r="9"/><circle cx="88" cy="50" r="9"/>'],
+ bicep:['f','<rect x="19" y="60" width="11" height="26" rx="5"/><rect x="88" y="60" width="11" height="26" rx="5"/>'],
+ abs:['f','<rect x="46" y="68" width="26" height="36" rx="8"/>'],
+ quad:['f','<path d="M40 112c-4 20-2 40 3 54h12c3-16 4-36 3-54z"/><path d="M78 112c4 20 2 40-3 54H63c-3-16-4-36-3-54z"/>'],
+ calf:['f','<rect x="42" y="172" width="12" height="32" rx="6"/><rect x="64" y="172" width="12" height="32" rx="6"/>'],
+ lat:['b','<path d="M36 56l22 8 22-8-4 40H40z"/>'],
+ trap:['b','<path d="M44 38h30l-5 18H49z"/>'],
+ tricep:['b','<rect x="19" y="60" width="11" height="26" rx="5"/><rect x="88" y="60" width="11" height="26" rx="5"/>'],
+ glute:['b','<circle cx="49" cy="116" r="14"/><circle cx="69" cy="116" r="14"/>'],
+ ham:['b','<path d="M40 134c-3 16-2 28 3 36h12c3-8 4-20 3-36z"/><path d="M78 134c3 16 2 28-3 36H63c-3-8-4-20-3-36z"/>']};
+const sil=`<circle cx="59" cy="22" r="13" class="sil"/><rect x="50" y="32" width="18" height="10" class="sil"/><path d="M34 42h50l6 12-3 36-8 2-4 20h-36l-4-20-8-2-3-36z" class="sil"/><path d="M38 112h42l-2 60-6 40H46l-6-40z" class="sil"/><rect x="16" y="52" width="16" height="64" rx="8" class="sil"/><rect x="86" y="52" width="16" height="64" rx="8" class="sil"/>`;
+function fig(face,e){const g=Object.entries(MUS).filter(([k,v])=>v[0]==face).map(([k,v])=>`<g class="m ${e.p1.includes(k)?'p1':e.p2.includes(k)?'p2':''}">${v[1]}</g>`).join('');return `<svg viewBox="0 0 118 220">${sil}${g}</svg>`}
+function pose(i){const y=i?30:60;return `<svg viewBox="0 0 120 90"><rect x="10" y="68" width="100" height="6" rx="3" fill="#3a3f47"/><circle cx="28" cy="56" r="6" fill="#aab"/><rect x="34" y="54" width="48" height="8" rx="4" fill="#aab"/><rect x="40" y="${y}" width="3" height="${62-y}" fill="#ff6a2b"/><rect x="26" y="${y-2}" width="34" height="4" rx="2" fill="#ff6a2b"/></svg>`}
+let cur='벤치프레스',tab='guide';
+function screen1(){const e=D[cur];
+ return `<div class="back">‹ 종목</div><span class="tag">${e.part}</span><div style="font-size:28px;font-weight:800;letter-spacing:-.03em;margin:2px 0 10px">${cur}</div>
+ <div class="chips">${Object.keys(D).map(n=>`<button class="${n==cur?'on':''}" onclick="cur='${n}';draw()">${n}</button>`).join('')}</div>
+ <div class="seg"><button class="${tab=='guide'?'on':''}" onclick="tab='guide';draw()">운동 방법</button><button class="${tab=='rec'?'on':''}" onclick="tab='rec';draw()">내 기록</button></div>
+ ${tab=='rec'?`<div class="p"><b>추정 1RM 추이</b><div class="k">기존 화면(차트 · 최근 기록)이 이 탭으로 들어갑니다.</div><div style="height:90px;display:flex;align-items:flex-end;gap:6px;margin-top:10px">${[40,46,50,48,60,66,72,80,90].map(h=>`<i style="flex:1;height:${h}%;background:var(--ac);border-radius:5px 5px 2px 2px"></i>`).join('')}</div></div>`:
+ `<div class="p"><div class="k" style="margin-bottom:6px">쓰이는 근육</div><div class="body">${fig('f',e)}${fig('b',e)}</div><div class="k" style="text-align:center;margin:-4px 0 6px">앞 · 뒤</div>
+ <div><span class="tag a">● 주동근 ${e.p1.map(x=>({chest:'가슴',quad:'대퇴사두',glute:'둔근',lat:'광배근',abs:'복근'})[x]||x).join('·')}</span><span class="tag">보조근 ${e.p2.length}곳</span></div><span class="tag">${e.eq}</span><span class="tag">${e.lv}</span></div>
+ <div class="p"><b>자세</b><div class="img2" style="margin-top:8px"><div>${pose(0)}</div><div>${pose(1)}</div></div><div class="k" style="margin-top:6px">시작 · 끝 자세 (사진은 받은 뒤 표시)</div></div>
+ <div class="p"><b>하는 방법</b>${e.steps.map((s,i)=>`<div class="step"><b>${i+1}</b><span>${s}</span></div>`).join('')}<div style="background:var(--sf2);border-radius:12px;padding:10px 12px;margin-top:8px"><span class="pill">TIP</span> ${e.tip}</div></div>
+ <button class="btn">▶ 자세 영상 보기 (YouTube)</button>
+ <p class="foot">운동 정보 출처: free-exercise-db · 전문가의 지도를 대체하지 않습니다. 통증이 있으면 즉시 중단하세요.</p>`}`}
+function screen2(){return `<div class="back">‹ 종목</div><span class="tag">가슴</span><div style="font-size:28px;font-weight:800;letter-spacing:-.03em;margin:2px 0 14px">케이블 크로스오버</div>
+ <div class="seg"><button class="on">운동 방법</button><button>내 기록</button></div>
+ <div class="p" style="text-align:center;padding:26px 16px"><div style="font-size:34px">📥</div><b style="display:block;margin:8px 0 4px">자세 정보가 아직 없습니다</b><div class="k" style="margin-bottom:14px">근육 그림과 단계별 설명을 한 번만 받아 두면<br>이후에는 인터넷 없이 볼 수 있습니다. (약 1MB)</div><button class="btn pri">자세 정보 받기</button></div>
+ <div class="p" style="text-align:center"><div class="spin"></div><div class="k">받는 중… 62%</div></div><div class="k" style="text-align:center">▲ 위: 처음 열었을 때 / 아래: 받는 중</div>
+ <div class="p" style="margin-top:14px"><b>오프라인일 때</b><div class="k">내려받은 글 · 근육 그림은 그대로 보이고, 사진 칸만 "사진은 인터넷이 연결되면 표시됩니다"로 비어 보입니다.</div></div>
+ <div class="p"><b>직접 만든 종목일 때</b><div class="k">"연결된 안내가 없습니다. 메모로 나만의 방법을 적을 수 있어요."</div></div>`}
+function screen3(){const e=D['벤치프레스'];return `<div style="opacity:.4"><div class="row2"><div><div class="k">가슴 · 삼두</div><div class="big" style="font-size:36px">12:41</div></div></div>
+ <div class="row2" style="margin-top:16px"><div><b style="font-size:20px">벤치프레스</b> <span style="color:var(--ac)">ⓘ</span><div class="k">가슴 · 지난 70kg×8</div></div></div>
+ ${[1,2,3].map(i=>`<div class="sr"><div class="plate">${i}</div><b style="flex:1;font-size:20px;font-style:italic">80 <small style="font-weight:500;font-style:normal;color:var(--mu)">kg</small> × 8</b></div>`).join('')}</div>
+ <div class="dim"></div><div class="sheet"><div class="hd"></div><div class="row2"><b style="font-size:20px">벤치프레스</b><span class="tag">${e.part}</span></div>
+ <div class="body" style="margin:6px 0">${fig('f',e).replace('<svg','<svg style="width:34%"')}${fig('b',e).replace('<svg','<svg style="width:34%"')}</div>
+ <div style="margin-bottom:8px"><span class="tag a">● 주동근 가슴</span><span class="tag">보조 어깨 · 삼두</span></div>
+ <div class="step"><b>1</b><span>어깨너비보다 조금 넓게 바를 잡고 가슴 위로 듭니다.</span></div><div class="step"><b>2</b><span>가슴 중간까지 천천히 내렸다가 밀어 올립니다.</span></div>
+ <button class="btn" style="margin-top:10px">전체 설명 보기</button></div>`}
+function draw(){document.getElementById('phones').innerHTML=[['① 종목 상세 (받은 뒤)',screen1()],['② 처음 열었을 때 · 받는 중',screen2()],['③ 운동 중 ⓘ 누르면 (간단 시트)',screen3()]].map(([l,h])=>`<div><div class="phone dark"><div class="scr">${h}</div></div><div class="lbl">${l}</div></div>`).join('')}
+draw();
+</script></body></html>
