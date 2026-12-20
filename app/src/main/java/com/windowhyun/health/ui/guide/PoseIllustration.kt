@@ -183,19 +183,26 @@ private fun Offset.dot(o: Offset) = x * o.x + y * o.y
 private fun Offset.len() = hypot(x, y)
 
 /** 둥근 끝을 가진 굵기가 변하는 막대(팔다리 한 마디). */
-private fun DrawScope.limb(p: Offset, q: Offset, r1: Float, r2: Float, color: Color, alpha: Float = 1f) {
+private fun limbPath(p: Offset, q: Offset, r1: Float, r2: Float): Path {
     val d = (q - p).norm()
     val n = Offset(-d.y, d.x)
-    val path = Path().apply {
+    return Path().apply {
         moveTo((p + n * r1).x, (p + n * r1).y)
         lineTo((q + n * r2).x, (q + n * r2).y)
         lineTo((q - n * r2).x, (q - n * r2).y)
         lineTo((p - n * r1).x, (p - n * r1).y)
         close()
+        addOval(androidx.compose.ui.geometry.Rect(p, r1))
+        addOval(androidx.compose.ui.geometry.Rect(q, r2))
     }
-    drawPath(path, color, alpha)
-    drawCircle(color, r1, p, alpha)
-    drawCircle(color, r2, q, alpha)
+}
+
+/**
+ * 둥근 끝을 가진 굵기가 변하는 막대. 막대와 두 끝 원을 한 모양으로 한 번에 칠한다.
+ * 따로 칠하면 반투명일 때 겹친 곳만 진해져 얼룩처럼 보였다.
+ */
+private fun DrawScope.limb(p: Offset, q: Offset, r1: Float, r2: Float, color: Color, alpha: Float = 1f) {
+    drawPath(limbPath(p, q, r1, r2), color, alpha)
 }
 
 private fun profile(k: FloatArray, t: Float): Float {
@@ -254,7 +261,9 @@ private class Painter(
         return v.coerceIn(0f, 1f) * strength
     }
 
-    fun alpha(group: MuscleGroup) = 0.12f + 0.85f * level(group)
+    /** 힘을 거의 안 쓰는 순간에는 칠하지 않는다(옅은 주황이 얼룩처럼 보였다). */
+    fun visible(group: MuscleGroup) = level(group) >= 0.3f
+    fun alpha(group: MuscleGroup) = (0.25f + 0.7f * level(group)).coerceAtMost(0.92f)
     fun glow(group: MuscleGroup): Boolean {
         val strength = illustration.activity[group]?.first ?: return false
         return strength >= 0.85f && level(group) > 0.6f
@@ -265,6 +274,7 @@ private class Painter(
         group: MuscleGroup, p: Offset, q: Offset, from: Float, to: Float,
         off: Float, r: Float, side: Float, reference: Offset? = null,
     ) {
+        if (!visible(group)) return
         val a = lerp(p, q, from)
         val b = lerp(p, q, to)
         val d = (q - p).norm()
@@ -282,6 +292,7 @@ private class Painter(
     }
 
     fun disc(group: MuscleGroup, c: Offset, r: Float) {
+        if (!visible(group)) return
         with(scope) {
             if (glow(group)) drawCircle(accent, r * 1.25f, c, alpha(group) * 0.35f)
             drawCircle(accent, r, c, alpha(group))

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -100,7 +102,7 @@ fun ExerciseGuidePanel(
             Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                 if (illustration != null) {
                     ViewSwitch(showMuscles = showMuscles, onChange = { showMuscles = it })
-                    Box(modifier = Modifier.height(12.dp))
+                    Box(modifier = Modifier.height(4.dp))
                 }
                 if (illustration != null && !showMuscles) {
                     PoseStage(illustration)
@@ -119,19 +121,27 @@ private fun ViewSwitch(showMuscles: Boolean, onChange: (Boolean) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(false to "자세", true to "근육").forEach { (muscles, label) ->
             val selected = showMuscles == muscles
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            // 보이는 칩은 작게 두되 누르는 영역은 48dp 이상으로(운동 중 손이 젖어 있어도 누르기 쉽게).
+            Box(
                 modifier = Modifier
-                    .clip(MaterialTheme.shapes.small)
-                    .background(
-                        if (selected) MaterialTheme.colorScheme.secondaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    )
                     .clickable(role = Role.Tab) { onChange(muscles) }
-                    .padding(horizontal = 14.dp, vertical = 7.dp),
-            )
+                    .semantics { this.selected = selected }
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        )
+                        .padding(horizontal = 14.dp, vertical = 7.dp),
+                )
+            }
         }
     }
 }
@@ -139,6 +149,7 @@ private fun ViewSwitch(showMuscles: Boolean, onChange: (Boolean) -> Unit) {
 /** 시작 ↔ 끝 자세를 천천히 오가며 보여 준다. 양 끝에서는 잠깐 멈춘다. */
 @Composable
 private fun PoseStage(illustration: ExerciseIllustration) {
+    val reduceMotion = rememberReduceMotion()
     val transition = rememberInfiniteTransition(label = "pose")
     val t by transition.animateFloat(
         initialValue = 0f,
@@ -148,28 +159,34 @@ private fun PoseStage(illustration: ExerciseIllustration) {
     )
     // 0.18 이하는 시작에, 0.82 이상은 끝에 머문다. 그 사이는 부드럽게 이어 간다.
     val u = ((t - 0.18f) / 0.64f).coerceIn(0f, 1f)
-    val phase = u * u * (3f - 2f * u)
+    // 기기에서 애니메이션을 꺼 두었으면 움직이지 않고 끝 자세(힘을 쓰는 순간)만 보여 준다.
+    val phase = if (reduceMotion) 1f else u * u * (3f - 2f * u)
     val step = if (phase < 0.5f) illustration.startLabel else illustration.endLabel
 
-    Box(modifier = Modifier.fillMaxWidth().height(210.dp), contentAlignment = Alignment.Center) {
-        PoseIllustration(illustration, phase, Modifier.fillMaxHeight())
+    Column {
+        Box(modifier = Modifier.fillMaxWidth().height(STAGE_HEIGHT), contentAlignment = Alignment.Center) {
+            PoseIllustration(illustration, phase, Modifier.fillMaxHeight())
+        }
+        // 단계 이름은 그림 밖 아래에 둔다(그림 위에 얹으면 바닥 · 벤치와 겹쳤다).
         Text(
             text = step,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.healthColors.accent,
-            modifier = Modifier.align(Alignment.BottomStart),
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
 }
 
 @Composable
 private fun MuscleStage(guide: ExerciseGuide) {
+    val reduceMotion = rememberReduceMotion()
+    // 그림 데이터가 칸보다 살짝 아래로 내려가므로 아래 여백을 둬 이름표와 닿지 않게 한다.
     Row(
-        modifier = Modifier.fillMaxWidth().height(210.dp),
+        modifier = Modifier.fillMaxWidth().height(STAGE_HEIGHT).padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        MuscleFigure(BodyFace.FRONT, guide.primary, guide.secondary, Modifier.fillMaxHeight(), pulse = true)
-        MuscleFigure(BodyFace.BACK, guide.primary, guide.secondary, Modifier.fillMaxHeight(), pulse = true)
+        MuscleFigure(BodyFace.FRONT, guide.primary, guide.secondary, Modifier.fillMaxHeight(), pulse = !reduceMotion)
+        MuscleFigure(BodyFace.BACK, guide.primary, guide.secondary, Modifier.fillMaxHeight(), pulse = !reduceMotion)
     }
 }
 
@@ -202,5 +219,21 @@ private fun Tags(guide: ExerciseGuide) {
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
+    }
+}
+
+/** 그림 칸 높이. 펼쳐도 세트 입력이 너무 아래로 밀리지 않게 낮게 둔다. */
+private val STAGE_HEIGHT = 150.dp
+
+/** 기기 설정에서 애니메이션을 껐는지(개발자 옵션 · 접근성의 "애니메이션 삭제"). */
+@Composable
+internal fun rememberReduceMotion(): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(context) {
+        android.provider.Settings.Global.getFloat(
+            context.contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
     }
 }

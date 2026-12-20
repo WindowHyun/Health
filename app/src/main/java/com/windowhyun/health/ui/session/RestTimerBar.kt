@@ -1,6 +1,5 @@
 package com.windowhyun.health.ui.session
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -90,29 +88,27 @@ fun RestTimerBar(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val outline = BorderStroke(1.dp, colors.onPanel.copy(alpha = 0.45f))
+            // 테두리 대신 한 단계 밝은 면(앱 전체의 버튼 규칙과 같게). 건너뛰기만 주황.
+            val tonal = colors.onPanel.copy(alpha = 0.12f)
             HealthButton(
                 onClick = { onAdjust(-10) },
                 modifier = Modifier.weight(1f),
-                container = Color.Transparent,
+                container = tonal,
                 content = colors.onPanel,
-                border = outline,
                 compact = true,
             ) { ButtonLabel("-10초") }
             HealthButton(
                 onClick = { onAdjust(10) },
                 modifier = Modifier.weight(1f),
-                container = Color.Transparent,
+                container = tonal,
                 content = colors.onPanel,
-                border = outline,
                 compact = true,
             ) { ButtonLabel("+10초") }
             HealthButton(
                 onClick = onTogglePause,
                 modifier = Modifier.weight(1f),
-                container = Color.Transparent,
+                container = tonal,
                 content = colors.onPanel,
-                border = outline,
                 compact = true,
             ) { ButtonLabel(if (state.paused) "계속" else "일시정지") }
             HealthButton(onClick = onSkip, modifier = Modifier.weight(1f), compact = true) { ButtonLabel("건너뛰기") }

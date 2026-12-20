@@ -36,8 +36,9 @@ fun MuscleFigure(
     pulse: Boolean = false,
 ) {
     val accent = MaterialTheme.healthColors.accent
-    val rest = MaterialTheme.colorScheme.surfaceContainerHighest
-    val skin = MaterialTheme.colorScheme.surfaceContainerHigh
+    // 쓰지 않는 근육은 글자색을 옅게 깐 회색. 라이트(흰 카드)에서도 몸 윤곽이 흐려지지 않는다.
+    val rest = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    val skin = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)
     val edge = MaterialTheme.colorScheme.background
     val beat by rememberInfiniteTransition(label = "muscle-pulse").animateFloat(
         initialValue = 0.78f,
