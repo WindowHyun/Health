@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -60,6 +61,8 @@ fun SettingsScreen(
     healthConnectViewModel: HealthConnectViewModel? = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+
+    var openLicense by remember { mutableStateOf<BundledLicense?>(null) }
 
     Scaffold(
         topBar = {
@@ -193,8 +196,20 @@ fun SettingsScreen(
 
             item { SettingSectionTitle("데이터") }
             item { DataSection(backupViewModel) }
+
+            item { SettingSectionTitle("오픈소스 라이선스") }
+            items(BundledLicense.entries) { license ->
+                ActionRow(
+                    title = license.title,
+                    subtitle = license.usage,
+                    enabled = true,
+                    onClick = { openLicense = license },
+                )
+            }
         }
     }
+
+    openLicense?.let { license -> LicenseSheet(license = license, onDismiss = { openLicense = null }) }
 }
 
 /**

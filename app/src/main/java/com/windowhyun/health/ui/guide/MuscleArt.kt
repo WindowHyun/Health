@@ -4,7 +4,7 @@ package com.windowhyun.health.ui.guide
  * 근육 그림의 모양 데이터(앞 · 뒷모습). 좌표는 가로 100 × 세로 200 안에 있다.
  *
  * 모양은 react-body-highlighter (MIT License, Copyright (c) 2020 GV79) 의 SVG 좌표를 가져와 변환한 것이다.
- * 앱의 "오픈소스 라이선스" 화면에 위 문구를 함께 적어야 한다.
+ * 라이선스 전문은 assets/licenses 에 있고 설정의 "오픈소스 라이선스"에서 볼 수 있다.
  */
 enum class MuscleGroup(val label: String, val trainable: Boolean = true) {
     CHEST("가슴"),
