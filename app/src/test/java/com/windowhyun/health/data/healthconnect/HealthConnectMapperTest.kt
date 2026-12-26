@@ -3,12 +3,20 @@ package com.windowhyun.health.data.healthconnect
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseRouteResult
+import androidx.health.connect.client.records.ExerciseSegment
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import com.google.common.truth.Truth.assertThat
 import com.windowhyun.health.domain.model.Run
 import com.windowhyun.health.domain.model.RunPoint
+import com.windowhyun.health.core.model.BodyPart
+import com.windowhyun.health.core.model.ExerciseCategory
+import com.windowhyun.health.core.model.ExerciseTrackingType
+import com.windowhyun.health.core.model.SetType
+import com.windowhyun.health.domain.model.Exercise
 import com.windowhyun.health.domain.model.Workout
+import com.windowhyun.health.domain.model.WorkoutExerciseRecord
+import com.windowhyun.health.domain.model.WorkoutSet
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
@@ -132,5 +140,234 @@ class HealthConnectMapperTest {
     fun `a workout without completed sets writes nothing`() {
         val workout = Workout(id = 1, date = LocalDate.of(2023, 11, 15), startTime = start, endTime = end)
         assertThat(HealthConnectMapper.workoutRecords(workout, zone)).isEmpty()
+    }
+
+    private fun exercise(
+        name: String,
+        category: ExerciseCategory = ExerciseCategory.BARBELL,
+        trackingType: ExerciseTrackingType = ExerciseTrackingType.WEIGHT_REPS,
+    ) = Exercise(
+        id = name.hashCode().toLong(),
+        name = name,
+        category = category,
+        bodyPart = BodyPart.FULL_BODY,
+        trackingType = trackingType,
+    )
+
+    private fun record(
+        name: String,
+        orderIndex: Int,
+        sets: List<WorkoutSet>,
+        category: ExerciseCategory = ExerciseCategory.BARBELL,
+        trackingType: ExerciseTrackingType = ExerciseTrackingType.WEIGHT_REPS,
+    ) = WorkoutExerciseRecord(
+        exercise = exercise(name, category, trackingType),
+        orderIndex = orderIndex,
+        sets = sets,
+    )
+
+    private fun set(
+        number: Int,
+        weightKg: Double,
+        reps: Int,
+        completedAt: Long? = null,
+        setType: SetType = SetType.NORMAL,
+        durationSeconds: Int = 0,
+    ) = WorkoutSet(
+        setNumber = number,
+        weightKg = weightKg,
+        reps = reps,
+        completed = true,
+        durationSeconds = durationSeconds,
+        setType = setType,
+        completedAt = completedAt,
+    )
+
+    private fun workout(
+        exercises: List<WorkoutExerciseRecord>,
+        memo: String? = null,
+    ) = Workout(
+        id = 3,
+        routineName = "상체",
+        date = LocalDate.of(2023, 11, 15),
+        startTime = start,
+        endTime = end,
+        memo = memo,
+        exercises = exercises,
+    )
+
+    @Test
+    fun `workout sets become segments and notes with exercise set index and weight`() {
+        val session = HealthConnectMapper.workoutRecords(
+            workout(
+                exercises = listOf(
+                    record(
+                        name = "벤치프레스",
+                        orderIndex = 0,
+                        sets = listOf(
+                            set(1, 40.0, 10, start + 60_000, SetType.WARMUP),
+                            set(2, 62.5, 8, start + 180_000),
+                            set(3, 50.0, 12, start + 300_000, SetType.DROP),
+                        ),
+                    ),
+                    record(
+                        name = "랫풀다운",
+                        orderIndex = 1,
+                        category = ExerciseCategory.CABLE,
+                        sets = listOf(set(1, 45.0, 12, start + 420_000)),
+                    ),
+                ),
+                memo = "컨디션 좋음",
+            ),
+            zone = zone,
+            clientRecordVersion = 99,
+        ).filterIsInstance<ExerciseSessionRecord>().single()
+
+        assertThat(session.segments.map { it.segmentType }).containsExactly(
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_LAT_PULL_DOWN,
+        ).inOrder()
+        assertThat(session.segments.map { it.setIndex }).containsExactly(0, 1, 2, 0).inOrder()
+        assertThat(session.segments.map { it.repetitions }).containsExactly(10, 8, 12, 12).inOrder()
+        assertThat(session.segments.map { it.weight?.inKilograms })
+            .containsExactly(40.0, 62.5, 50.0, 45.0).inOrder()
+        assertThat(session.notes).isEqualTo(
+            "벤치프레스 (워밍업) 40kg×10, 62.5kg×8, (드롭) 50kg×12\n" +
+                "랫풀다운 45kg×12\n\n메모: 컨디션 좋음",
+        )
+        assertThat(session.metadata.clientRecordVersion).isEqualTo(99)
+    }
+
+    @Test
+    fun `unmapped bodyweight and time exercises keep exact notes`() {
+        val session = HealthConnectMapper.workoutRecords(
+            workout(
+                listOf(
+                    record(
+                        name = "체스트 프레스 머신",
+                        orderIndex = 0,
+                        category = ExerciseCategory.MACHINE,
+                        sets = listOf(set(1, 70.0, 10, start + 60_000)),
+                    ),
+                    record(
+                        name = "푸시업",
+                        orderIndex = 1,
+                        category = ExerciseCategory.BODYWEIGHT,
+                        trackingType = ExerciseTrackingType.REPS_ONLY,
+                        sets = listOf(set(1, 0.0, 20, start + 120_000, SetType.FAILURE)),
+                    ),
+                    record(
+                        name = "플랭크",
+                        orderIndex = 2,
+                        category = ExerciseCategory.BODYWEIGHT,
+                        trackingType = ExerciseTrackingType.TIME,
+                        sets = listOf(
+                            set(1, 10.0, 0, start + 180_000, durationSeconds = 60),
+                        ),
+                    ),
+                ),
+            ),
+            zone = zone,
+        ).filterIsInstance<ExerciseSessionRecord>().single()
+
+        assertThat(session.segments.map { it.segmentType }).containsExactly(
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_OTHER_WORKOUT,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_PLANK,
+        ).inOrder()
+        assertThat(session.segments[1].weight).isNull()
+        assertThat(session.segments[2].repetitions).isEqualTo(0)
+        assertThat(session.segments[2].weight?.inKilograms).isEqualTo(10.0)
+        assertThat(session.notes).isEqualTo(
+            "체스트 프레스 머신 70kg×10\n푸시업 (실패) 20회\n플랭크 10kg×60초",
+        )
+    }
+
+    @Test
+    fun `unsupported expanded fields omit only weight and set index`() {
+        val session = HealthConnectMapper.workoutRecords(
+            workout(
+                listOf(
+                    record(
+                        name = "스쿼트",
+                        orderIndex = 0,
+                        sets = listOf(set(1, 100.0, 5, start + 60_000)),
+                    ),
+                ),
+            ),
+            zone = zone,
+            expandedFields = false,
+        ).filterIsInstance<ExerciseSessionRecord>().single()
+
+        val segment = session.segments.single()
+        assertThat(segment.segmentType).isEqualTo(ExerciseSegment.EXERCISE_SEGMENT_TYPE_SQUAT)
+        assertThat(segment.repetitions).isEqualTo(5)
+        assertThat(segment.weight).isNull()
+        assertThat(segment.setIndex).isNull()
+        assertThat(session.notes).isEqualTo("스쿼트 100kg×5")
+    }
+
+    @Test
+    fun `segment fallback keeps session and notes`() {
+        val session = HealthConnectMapper.workoutRecords(
+            workout(
+                listOf(
+                    record(
+                        name = "데드리프트",
+                        orderIndex = 0,
+                        sets = listOf(set(1, 140.0, 3, start + 60_000)),
+                    ),
+                ),
+            ),
+            zone = zone,
+            includeSegments = false,
+        ).filterIsInstance<ExerciseSessionRecord>().single()
+
+        assertThat(session.segments).isEmpty()
+        assertThat(session.notes).isEqualTo("데드리프트 140kg×3")
+    }
+
+    @Test
+    fun `segments follow completion order and repair missing or invalid times`() {
+        val session = HealthConnectMapper.workoutRecords(
+            workout(
+                listOf(
+                    record(
+                        name = "벤치프레스",
+                        orderIndex = 0,
+                        sets = listOf(
+                            set(1, 60.0, 10, start + 300_000),
+                            set(2, 60.0, 8, completedAt = null),
+                        ),
+                    ),
+                    record(
+                        name = "바벨로우",
+                        orderIndex = 1,
+                        sets = listOf(
+                            set(1, 50.0, 10, start + 120_000),
+                            set(2, 50.0, 10, end + 60_000),
+                        ),
+                    ),
+                ),
+            ),
+            zone = zone,
+        ).filterIsInstance<ExerciseSessionRecord>().single()
+
+        // 슈퍼셋처럼 실제로 끝낸 순서대로 segment를 놓는다.
+        assertThat(session.segments.map { it.segmentType }).containsExactly(
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_BENCH_PRESS,
+            ExerciseSegment.EXERCISE_SEGMENT_TYPE_WEIGHTLIFTING,
+        ).inOrder()
+        assertThat(session.segments.first().startTime.toEpochMilli()).isEqualTo(start)
+        assertThat(session.segments.last().endTime.toEpochMilli()).isAtMost(end)
+        session.segments.zipWithNext().forEach { (previous, next) ->
+            assertThat(previous.startTime).isLessThan(previous.endTime)
+            assertThat(previous.endTime).isAtMost(next.startTime)
+            assertThat(next.startTime).isLessThan(next.endTime)
+        }
     }
 }

@@ -58,7 +58,7 @@ fun HealthConnectSection(viewModel: HealthConnectViewModel = hiltViewModel()) {
             HealthConnectStatus.AVAILABLE -> {
                 SwitchLine(
                     title = "운동이 끝나면 자동으로 보내기",
-                    subtitle = "끝낸 러닝(거리 · 걸음 · 칼로리 · 경로)과 헬스 운동 시간을 Health Connect 에 올립니다. " +
+                    subtitle = "끝낸 러닝(거리 · 걸음 · 칼로리 · 경로)과 헬스 운동(종목 · 세트 · 중량)을 Health Connect 에 올립니다. " +
                         "다른 건강 앱에서도 볼 수 있습니다.",
                     checked = state.autoSync && state.writeGranted,
                     onCheckedChange = { on ->
@@ -97,7 +97,8 @@ fun HealthConnectSection(viewModel: HealthConnectViewModel = hiltViewModel()) {
                 }
                 Text(
                     text = "러닝과 운동 기록 화면에는 Health Connect 에 있는 심박수(평균 · 최고 · 최저)가 함께 보입니다. " +
-                        "워치가 심박을 Health Connect 에 올려 둔 경우에 한합니다.",
+                        "워치가 심박을 Health Connect 에 올려 둔 경우에 한합니다. " +
+                        "삼성 헬스 등 다른 앱에서는 종목 · 세트 · 중량의 표시 방식이 다를 수 있어 메모에도 함께 적습니다.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

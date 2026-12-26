@@ -80,7 +80,7 @@ ul.todo{list-style:none;padding-left:0}ul.todo li{padding:3px 0}ul.todo li::befo
 <ul>
 <li><code>versionCode</code>는 업로드마다 <b>반드시 증가</b>(현재 26). <code>versionName</code>은 사용자에게 보이는 값.</li>
 <li><code>enableV1Signing=false</code> 설정은 APK용입니다. AAB는 업로드 키로 서명되므로 문제 없지만, 로컬 APK 테스트용으로 유지해도 됩니다.</li>
-<li><b>targetSdk</b>: 현재 35. 신규·업데이트 앱은 Google이 정한 최신 API 레벨 요건이 있습니다(매년 8월경 상향). 제출 시점의 요건이 36 이상이면 <code>compileSdk/targetSdk 36 + AGP 8.9.1+ + Gradle 업그레이드</code>가 필요합니다. 이 업그레이드는 Health Connect 안정판(1.1.0)을 쓸 수 있게 해 주는 효과도 있습니다(현재는 호환 문제로 <code>1.1.0-beta01</code> 사용 중).</li>
+<li><b>targetSdk</b>: 현재 35. 신규·업데이트 앱은 Google이 정한 최신 API 레벨 요건이 있습니다(매년 8월경 상향). 제출 시점의 요건이 36 이상이면 <code>targetSdk 36</code> 상향과 그에 따른 동작 변화 검증이 필요합니다. compileSdk는 Health Connect 확장 운동 필드(종목 · 세트 · 중량) 때문에 이미 36(SDK extension 19), AGP는 8.9.1, Health Connect는 <code>1.2.0-alpha03</code>을 사용 중입니다.</li>
 <li><b>네이버 지도 Client ID</b>: 지금은 <code>local.properties</code>/환경변수로만 주입됩니다. 릴리즈 빌드에도 반드시 들어가야 하고, 네이버 클라우드 콘솔에서 <b>패키지명(<code>com.windowhyun.health</code>)을 등록</b>해야 지도가 뜹니다. 키가 비면 지도가 “지도 키가 설정되지 않았습니다”로 나옵니다.</li>
 <li>난독화(<code>isMinifyEnabled=true</code>)가 이미 켜져 있으므로, <b>릴리즈 빌드를 실기기에서 전수 테스트</b>하세요. 특히 Room, Hilt, Health Connect, 네이버 지도 SDK(리플렉션) 쪽 크래시가 릴리즈에서만 나는 경우가 많습니다. 필요 시 <code>proguard-rules.pro</code>에 keep 규칙 추가.</li>
 <li>난독화 매핑 파일(<code>mapping.txt</code>)이 Play Console에 함께 올라가므로 크래시 리포트가 읽기 쉬워집니다(AAB 업로드 시 자동 포함).</li>

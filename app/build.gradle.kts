@@ -41,7 +41,9 @@ val releaseStoreFile: File? = signingValue("storeFile", "HEALTH_STORE_FILE")
 
 android {
     namespace = "com.windowhyun.health"
-    compileSdk = 35
+    // Health Connect 1.2.0-alpha03(확장 운동 필드)의 AAR 요구사항이다. targetSdk는 동작 변화 방지를 위해 35 유지.
+    compileSdk = 36
+    compileSdkExtension = 19
 
     defaultConfig {
         applicationId = "com.windowhyun.health"

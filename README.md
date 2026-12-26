@@ -21,9 +21,9 @@
 | 위치 | Fused Location Provider + Foreground Service |
 | 지도 | 네이버 지도 SDK (Client ID 필요) |
 | 걸음 수 | 기기 걸음 센서 (TYPE_STEP_COUNTER) |
-| 건강 데이터 | Health Connect 1.1.0-beta01 (운동 내보내기 · 심박/체중 읽기) |
+| 건강 데이터 | Health Connect 1.2.0-alpha03 (운동·종목·세트·중량 내보내기 · 심박/체중 읽기) |
 | minSdk | **26** (Health Connect 클라이언트 요구사항) |
-| targetSdk / compileSdk | 35 |
+| targetSdk / compileSdk | 35 / 36 (SDK extension 19) |
 
 ---
 

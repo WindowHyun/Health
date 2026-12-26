@@ -97,6 +97,7 @@ fun WorkoutSetEntity.toDomain(): WorkoutSet = WorkoutSet(
     completed = completed,
     durationSeconds = durationSeconds,
     setType = setType,
+    completedAt = completedAt,
 )
 
 fun WorkoutExerciseWithSets.toDomain(): WorkoutExerciseRecord = WorkoutExerciseRecord(
@@ -146,6 +147,7 @@ fun WorkoutSet.toEntity(workoutExerciseId: Long): WorkoutSetEntity = WorkoutSetE
     weightKg = weightKg,
     reps = reps,
     completed = completed,
+    completedAt = completedAt,
     durationSeconds = durationSeconds,
     setType = setType,
 )

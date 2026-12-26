@@ -2,6 +2,7 @@ package com.windowhyun.health.data.healthconnect
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.HealthConnectFeatures
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
@@ -73,8 +74,30 @@ class HealthConnectRepositoryImpl @Inject constructor(
 
     override suspend fun writeWorkout(workout: Workout): Boolean {
         val granted = grantedPermissions()
-        val records = HealthConnectMapper.workoutRecords(workout).allowedBy(granted)
-        return insert(records)
+        if (!granted.contains(HealthPermission.getWritePermission(ExerciseSessionRecord::class))) return false
+
+        val expandedFields = safely(false) {
+            client.features.getFeatureStatus(
+                HealthConnectFeatures.FEATURE_EXERCISE_SESSION_IMPROVEMENTS,
+            ) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE
+        }
+        val version = maxOf(System.currentTimeMillis(), (workout.endTime ?: 0L) + 1)
+        val records = HealthConnectMapper.workoutRecords(
+            workout = workout,
+            expandedFields = expandedFields,
+            includeSegments = true,
+            clientRecordVersion = version,
+        ).allowedBy(granted)
+        if (insert(records)) return true
+
+        // 기기별 Health Connect 버전이 segment를 거부해도 세션과 메모는 남긴다.
+        val fallback = HealthConnectMapper.workoutRecords(
+            workout = workout,
+            expandedFields = false,
+            includeSegments = false,
+            clientRecordVersion = version,
+        ).allowedBy(granted)
+        return insert(fallback)
     }
 
     override suspend fun deleteRun(runId: Long) {

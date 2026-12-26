@@ -51,6 +51,8 @@ data class WorkoutSet(
     val completed: Boolean,
     val durationSeconds: Int = 0,
     val setType: SetType = SetType.NORMAL,
+    /** 세트를 완료한 시각(epoch millis). 옛 기록에는 없을 수 있다. */
+    val completedAt: Long? = null,
 ) {
     /** 집계에 넣는 세트인가. 워밍업은 뺀다. */
     val counts: Boolean get() = completed && setType.countsTowardVolume
