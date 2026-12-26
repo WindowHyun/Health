@@ -188,14 +188,16 @@ class BackupRepositoryTest {
     @Test
     fun `restores settings`() = runTest(dispatcher) {
         seedRecords()
-        settings.update { it.copy(weightUnit = WeightUnit.LB, bodyWeightKg = 82.5) }
+        val plans = mapOf("스쿼트" to com.windowhyun.health.domain.model.FiveThreeOnePlan(120.0, 3, 9))
+        settings.update { it.copy(weightUnit = WeightUnit.LB, bodyWeightKg = 82.5, fiveThreeOnePlans = plans) }
         val bytes = exportBytes()
-        settings.update { it.copy(weightUnit = WeightUnit.KG, bodyWeightKg = 70.0) }
+        settings.update { it.copy(weightUnit = WeightUnit.KG, bodyWeightKg = 70.0, fiveThreeOnePlans = emptyMap()) }
 
         backup.restoreBackup(ByteArrayInputStream(bytes))
 
         val restored = settings.settings.first()
         assertThat(restored.weightUnit).isEqualTo(WeightUnit.LB)
+        assertThat(restored.fiveThreeOnePlans).isEqualTo(plans)
         assertThat(restored.bodyWeightKg).isWithin(0.001).of(82.5)
         assertThat(restored.distanceUnit).isEqualTo(DistanceUnit.KM)
     }

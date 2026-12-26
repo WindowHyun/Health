@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
@@ -115,6 +116,75 @@ class WorkoutSessionScreenTest {
         val stored = runBlocking { fixture.workouts.getWorkout(id) }
         assertThat(stored).isNotNull()
         assertThat(stored!!.isActive).isTrue()
+    }
+
+    /** 잠깐 나갔다 와도 휴식이 이어지려면 나갈 때 타이머를 멈추면 안 된다. */
+    @Test
+    fun `leaving for later keeps the rest timer running`() {
+        val vm = show(routineWorkout())
+        compose.runOnUiThread { vm.startRestTimer(90) }
+
+        pressBack()
+        dialogButton("나중에 이어하기").performClick()
+        compose.waitForIdle()
+
+        assertThat(vm.restTimer.value.visible).isTrue()
+    }
+
+    // ----- 다음 무게 -----
+
+    private fun benchSets(id: Long) = runBlocking { fixture.workouts.getWorkout(id) }!!.exercises.first().sets
+
+    @Test
+    fun `suggested weight fills the open sets and the input fields`() {
+        val id = routineWorkout()
+        show(id)
+        waitFor { compose.onAllNodesWithText("추천 72.5kg × 8회").fetchSemanticsNodes().isNotEmpty() }
+
+        compose.onAllNodesWithText("넣기")[0].performClick()
+        waitFor { benchSets(id).all { it.weightKg == 72.5 } }
+        compose.waitForIdle()
+
+        assertThat(benchSets(id).map { it.weightKg to it.reps }).containsExactly(72.5 to 8, 72.5 to 8, 72.5 to 8, 72.5 to 8)
+        // 입력칸도 새 값을 보여 준다. 옛 값이 남으면 완료를 누를 때 추천이 되돌려진다.
+        waitFor { compose.onAllNodesWithText("72.5").fetchSemanticsNodes().size == 4 }
+        assertThat(compose.onAllNodesWithText("72.5").fetchSemanticsNodes()).hasSize(4)
+        compose.onNodeWithText("추천 72.5kg × 8회").assertDoesNotExist()
+    }
+
+    @Test
+    fun `five three one fills three sets and remembers the week`() {
+        val id = routineWorkout()
+        val vm = show(id)
+        val record = vm.uiState.value.workout!!.exercises.first()
+
+        compose.runOnUiThread { vm.applyFiveThreeOne(record.id, 100.0, 1) }
+        waitFor { vm.uiState.value.settings.fiveThreeOnePlans.isNotEmpty() }
+        compose.waitForIdle()
+
+        assertThat(benchSets(id).map { it.weightKg to it.reps })
+            .containsExactly(65.0 to 5, 75.0 to 5, 85.0 to 5, 70.0 to 8).inOrder()
+        val plan = vm.uiState.value.settings.fiveThreeOnePlans.getValue("벤치프레스")
+        assertThat(plan.week).isEqualTo(1)
+        assertThat(plan.appliedWorkoutId).isEqualTo(id)
+        compose.onNodeWithText("5/3/1 1주차 · 넣음").assertIsDisplayed()
+
+        // 버린 운동은 주차로 세지 않는다.
+        compose.runOnUiThread { vm.discardWorkout() }
+        waitFor { vm.uiState.value.settings.fiveThreeOnePlans.getValue("벤치프레스").appliedWorkoutId == null }
+        assertThat(vm.uiState.value.settings.fiveThreeOnePlans.getValue("벤치프레스").appliedWorkoutId).isNull()
+    }
+
+    @Test
+    fun `five three one sheet starts from the recorded max`() {
+        show(routineWorkout())
+        compose.onNodeWithContentDescription("벤치프레스 메뉴").performClick()
+        compose.onNodeWithText("5/3/1 무게 계산").performClick()
+
+        // 최근 최고 80kg × 8 → 예상 1RM 101.3kg → 90% 를 내림해 90kg.
+        waitFor { compose.onAllNodesWithText("1세트 · 65%").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("57.5kg × 5회").assertIsDisplayed()
+        compose.onNodeWithText("77.5kg × 5+회").assertIsDisplayed()
     }
 
     @Test

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health 앱 – 가상 사용자 10명 사용 리뷰 (시뮬레이션)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f2f0;color:#141517;font:15px/1.65 system-ui,"Pretendard","Noto Sans KR",sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 18px 80px}h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:20px;margin:38px 0 10px}h3{margin:0;font-size:18px}
+.warn{background:#fff4ec;border:1px solid #f3c7a8;border-radius:14px;padding:12px 16px;margin:14px 0}
+.card{background:#fff;border-radius:18px;padding:16px 20px;margin:12px 0;box-shadow:0 1px 2px #0001}
+.meta{color:#5a5e66;font-size:13px;margin:2px 0 8px}.star{color:#c23f08;font-weight:800}
+.q{border-left:3px solid #c23f08;padding:2px 12px;margin:8px 0;color:#333;font-style:italic}
+.g{color:#1b7f3b;font-weight:700}.b{color:#b3261e;font-weight:700}
+ul{margin:4px 0;padding-left:20px}li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:14px;overflow:hidden}th,td{border-bottom:1px solid #e0e0dc;padding:8px 10px;text-align:left;vertical-align:top}th{background:#ecece9}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:#ecece9;margin-right:4px}
+.p1{background:#c23f08;color:#fff}.p2{background:#f3c7a8}.p3{background:#e1e1dd}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.grid div{background:#fff;border-radius:12px;padding:10px 12px}.grid b{display:block;font-size:22px;color:#c23f08}
+</style></head><body><main>
+<h1>가상 사용자 10명 사용 리뷰</h1>
+<p class="meta">대상: Health 앱 현재 개발 브랜치 (새 디자인 · 자세/근육 칸 · 휴식 타이머 유지까지 반영) · 작성: Claude · 2026-12-20</p>
+<div class="warn"><b>먼저 꼭 알아 둘 점 — 진짜 사용자가 아닙니다.</b> 아래 10명은 제가 만든 <b>가상의 사용자(페르소나)</b>이고, 리뷰도 실제로 써 본 기록이 아니라
+"이런 사람이 이 앱을 일주일 쓰면 어떻게 느낄까"를 <b>앱의 실제 기능 · 코드 · 렌더링한 화면을 근거로 추정</b>한 것입니다. 별점과 말투는 지어낸 것이고, 통계적 의미가 없습니다.
+놓친 문제를 찾고 우선순위를 정하는 출발점으로만 쓰고, 출시 전에는 <b>실제 사람 3~5명에게 직접 써 보게 하는 것</b>을 권합니다.
+리뷰에 나오는 앱 동작(있는 기능 · 없는 기능)은 코드로 확인한 사실만 적었습니다. 실기기에서 확인한 것은 아닙니다.</div>
+
+<div class="grid"><div>평균(가상) 별점<b>3.7 / 5</b></div><div>계속 쓸 것 같다<b>6 / 10</b></div><div>가장 많이 나온 불만<b>알림 · 동기화</b></div><div>가장 많이 나온 칭찬<b>세트 기록 속도</b></div></div>
+
+<h2>1. 사용자 10명</h2>
+
+<div class="card"><h3>① 지은 · 26 · 헬스 입문 3개월</h3><div class="meta">PT 10회 끝나고 혼자 시작 · 주 3회 · 다크 모드 · 갤럭시 S23 · <span class="star">★★★★☆</span></div>
+<b>써 본 흐름</b>: 템플릿 "머신 입문 (전신 2일)" 미리보기 → 루틴 만들기 → 운동 시작 → 종목마다 "자세 · 근육" 칸을 펼쳐 봄.
+<ul><li class="g">템플릿을 누르면 바로 만들지 않고 종목을 먼저 보여 줘서 안심이 됐다.</li>
+<li class="g">근육 그림에서 "주동근 가슴" 처럼 글자로도 알려 줘서 PT 때 배운 게 떠올랐다.</li>
+<li class="b">머신 종목은 자세 그림이 없고 근육 그림만 나온다(자세 그림은 5종목뿐). 머신을 어떻게 앉는지가 제일 궁금했다.</li>
+<li class="b">"(대략)" 이 무슨 뜻인지 처음엔 몰랐다.</li>
+<li class="b">처음 칸이 접혀 있어서 이런 기능이 있는 줄 몰랐다(첫 운동 때 한 번만 알려 주면 좋겠다).</li></ul>
+<div class="q">"처음 혼자 하는 사람한테 딱인데, 기계 쓰는 법이 나오면 좋겠어요."</div></div>
+
+<div class="card"><h3>② 민수 · 31 · 3년차 PPL</h3><div class="meta">주 6회 · 루틴 3개 반복 · 라이트 모드 · <span class="star">★★★★☆</span></div>
+<b>써 본 흐름</b>: 루틴 시작 → 세트마다 체크 → 휴식 자동 시작 → 다음 세트.
+<ul><li class="g">완료 버튼이 크고, 체크하면 휴식이 저절로 시작돼서 손이 덜 간다. 지난 기록이 빈 칸에 옅게 보이는 것이 좋다.</li>
+<li class="g">휴식 중 홈에 갔다 와도 타이머가 이어진다.</li>
+<li class="b">지난번보다 무게를 얼마나 올릴지 제안이 없다(점진적 과부하 안내 없음).</li>
+<li class="b">원판 계산기가 없다(바 20kg + 한쪽에 몇 kg).</li>
+<li class="b">세트를 체크할 때마다 진동이 아닌 짧은 피드백이 있었으면.</li></ul>
+<div class="q">"기록 자체는 제일 빠른 편. 다음에 뭘 들지까지 알려 주면 바로 메인 앱으로 쓰겠다."</div></div>
+
+<div class="card"><h3>③ 태호 · 35 · 파워리프팅(5/3/1)</h3><div class="meta">스쿼트 · 벤치 · 데드 중심 · RPE 기록 · <span class="star">★★★☆☆</span></div>
+<ul><li class="g">5/3/1 템플릿이 있어서 놀랐다. 종목 상세의 1RM 추이 차트가 깔끔하다.</li>
+<li class="b">5/3/1 은 주차마다 퍼센트가 바뀌는데, 템플릿은 종목 · 세트 수만 넣어 주고 무게 계산은 안 해 준다.</li>
+<li class="b">RPE / RIR 을 적을 칸이 없다. 세트 종류(워밍업 · 드롭 · 실패)는 있지만 강도 기록은 없다.</li>
+<li class="b">원판 계산기 없음(②와 같은 요청).</li></ul>
+<div class="q">"기록용으로는 OK, 프로그램 운영용으로는 아직."</div></div>
+
+<div class="card"><h3>④ 수빈 · 29 · 러너(하프 준비)</h3><div class="meta">주 4회 러닝 · 갤럭시 워치 · <span class="star">★★★☆☆</span></div>
+<ul><li class="g">GPS 정확도 표시(±6m)와 자동 일시정지, 1km 구간 기록이 실전용이다. 화면이 꺼져도 기록된다.</li>
+<li class="b">러닝 중 <b>음성 안내가 없다</b>(진동만). 이어폰으로 페이스를 듣고 싶다.</li>
+<li class="b">인터벌 훈련(400m × 8) 같은 구조화된 러닝이 없다. 목표는 거리 · 시간 하나만.</li>
+<li class="b">워치에서 바로 시작할 수 없다. 심박은 Health Connect 로 나중에만 보인다.</li>
+<li class="b">지도 키가 없는 빌드에서는 지도 자리에 안내 문구만 나온다(배포 빌드에서는 키를 넣어야 함).</li></ul>
+<div class="q">"헬스 앱인데 러닝도 생각보다 잘 됨. 음성 페이스만 있으면."</div></div>
+
+<div class="card"><h3>⑤ 혜원 · 38 · 홈트 워킹맘</h3><div class="meta">덤벨 한 쌍 · 아이 재운 뒤 20분 · <span class="star">★★★★☆</span></div>
+<ul><li class="g">로그인 · 광고가 없고 바로 시작된다. "덤벨만" 템플릿이 있다.</li>
+<li class="g">다크 모드에서 밤에 눈이 덜 부시다.</li>
+<li class="b">운동하라는 알림(요일 · 시간)이 없다. 하루 놓치면 그대로 잊는다.</li>
+<li class="b">홈 화면 위젯이 없다.</li></ul>
+<div class="q">"군더더기 없는 게 장점이자 단점. 날 좀 불러 줬으면."</div></div>
+
+<div class="card"><h3>⑥ 정호 · 57 · 건강 관리(큰 글씨)</h3><div class="meta">글자 크기 크게 · 주 2회 헬스장 + 걷기 · <span class="star">★★★☆☆</span></div>
+<ul><li class="g">큰 글씨에서도 세트 입력 칸 숫자가 잘리지 않고 줄어든다. 자세 칸이 접혀 있어 세트 줄이 바로 보인다.</li>
+<li class="b">"1RM", "볼륨", "Lap" 같은 용어가 낯설다.</li>
+<li class="b">세트 번호 원판을 눌러야 워밍업으로 바꾸는 메뉴가 나온다는 걸 몰랐다(숨은 기능).</li>
+<li class="b">걷기 기록은 러닝 화면을 써야 해서 "러닝"이라는 이름이 부담스럽다.</li></ul>
+<div class="q">"글씨가 커도 안 깨져서 좋은데, 말이 좀 어렵네요."</div></div>
+
+<div class="card"><h3>⑦ 하린 · 27 · 하이브리드(헬스+러닝)</h3><div class="meta">월수금 헬스 · 화목토 러닝 · <span class="star">★★★★★</span></div>
+<ul><li class="g">헬스와 러닝이 한 앱, 한 달력에 같이 나오는 게 이 앱의 핵심 장점. 다른 앱은 둘을 따로 써야 했다.</li>
+<li class="g">"러너를 위한 근력" 템플릿이 있다. 통계에서 주간 볼륨과 러닝 거리가 같이 보인다.</li>
+<li class="b">통계에서 헬스와 러닝을 합친 "이번 주 총 운동 부하" 같은 하나의 지표는 없다.</li></ul>
+<div class="q">"내가 찾던 조합. 디자인도 이제 운동 앱 같다."</div></div>
+
+<div class="card"><h3>⑧ 도윤 · 23 · 기록광 대학생</h3><div class="meta">엑셀로 분석 · 앱 3개 갈아탐 · <span class="star">★★★★☆</span></div>
+<ul><li class="g">CSV 내보내기, JSON 백업/복원이 있어 데이터가 갇히지 않는다.</li>
+<li class="b">다른 앱(Strong · Hevy 등)의 CSV 를 <b>가져오기</b>가 없다. 갈아타려면 기록을 버려야 한다.</li>
+<li class="b">자동 백업은 폴더에 저장할 뿐, 폰을 바꾸면 그 파일을 직접 옮겨야 한다(클라우드 동기화 없음).</li></ul>
+<div class="q">"내보내기는 완벽. 가져오기만 되면 갈아탄다."</div></div>
+
+<div class="card"><h3>⑨ 성민 · 42 · 갤럭시 워치 + Health Connect</h3><div class="meta">삼성 헬스와 같이 사용 · <span class="star">★★★☆☆</span></div>
+<ul><li class="g">운동이 끝나면 Health Connect 로 자동으로 보내지고, 상세 화면에 워치 심박이 붙는다.</li>
+<li class="b">권한 창에서 7가지 권한을 한꺼번에 물어 어떤 걸 허용해야 할지 헷갈렸다.</li>
+<li class="b">운동 <b>중</b>에는 실시간 심박이 안 보인다(끝난 뒤에만).</li>
+<li class="b">헬스 운동은 Health Connect 에 "운동 시간"만 가고 세트 · 무게는 안 간다(Health Connect 에 그런 항목이 없음 — 앱 탓은 아니지만 사용자는 모름).</li></ul>
+<div class="q">"연동은 되는데, 기대한 만큼 '실시간'은 아님."</div></div>
+
+<div class="card"><h3>⑩ 예나 · 33 · 다이어트 목적</h3><div class="meta">체중 감량 · 칼로리 중시 · <span class="star">★★★☆☆</span></div>
+<ul><li class="g">러닝에 칼로리가 나온다. Health Connect 에서 체중을 한 번에 가져올 수 있다.</li>
+<li class="b">체중 <b>변화 그래프</b>가 없다(설정에 체중 숫자 하나만).</li>
+<li class="b">헬스 운동의 칼로리는 표시되지 않는다.</li>
+<li class="b">주간 목표(예: 주 4회)를 직접 정하는 곳이 없다.</li></ul>
+<div class="q">"운동 기록 앱이지, 다이어트 앱은 아니네요. 그래도 깔끔."</div></div>
+
+<h2>2. 종합 – 여러 사람이 같은 말을 한 것</h2>
+<table>
+<tr><th>문제</th><th>말한 사람</th><th>우선순위</th><th>제안</th></tr>
+<tr><td>운동 알림 · 리마인더 없음</td><td>⑤ ⑩ (+② 간접)</td><td><span class="tag p1">P1</span></td><td>요일 · 시간 알림(루틴 요일과 연결). 이미 알림 권한 · 정확한 알람 코드가 있어 비용 작음</td></tr>
+<tr><td>다음 세트/무게 제안 없음</td><td>② ③</td><td><span class="tag p1">P1</span></td><td>지난 기록에서 "지난번 모두 성공 → +2.5kg" 같은 한 줄 제안. 5/3/1 퍼센트 계산</td></tr>
+<tr><td>원판 계산기 없음</td><td>② ③</td><td><span class="tag p2">P2</span></td><td>중량 칸 길게 누르면 "바 20kg + 한쪽 25·10·2.5" 표시</td></tr>
+<tr><td>자세 그림이 5종목뿐</td><td>① (+⑥)</td><td><span class="tag p2">P2</span></td><td>머신 · 인기 종목 20~30개 포즈 추가, 첫 운동 때 칸 존재를 한 번 안내</td></tr>
+<tr><td>러닝 음성 안내 없음</td><td>④</td><td><span class="tag p2">P2</span></td><td>TextToSpeech 로 구간마다 거리 · 페이스 읽기(설정에서 켜기)</td></tr>
+<tr><td>기기 변경 · 다른 앱 가져오기</td><td>⑧</td><td><span class="tag p2">P2</span></td><td>Strong/Hevy CSV 가져오기. 클라우드는 오프라인 원칙과 충돌 → 선택 기능으로만</td></tr>
+<tr><td>낯선 용어</td><td>⑥ ①</td><td><span class="tag p2">P2</span></td><td>"(대략)" → "부위로 짐작", 1RM · 볼륨 옆에 ⓘ 설명. 숨은 메뉴(세트 원판 누르기)에 첫 1회 힌트</td></tr>
+<tr><td>체중 그래프 · 헬스 칼로리 · 주간 목표</td><td>⑩</td><td><span class="tag p3">P3</span></td><td>체중 기록 화면(Health Connect 에서도 읽기), 주간 목표 설정</td></tr>
+<tr><td>Health Connect 권한 한꺼번에</td><td>⑨</td><td><span class="tag p3">P3</span></td><td>권한 요청 전 "무엇을 왜" 설명 화면(이미 있음)에 항목별 쓰임새를 더 짧게</td></tr>
+<tr><td>위젯 · 워치 앱 · 실시간 심박 · RPE</td><td>⑤ ④ ⑨ ③</td><td><span class="tag p3">P3</span></td><td>큰 작업. 위젯(오늘의 루틴 시작)부터. RPE 는 세트 메뉴에 선택 입력으로</td></tr>
+</table>
+
+<h2>3. 공통으로 좋았던 점 (지킬 것)</h2>
+<ul><li><b>세트 기록 속도</b> – 큰 완료 버튼, 자동 휴식, 지난 기록 힌트(①②③⑥).</li>
+<li><b>헬스 + 러닝을 한 곳에서</b> – 달력 · 통계가 합쳐져 있음(④⑦).</li>
+<li><b>로그인 · 광고 없음, 데이터 내보내기</b>(⑤⑧).</li>
+<li><b>큰 글씨 · 다크 모드에서도 안 깨짐</b>(⑤⑥).</li>
+<li><b>새 디자인</b> – "운동 앱 같다"(⑦). 다만 근거가 가상 의견이라 실제 반응은 확인 필요.</li></ul>
+
+<h2>4. 다음에 할 일 제안</h2>
+<ol><li><b>실제 사용자 3~5명</b>에게 APK 를 주고 일주일 써 보게 하기(이 문서의 가설 확인). 특히 ①⑥ 같은 입문자 · 큰 글씨 사용자.</li>
+<li>P1 두 가지(운동 알림, 다음 무게 제안)부터 구현.</li>
+<li>용어 · 숨은 메뉴 안내(작은 수정으로 큰 효과).</li></ol>
+</main></body></html>

@@ -1,5 +1,6 @@
 package com.windowhyun.health.data.backup
 
+import com.windowhyun.health.domain.model.FiveThreeOnePlan
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Required
 import kotlinx.serialization.Serializable
@@ -61,6 +62,8 @@ data class BackupSettings(
     val keepScreenOnDuringWorkout: Boolean = true,
     val runVibrationCues: Boolean = true,
     val autoPauseRun: Boolean = true,
+    /** 5/3/1 진행 상태. 이 항목이 없던 옛 파일은 null 이고, 그때는 지금 값을 둔다. */
+    val fiveThreeOnePlans: Map<String, FiveThreeOnePlan>? = null,
 )
 
 @Serializable

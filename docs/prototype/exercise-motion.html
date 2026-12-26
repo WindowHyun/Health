@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>움직이는 자세 안내 – 방식 비교 데모</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d9d7d4;font:15px/1.55 system-ui,"Noto Sans KR",sans-serif;color:#222;padding:20px}
+.w{max-width:1100px;margin:0 auto}h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:26px 0 8px}
+.card{background:#fff;border-radius:16px;padding:16px 20px;margin:12px 0}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+.demo{background:#0d0e10;color:#f3f3f4;border-radius:22px;padding:14px;width:250px}
+.demo .k{font-size:12px;color:#a6abb4}.demo b{display:block;margin:6px 0 2px}
+.demo .stage{height:190px;border-radius:16px;background:linear-gradient(160deg,#2c3037,#17191d);position:relative;overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:fl 2.4s infinite}
+.stage img.b{animation-delay:1.2s}
+@keyframes fl{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+.stage svg{width:100%;height:100%}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;background:#22252b;color:#ff6a2b;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #ddd;padding:7px 10px;text-align:left;vertical-align:top}th{background:#f4f4f2}
+.ok{color:#1b7f3b;font-weight:700}.no{color:#b3261e;font-weight:700}.mid{color:#a86400;font-weight:700}
+</style></head><body><div class="w">
+<h1>움직이는 자세 안내 – 방식 4가지 비교 데모</h1>
+<p>아래 데모는 실제로 움직입니다. 방식마다 장단점이 달라서 같은 종목으로 나란히 놓았습니다.</p>
+
+<h2>방식 A. 사진 2장을 번갈아 보여 주기 (free-exercise-db)</h2>
+<div class="card"><div class="row">
+<div class="demo"><div class="stage"><img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg"><img class="b" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"></div><b>벤치프레스</b><span class="k">시작 ↔ 끝 사진을 2.4초마다 전환</span><br><span class="tag">사진 · 오프라인 캐시 가능</span></div>
+<div class="demo"><div class="stage"><img src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/0.jpg"><img class="b" src="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/1.jpg"></div><b>스쿼트</b><span class="k">시작 ↔ 끝 사진을 2.4초마다 전환</span><br><span class="tag">사진 · 오프라인 캐시 가능</span></div>
+<div style="flex:1;min-width:240px"><p style="margin-top:0">실제 사진 2장(시작 자세 · 끝 자세)이 번갈아 나옵니다. <b>부드러운 동작은 아니지만</b> 어떤 자세에서 어떤 자세로 가는지는 충분히 알 수 있고, 데이터가 가볍습니다(장당 약 70KB). 이미지가 안 보이면 인터넷 연결이 필요한 데모입니다.</p></div></div></div>
+
+<h2>방식 B. 앱 안에서 직접 그린 움직임 (벡터 애니메이션)</h2>
+<div class="card"><div class="row" id="vec"></div>
+<p style="margin-bottom:0">관절 위치 두 벌(시작 · 끝)만 정의하고 앱이 사이를 부드럽게 이어 움직입니다. <b>용량이 거의 없고 오프라인이며 라이선스 문제가 없고 앱 디자인(주황)과 맞출 수 있습니다.</b> 대신 사람처럼 사실적이지는 않은 선 그림이고, 종목마다 제가 직접 만들어야 합니다(대표 30개쯤이 현실적).</p></div>
+
+<h2>방식 C · D. 실제 영상/GIF</h2>
+<div class="card"><table>
+<tr><th>방식</th><th>내용</th><th>장점</th><th>단점</th></tr>
+<tr><td>C. wger 영상</td><td>178개 종목에 mp4 영상이 있음(직접 확인: 1080p, 약 6MB, 8초). 라이선스 CC-BY-SA 4.0.</td><td class="ok">실제 사람의 동작</td><td class="no">영상 1개 약 6MB라 데이터 부담 · 오프라인 저장은 용량이 큼 · 출처 표시 + 동일 조건 공개 의무 · 우리 종목 중 일부만 해당</td></tr>
+<tr><td>D. ExerciseDB(현 AscendAPI)</td><td>종목별 GIF를 주는 상용 API 플랫폼. 사이트가 플랫폼 형태로 바뀌어 무료 이용 조건은 <b>확인하지 못했습니다</b>.</td><td class="ok">종목이 많고 GIF 라 구현이 쉬움</td><td class="no">키 · 사용량 한도 · 요금 가능성, 앱에 GIF 를 포함해 배포해도 되는지 약관 확인 필요, 영어</td></tr>
+<tr><td>E. YouTube 링크(지금 있는 방식)</td><td>"자세 영상 보기" 버튼이 YouTube 검색을 엽니다.</td><td class="ok">이미 구현됨 · 한국어 영상 · 다양한 설명</td><td class="mid">앱 밖으로 나감 · 인터넷 필요 · 영상 품질은 검색 결과에 따름</td></tr>
+</table></div>
+
+<h2>추천</h2>
+<div class="card"><b>A + B 조합</b>을 권합니다. 모든 종목에 <b>A(사진 2장 전환)</b>를 기본으로 넣고, 자주 쓰는 대표 종목(스쿼트 · 벤치 · 데드리프트 등 30개)은 <b>B(직접 그린 움직임)</b>로 올립니다. 영상이 꼭 필요하면 기존 YouTube 버튼을 그대로 두거나, 라이선스를 지킬 수 있는 종목에만 wger 영상(C)을 선택적으로 연결합니다.<br>
+<span style="color:#666">※ 수치와 라이선스는 오늘 직접 호출해 확인했고, ExerciseDB 약관은 확인하지 못했습니다.</span></div>
+</div>
+<script>
+const P={ // 관절: head,sh,el,wr,hip,kn,an (viewBox 200x130)
+ '벤치프레스':{a:{head:[36,76],sh:[56,76],el:[56,52],wr:[56,30],hip:[112,76],kn:[142,88],an:[146,116]},b:{head:[36,76],sh:[56,76],el:[78,70],wr:[56,60],hip:[112,76],kn:[142,88],an:[146,116]},bar:'wr',extra:'<rect x="30" y="82" width="110" height="8" rx="3" fill="#3a3f47"/>'},
+ '스쿼트':{a:{head:[100,18],sh:[100,34],el:[112,44],wr:[100,34],hip:[100,72],kn:[102,96],an:[100,120]},b:{head:[86,40],sh:[90,56],el:[104,62],wr:[90,56],hip:[76,92],kn:[118,96],an:[102,120]},bar:'wr',extra:''},
+ '풀업':{a:{head:[100,40],sh:[100,52],el:[108,34],wr:[100,12],hip:[100,92],kn:[100,106],an:[98,124]},b:{head:[100,10],sh:[100,24],el:[114,38],wr:[100,12],hip:[100,62],kn:[100,76],an:[96,96]},bar:'top',extra:'<rect x="60" y="8" width="80" height="4" rx="2" fill="#aab"/>'},
+ '플랭크':{a:{head:[36,70],sh:[54,76],el:[56,104],wr:[84,106],hip:[110,86],kn:[140,94],an:[168,106]},b:{head:[36,68],sh:[54,74],el:[56,104],wr:[84,106],hip:[110,80],kn:[140,90],an:[168,106]},bar:null,extra:''}};
+const host=document.getElementById('vec');
+const els=Object.entries(P).map(([n,p])=>{const d=document.createElement('div');d.className='demo';d.innerHTML=`<div class="stage"><svg viewBox="0 0 200 130"><line x1="0" y1="124" x2="200" y2="124" stroke="#3a3f47" stroke-width="3"/>${p.extra}<g id="g_${n}" stroke="#f3f3f4" stroke-width="5" stroke-linecap="round" fill="none"></g></svg></div><b>${n}</b><span class="k" id="t_${n}">시작</span><br><span class="tag">벡터 · 오프라인 · 거의 0KB</span>`;host.appendChild(d);return n});
+function lerp(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function frame(ts){const t=(Math.sin(ts/700)+1)/2; // 0~1 왕복
+ for(const n of els){const p=P[n];const j={};for(const k in p.a)j[k]=lerp(p.a[k],p.b[k],t);
+  const L=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  let s=L(j.sh,j.hip)+L(j.hip,j.kn)+L(j.kn,j.an)+L(j.sh,j.el)+L(j.el,j.wr)+`<circle cx="${j.head[0]}" cy="${j.head[1]}" r="9" fill="#2c3037"/>`;
+  s=s.replace(/<line/g,'<line');
+  if(p.bar&&p.bar!='top')s+=`<line x1="${j.wr[0]-26}" y1="${j.wr[1]}" x2="${j.wr[0]+26}" y2="${j.wr[1]}" stroke="#ff6a2b" stroke-width="5"/><circle cx="${j.wr[0]-26}" cy="${j.wr[1]}" r="7" fill="#ff6a2b" stroke="none"/><circle cx="${j.wr[0]+26}" cy="${j.wr[1]}" r="7" fill="#ff6a2b" stroke="none"/>`;
+  s+=`<circle cx="${j.sh[0]}" cy="${j.sh[1]}" r="4" fill="#ff6a2b" stroke="none"/>`;
+  document.getElementById('g_'+n).innerHTML=s;
+  document.getElementById('t_'+n).textContent=t<.5?'시작 자세 → 끝 자세':'끝 자세 → 시작 자세';}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>

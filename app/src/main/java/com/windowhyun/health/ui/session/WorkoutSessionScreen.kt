@@ -61,7 +61,11 @@ import com.windowhyun.health.domain.usecase.SupersetGroups
 import com.windowhyun.health.ui.components.AskNotificationPermissionOnce
 import com.windowhyun.health.ui.components.ConfirmDialog
 import com.windowhyun.health.ui.components.EmptyMessage
+import com.windowhyun.health.domain.model.FiveThreeOne
+import com.windowhyun.health.domain.model.FiveThreeOnePlan
+import com.windowhyun.health.domain.model.WeightSuggestion
 import com.windowhyun.health.ui.components.Hairline
+import com.windowhyun.health.ui.guide.ExerciseGuidePanel
 import com.windowhyun.health.ui.components.HealthButton
 import com.windowhyun.health.ui.components.HealthOutlinedButton
 import com.windowhyun.health.ui.components.MetricValue
@@ -131,6 +135,8 @@ fun WorkoutSessionScreen(
     BackHandler { showLeaveDialog = true }
 
     val workout = state.workout
+    val appliedValues by viewModel.appliedValues.collectAsStateWithLifecycle()
+    var fiveThreeOneFor by remember { mutableStateOf<Long?>(null) }
 
     Scaffold(
         topBar = {
@@ -208,6 +214,14 @@ fun WorkoutSessionScreen(
                     lastSets = state.lastPerformance[record.exercise.id].orEmpty(),
                     weightUnit = state.settings.weightUnit,
                     defaultRestSeconds = state.settings.defaultRestSeconds,
+                    guideExpanded = state.settings.exerciseGuideExpanded,
+                    onToggleGuide = viewModel::setGuideExpanded,
+                    appliedValues = appliedValues,
+                    onApplySuggestion = { viewModel.applySuggestion(record.id, it) },
+                    fiveThreeOne = state.settings.fiveThreeOnePlans[record.exercise.name],
+                    isFiveThreeOneLift = FiveThreeOne.isMainLift(workout?.routineName, record.exercise),
+                    workoutId = workout?.id ?: 0L,
+                    onOpenFiveThreeOne = { fiveThreeOneFor = record.id },
                     onValuesChange = viewModel::updateSetValues,
                     onToggleCompleted = { set, weightKg, reps, duration ->
                         viewModel.toggleSetCompleted(set, weightKg, reps, duration, record.restSeconds)
@@ -286,13 +300,32 @@ fun WorkoutSessionScreen(
         )
     }
 
+    val fiveThreeOneRecord = workout?.exercises.orEmpty().firstOrNull { it.id == fiveThreeOneFor }
+    if (workout != null && fiveThreeOneRecord != null) {
+        FiveThreeOneSheet(
+            exercise = fiveThreeOneRecord.exercise,
+            plan = state.settings.fiveThreeOnePlans[fiveThreeOneRecord.exercise.name],
+            workoutId = workout.id,
+            unit = state.settings.weightUnit,
+            loadInitialTrainingMaxKg = { viewModel.initialTrainingMaxKg(fiveThreeOneRecord.exercise.id) },
+            onApply = { trainingMaxKg, week ->
+                viewModel.applyFiveThreeOne(fiveThreeOneRecord.id, trainingMaxKg, week)
+                fiveThreeOneFor = null
+            },
+            onStop = {
+                viewModel.stopFiveThreeOne(fiveThreeOneRecord.exercise.name)
+                fiveThreeOneFor = null
+            },
+            onDismiss = { fiveThreeOneFor = null },
+        )
+    }
+
     if (showLeaveDialog) {
         LeaveWorkoutDialog(
             onContinue = { showLeaveDialog = false },
             onLeaveLater = {
                 showLeaveDialog = false
-                // 화면을 떠나면 이 화면의 타이머도 사라진다. 알림만 남아 울리지 않게 함께 멈춘다.
-                viewModel.stopRestTimer()
+                // 휴식 타이머는 멈추지 않는다. 돌아오면 이어서 보이고, 그사이 끝나면 알림이 울린다.
                 onLeave()
             },
             onFinish = {
@@ -430,6 +463,14 @@ private fun ExerciseBlock(
     lastSets: List<WorkoutSet>,
     weightUnit: WeightUnit,
     defaultRestSeconds: Int,
+    guideExpanded: Boolean,
+    onToggleGuide: (Boolean) -> Unit,
+    appliedValues: Map<Long, AppliedSetValues>,
+    onApplySuggestion: (WeightSuggestion) -> Unit,
+    fiveThreeOne: FiveThreeOnePlan?,
+    isFiveThreeOneLift: Boolean,
+    workoutId: Long,
+    onOpenFiveThreeOne: () -> Unit,
     onValuesChange: (WorkoutSet, Double, Int, Int) -> Unit,
     onToggleCompleted: (WorkoutSet, Double, Int, Int) -> Unit,
     onSetTypeChange: (WorkoutSet, SetType) -> Unit,
@@ -478,14 +519,42 @@ private fun ExerciseBlock(
                 onLinkSuperset = onLinkSuperset,
                 onUnlinkSuperset = onUnlinkSuperset,
                 onRemoveExercise = onRemoveExercise,
+                onOpenFiveThreeOne = onOpenFiveThreeOne
+                    .takeIf { record.exercise.trackingType == ExerciseTrackingType.WEIGHT_REPS },
             )
         }
+
+        // 어느 근육을 쓰는지, 어떤 자세인지. 운동 중에는 접어 두고 세트 입력만 볼 수도 있다(접은 상태를 기억한다).
+        ExerciseGuidePanel(
+            exercise = record.exercise,
+            expanded = guideExpanded,
+            onToggle = onToggleGuide,
+            modifier = Modifier.padding(top = 10.dp),
+        )
 
         LastPerformanceBlock(
             lastSets = lastSets,
             trackingType = record.exercise.trackingType,
             weightUnit = weightUnit,
         )
+
+        // 5/3/1 종목은 정해진 비율을 따르므로 일반 추천 대신 주차 무게를 보여 준다.
+        if (fiveThreeOne != null || isFiveThreeOneLift) {
+            FiveThreeOneRow(
+                plan = fiveThreeOne,
+                exercise = record.exercise,
+                workoutId = workoutId,
+                unit = weightUnit,
+                onOpen = onOpenFiveThreeOne,
+            )
+        } else {
+            WeightSuggestionRow(
+                record = record,
+                lastSets = lastSets,
+                unit = weightUnit,
+                onApply = onApplySuggestion,
+            )
+        }
 
         Spacer(Modifier.height(12.dp))
 
@@ -504,6 +573,7 @@ private fun ExerciseBlock(
                 onRemove = { onRemoveSet(set.id) },
                 // 같은 순서였던 지난번 세트. 빈 칸에 옅게 보여 준다.
                 previousSet = lastSets.getOrNull(index),
+                applied = appliedValues[set.id],
                 modifier = Modifier.padding(vertical = 3.dp),
             )
         }
@@ -535,6 +605,8 @@ private fun ExerciseMenu(
     onLinkSuperset: () -> Unit,
     onUnlinkSuperset: () -> Unit,
     onRemoveExercise: () -> Unit,
+    /** null 이면 무게를 쓰지 않는 종목이라 메뉴에 넣지 않는다. */
+    onOpenFiveThreeOne: (() -> Unit)?,
 ) {
     var open by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -555,6 +627,15 @@ private fun ExerciseMenu(
                     openExerciseVideo(context, exerciseName)
                 },
             )
+            if (onOpenFiveThreeOne != null) {
+                DropdownMenuItem(
+                    text = { Text("5/3/1 무게 계산") },
+                    onClick = {
+                        open = false
+                        onOpenFiveThreeOne()
+                    },
+                )
+            }
             if (canLinkWithPrevious) {
                 DropdownMenuItem(
                     text = { Text("앞 종목과 슈퍼셋으로 묶기") },
