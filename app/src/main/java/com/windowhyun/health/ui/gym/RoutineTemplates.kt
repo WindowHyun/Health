@@ -416,7 +416,7 @@ object RoutineTemplates {
             id = "wendler_531",
             category = Category.STRENGTH,
             title = "5/3/1 (웬들러)",
-            description = "하루 한 가지 큰 운동(스쿼트 · 벤치 · 데드리프트 · 프레스)에 보조 운동을 붙인 주 4회. 4주 주기로 무게를 조금씩 올립니다 — 주차별 비율은 직접 계산해 무게를 정하세요.",
+            description = "하루 한 가지 큰 운동(스쿼트 · 벤치 · 데드리프트 · 프레스)에 보조 운동을 붙인 주 4회. 4주 주기로 무게를 조금씩 올립니다. 운동 화면에서 큰 운동의 주차별 무게를 계산해 세트에 넣어 줍니다.",
             days = listOf(
                 Day(
                     routineName = "5/3/1 스쿼트 데이",

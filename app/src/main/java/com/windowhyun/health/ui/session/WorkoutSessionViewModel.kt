@@ -19,6 +19,9 @@ import com.windowhyun.health.domain.repository.SettingsRepository
 import com.windowhyun.health.domain.repository.WorkoutRepository
 import com.windowhyun.health.ui.gym.ExerciseManager
 import com.windowhyun.health.ui.gym.RepositoryExerciseManager
+import com.windowhyun.health.domain.model.FiveThreeOne
+import com.windowhyun.health.domain.model.FiveThreeOnePlan
+import com.windowhyun.health.domain.model.WeightSuggestion
 import com.windowhyun.health.ui.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -44,6 +48,12 @@ data class WorkoutSessionUiState(
     val elapsedSeconds: Long = 0,
     val loading: Boolean = true,
 )
+
+/**
+ * 화면이 아니라 앱이 바꾼 세트 값(무게 추천 · 5/3/1). 세트 줄은 타이핑 중 커서가 튀지 않게 저장된 값을 다시 읽지
+ * 않으므로, 앱이 바꿨을 때만 이것으로 알려 준다. [version] 이 커질 때마다 새 값이다.
+ */
+data class AppliedSetValues(val version: Int, val weightKg: Double, val reps: Int)
 
 /** 화면 전환이 필요한 일회성 이벤트. */
 sealed interface WorkoutSessionEvent {
@@ -97,6 +107,9 @@ class WorkoutSessionViewModel internal constructor(
 
     private val _restTimer = MutableStateFlow(RestTimerState())
     val restTimer: StateFlow<RestTimerState> = _restTimer.asStateFlow()
+
+    private val _appliedValues = MutableStateFlow<Map<Long, AppliedSetValues>>(emptyMap())
+    val appliedValues: StateFlow<Map<Long, AppliedSetValues>> = _appliedValues.asStateFlow()
 
     private val _events = MutableSharedFlow<WorkoutSessionEvent>(extraBufferCapacity = 1)
     val events = _events.asSharedFlow()
@@ -160,6 +173,80 @@ class WorkoutSessionViewModel internal constructor(
     fun updateSetValues(set: WorkoutSet, weightKg: Double, reps: Int, durationSeconds: Int) {
         viewModelScope.launch {
             workoutRepository.setCompleted(set.id, weightKg, reps, set.completed, durationSeconds)
+        }
+    }
+
+    /** 앱이 정한 무게 · 횟수를 세트에 넣고, 열려 있는 입력칸에도 알린다. */
+    private suspend fun applyValues(set: WorkoutSet, weightKg: Double, reps: Int) {
+        workoutRepository.setCompleted(set.id, weightKg, reps, false, set.durationSeconds)
+        _appliedValues.update { current ->
+            current + (set.id to AppliedSetValues((current[set.id]?.version ?: 0) + 1, weightKg, reps))
+        }
+    }
+
+    /** 추천 무게를 아직 안 한 본세트에 넣는다. */
+    fun applySuggestion(workoutExerciseId: Long, suggestion: WeightSuggestion) {
+        viewModelScope.launch {
+            val record = currentRecord(workoutExerciseId) ?: return@launch
+            suggestion.targets(record.sets).forEach { applyValues(it, suggestion.weightKg, suggestion.reps) }
+        }
+    }
+
+    private suspend fun currentRecord(workoutExerciseId: Long) =
+        workoutRepository.getWorkout(workoutId)?.exercises?.firstOrNull { it.id == workoutExerciseId }
+
+    /** 최근 다섯 번의 예상 1RM 중 최고로 처음 TM 을 정한다. 오래된 최고 기록은 지금 힘보다 무거울 수 있다. */
+    suspend fun initialTrainingMaxKg(exerciseId: Long): Double? {
+        val best = workoutRepository.observeExerciseHistory(exerciseId).first()
+            .take(RECENT_SESSIONS_FOR_TM)
+            .maxOfOrNull { it.bestOneRepMaxKg }
+            ?.takeIf { it > 0 } ?: return null
+        return FiveThreeOne.initialTrainingMaxKg(best, settingsRepository.current().weightUnit)
+    }
+
+    /**
+     * 5/3/1 주차 무게를 앞의 본세트 세 개에 넣고 TM · 주차를 기억한다. 본세트가 모자라면 더 만든다.
+     * 이미 끝낸 세트는 바꾸지 않는다.
+     */
+    fun applyFiveThreeOne(workoutExerciseId: Long, trainingMaxKg: Double, week: Int) {
+        viewModelScope.launch {
+            var record = currentRecord(workoutExerciseId) ?: return@launch
+            val missing = FiveThreeOne.SETS - record.sets.count { it.setType == SetType.NORMAL }
+            if (missing > 0) {
+                repeat(missing) {
+                    val id = workoutRepository.addSet(workoutExerciseId)
+                    workoutRepository.setSetType(id, SetType.NORMAL)
+                }
+                record = currentRecord(workoutExerciseId) ?: return@launch
+            }
+            val unit = settingsRepository.current().weightUnit
+            record.sets.filter { it.setType == SetType.NORMAL }
+                .zip(FiveThreeOne.sets(trainingMaxKg, week, unit))
+                .filterNot { (set, _) -> set.completed }
+                .forEach { (set, planned) -> applyValues(set, planned.weightKg, planned.reps) }
+            settingsRepository.update {
+                it.copy(
+                    fiveThreeOnePlans = it.fiveThreeOnePlans +
+                        (record.exercise.name to FiveThreeOnePlan(trainingMaxKg, week, workoutId)),
+                )
+            }
+        }
+    }
+
+    fun stopFiveThreeOne(exerciseName: String) {
+        viewModelScope.launch {
+            settingsRepository.update { it.copy(fiveThreeOnePlans = it.fiveThreeOnePlans - exerciseName) }
+        }
+    }
+
+    /** 버린 운동은 한 것이 아니다. 다음에 같은 주차를 다시 하도록 되돌린다. */
+    private suspend fun releaseFiveThreeOneWeeks() {
+        settingsRepository.update { settings ->
+            settings.copy(
+                fiveThreeOnePlans = settings.fiveThreeOnePlans.mapValues { (_, plan) ->
+                    if (plan.appliedWorkoutId == workoutId) plan.copy(appliedWorkoutId = null) else plan
+                },
+            )
         }
     }
 
@@ -439,6 +526,7 @@ class WorkoutSessionViewModel internal constructor(
             val workout = workoutRepository.getWorkout(workoutId)
             if (workout != null && !workout.hasCompletedSets) {
                 workoutRepository.discardWorkout(workoutId)
+                releaseFiveThreeOneWeeks()
                 _events.emit(WorkoutSessionEvent.Discarded)
             } else {
                 workoutRepository.finishWorkout(workoutId)
@@ -451,6 +539,7 @@ class WorkoutSessionViewModel internal constructor(
         viewModelScope.launch {
             stopRestTimer()
             workoutRepository.discardWorkout(workoutId)
+            releaseFiveThreeOneWeeks()
             _events.emit(WorkoutSessionEvent.Discarded)
         }
     }
@@ -462,6 +551,7 @@ class WorkoutSessionViewModel internal constructor(
     }
 
     private companion object {
+        const val RECENT_SESSIONS_FOR_TM = 5
         const val REST_TICK_MILLIS = 250L
         const val REST_AFTERGLOW_MILLIS = 2_000L
     }

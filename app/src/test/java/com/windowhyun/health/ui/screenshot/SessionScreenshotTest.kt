@@ -3,6 +3,10 @@ package com.windowhyun.health.ui.screenshot
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.windowhyun.health.core.designsystem.theme.HealthTheme
@@ -71,4 +75,19 @@ class SessionScreenshotTest {
 
     @Test
     fun `session dark`() = shoot("session_dark", dark = true)
+
+    @Test
+    fun `five three one sheet`() {
+        shoot("session_531_row", dark = true)
+        compose.onNodeWithContentDescription("벤치프레스 메뉴").performClick()
+        compose.onNodeWithText("5/3/1 무게 계산").performClick()
+        waitFor { compose.onAllNodesWithText("1세트 · 65%").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        // 시트는 별도 창이라 화면 전체 대신 그 창을 그린다.
+        val root = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        val bitmap = android.graphics.Bitmap.createBitmap(root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888)
+        root.draw(android.graphics.Canvas(bitmap))
+        java.io.File("build/screenshots/sheet_531_dark.png").outputStream()
+            .use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

@@ -31,6 +31,8 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -93,6 +95,8 @@ fun SetRow(
     showComplete: Boolean = true,
     /** 지난번 같은 순서의 세트. 아직 비어 있는 칸에 옅은 글씨로 보여 준다. */
     previousSet: WorkoutSet? = null,
+    /** 앱이 이 세트에 넣은 값(무게 추천 · 5/3/1). 새 값이 오면 입력칸을 그 값으로 바꾼다. */
+    applied: AppliedSetValues? = null,
 ) {
     // set.id 가 같은 동안에는 화면 입력값을 유지한다.
     // 0kg 을 글자 "0"으로 보여 주면 포커스를 받아도 전체 선택이 안 되어, 숫자를 치면
@@ -108,6 +112,16 @@ fun SetRow(
     }
     var secondsText by remember(set.id) {
         mutableStateOf(if (set.durationSeconds > 0) (set.durationSeconds % 60).toString() else "")
+    }
+
+    // 줄이 다시 만들어질 때는 위에서 저장된 값을 읽으므로, 그 뒤에 온 새 값만 반영한다.
+    var seenVersion by remember(set.id) { mutableIntStateOf(applied?.version ?: 0) }
+    LaunchedEffect(set.id, applied?.version) {
+        if (applied != null && applied.version > seenVersion) {
+            weightText = formatWeightValue(weightUnit.fromKg(applied.weightKg))
+            repsText = applied.reps.toString()
+            seenVersion = applied.version
+        }
     }
 
     fun weightKg() = weightKgOf(weightText, storedKg = set.weightKg, unit = weightUnit)

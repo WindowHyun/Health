@@ -290,6 +290,7 @@ private fun AppSettings.toBackup() = BackupSettings(
     keepScreenOnDuringWorkout = keepScreenOnDuringWorkout,
     runVibrationCues = runVibrationCues,
     autoPauseRun = autoPauseRun,
+    fiveThreeOnePlans = fiveThreeOnePlans,
 )
 
 /**
@@ -308,6 +309,7 @@ private fun BackupSettings.toSettings(current: AppSettings) = current.copy(
     keepScreenOnDuringWorkout = keepScreenOnDuringWorkout,
     runVibrationCues = runVibrationCues,
     autoPauseRun = autoPauseRun,
+    fiveThreeOnePlans = fiveThreeOnePlans ?: current.fiveThreeOnePlans,
 )
 
 private inline fun <reified T : Enum<T>> enumOrNull(name: String): T? =
