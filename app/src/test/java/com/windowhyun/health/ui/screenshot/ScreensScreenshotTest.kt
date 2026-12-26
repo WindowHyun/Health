@@ -201,6 +201,22 @@ class ScreensScreenshotTest {
         compose.saveScreenshot(name)
     }
 
+    /** 설정에서 라이선스 전문까지 실제로 열리는지 함께 확인한다(assets 이름이 어긋나면 여기서 죽는다). */
+    @Test
+    fun `settings shows bundled licenses`() {
+        settings("settings_dark", dark = true)
+        fun open(title: String, expected: String) {
+            compose.onNode(hasScrollAction()).performScrollToNode(hasText(title))
+            compose.saveScreenshot("settings_licenses_dark")
+            compose.onNodeWithText(title).performClick()
+            compose.onNodeWithText(expected, substring = true).assertExists()
+            compose.onNodeWithText("닫기").performClick()
+            compose.waitForIdle()
+        }
+        open("react-body-highlighter", "Copyright (c) 2020 GV79")
+        open("Pretendard", "SIL OPEN FONT LICENSE Version 1.1")
+    }
+
     @Test fun `gym list light`() = gymList("gym_light", dark = false)
     @Test fun `gym list dark`() = gymList("gym_dark", dark = true)
     @Test fun `history list light`() = history("history_list_light", dark = false, HistoryMode.LIST)
